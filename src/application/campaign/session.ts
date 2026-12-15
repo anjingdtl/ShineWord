@@ -41,7 +41,7 @@ import { runV2Turn } from '../game/v2Turn';
 import { evaluateLocalCompileReadiness } from '../game/localCompileReadiness';
 import { TurnPostProcessingCoordinator } from '../game/turnPostProcessing';
 import { packageIndexes, ProposalRejectedError, normalizeMethodIntent, resolvePlayerMethodIndex } from '../game/v2Compile';
-import { matchFreeformIntentToMethod } from '../game/freeformMethodMatch';
+import { needsConfirmation } from '../game/freeformMethodMatch';
 import type { ApiProfile } from '../llm/types';
 import type { Sha256HexProvider } from '../../domain/turns/canonical';
 import type { RandomSource } from '../../domain/rules/random';
@@ -105,6 +105,7 @@ import { projectNarrativeOpportunities } from '../campaignPlan/opportunityProjec
 import { campaignActorPreparationTemplates, campaignCompletionRewardBlocker, campaignMethodEventConsumerBlocker, CAMPAIGN_COMPLETION_REWARD_ACTOR_UNAVAILABLE, CAMPAIGN_METHOD_EVENT_UNCONSUMED, CAMPAIGN_METHOD_PROMISE_ALREADY_CREATED, CAMPAIGN_METHOD_PROMISE_ALREADY_RESOLVED } from '../campaignPlan/routeReadiness';
 import { loadCampaignContentCatalog } from './contentCatalog';
 import { readBoundCampaignArtifacts } from '../campaignPlan/boundArtifacts';
+import { lastDocumentDigest } from '../campaignPlan/hashing';
 import { SqliteCampaignPlanStore } from '../../infra/sqlite/sqliteCampaignPlanStore';
 import type { CampaignPlanUnknownReplayPreview } from '../campaignPlan/unknownReplayRecovery';
 import { settleCampaignProgress, readCampaignEventHistory } from '../campaignPlan/settlement';
@@ -118,13 +119,17 @@ import type {
   SituationDefinitionV1,
   SituationTransitionOp,
 } from '../../domain/situations/types';
-import { buildSituationPacket } from '../guidance/packet';
+import { projectDecisionCandidates, buildSituationPacket } from '../guidance/packet';
 import { assessMethod, baseActionCandidates } from '../guidance/candidates';
 import { SHORT_REST_MINUTES, SHORT_REST_STAMINA_RESTORE } from '../../domain/rules/restPolicy';
 import { decisionPointIdFor, guidanceContentBindingHash } from '../guidance/types';
-import type { AllowedCandidateV1 } from '../guidance/types';
-import { assembleTurnGuidance } from '../guidance/validate';
-import { buildLocalAncillaryGuidance, upgradeAncillaryGuidance } from '../guidance/ancillary';
+import type { AllowedCandidateV1, GuidanceStepView } from '../guidance/types';
+import { assembleTurnGuidance, localStep } from '../guidance/validate';
+import { ticketProjection } from './ticketProjection';
+import { decisionStory, describeChanges, previewDecision, type DecisionContext, type DecisionStory, type CommittedScene } from './decisionProjection';
+import { authenticateAdventure, isPackagedAdventure, isShippedWorld } from '../campaignPlan/compileAuthoredAdventure';
+import { unapprovedTurnAttemptIds } from './playRecovery';
+import { type AncillaryGuidanceInput, buildLocalAncillaryGuidance, upgradeAncillaryGuidance } from '../guidance/ancillary';
 import type { PublicSituationPacketV1, TurnGuidanceV1, GuidanceDecisionPointBinding } from '../guidance/types';
 import type { GuidanceStore } from '../ports/guidanceStore';
 import { forkBranch } from '../branch/fork';
@@ -189,6 +194,9 @@ export interface SessionDeps {
   projectStyle?: import('../ports/phase6').ProjectStylePortV1;
   /** Composition-root resource signal; does not alter rule authority. */
   onForegroundActivity?(busy: boolean): void;
+  /** A mobile composition can defer provider-free work until the page
+   * paints. The handoff still lives in the same atomic commit and worker. */
+  wakeAuthoredOutbox?(): void;
   /** Keeps an already claimed planning job alive through its final commit. */
   acquirePlanningExecution?: () => Promise<() => void>;
   segmentContent?: {
@@ -236,6 +244,25 @@ export interface PlayTurnResult {
   guidance?: TurnGuidanceV1;
 }
 
+interface DecisionOptions {
+  campaignId: string;
+  branchId: string;
+  sourceTurnId: string;
+  committedEvents?: ReadonlyArray<{ eventType: string; payload: unknown }>;
+  localOnly?: boolean;
+  preferredCandidateRef?: string;
+}
+
+export interface PublicDecision {
+  decisionPoint: GuidanceDecisionPointBinding;
+  steps: GuidanceStepView[];
+  featuredRefs?: string[];
+  recoveryOnly: boolean;
+  authored?: boolean;
+  story?: DecisionStory;
+  previousPlanGap?: string;
+}
+
 export interface PlayTurnOptions {
   campaignId: string;
   branchId: string;
@@ -245,8 +272,15 @@ export interface PlayTurnOptions {
   turnIdOverride?: string;
   onProgress?: (phase: 'planning' | 'rolling' | 'narrating' | 'committing') => void;
   coordinationFence?: { campaignId: string; fenceToken: number };
-  guidanceChoice?: { decisionPoint: GuidanceDecisionPointBinding; candidateRef: string };
+  guidanceChoice?: { decisionPoint: GuidanceDecisionPointBinding; candidateRef: string; costHash?: string };
 }
+
+const planDigest = lastDocumentDigest();
+type Reading = {
+  summary: CampaignSummary;
+  allCards: ActorCard[];
+  basePackage: NonNullable<Awaited<ReturnType<SqliteWorldStore['getWorldPackage']>>>;
+};
 
 /**
  * CampaignSession (plan §17.2): every call carries explicit campaignId /
@@ -263,7 +297,17 @@ export class CampaignSession {
    * Provider as used by every internal LLM call: wrapped with the durable
    * ledger when deps supply a store, the raw provider otherwise.
    */
-  private readonly provider: LlmProvider;
+  private readonly provider: LlmProvider | null;
+  private readonly profile: ApiProfile | null;
+  private get online() { return !!this.profile && !!this.provider; }
+  private get onlineProvider() {
+    if (!this.provider) throw new Error('这个功能需要单独配置模型。本地冒险不会发送请求。');
+    return this.provider;
+  }
+  private get onlineProfile() {
+    if (!this.profile) throw new Error('尚未选择联网模型。');
+    return this.profile;
+  }
   /** Kernel-ready capabilities from the saved profile (built lazily). */
   private cachedTurnCapabilities: FrozenModelCapabilities | null = null;
   /** Last frozen contexts for debugging (plan §71); never persisted raw. */
@@ -271,20 +315,21 @@ export class CampaignSession {
 
   constructor(
     private readonly deps: SessionDeps,
-    provider: LlmProvider,
-    private readonly profile: ApiProfile,
+    ...mode: [provider: LlmProvider, profile: ApiProfile] | []
   ) {
+    const [provider, profile] = mode;
     this.encounters = new EncounterService({ ...deps,
       prepareAuthority: input => this.prepareLocalAuthority(input.campaignId, input.state, input.contract, input.grade, input.events),
       afterCommit: (campaignId, branchId) => this.enqueueCampaignReplan(campaignId, branchId),
     });
-    this.provider = deps.llmLedger
+    this.profile = profile ?? null;
+    this.provider = profile && provider ? deps.llmLedger
       ? provider instanceof RateScheduledProvider ? provider.withLedger(deps.llmLedger, {
           modelProfileFingerprint: llmModelProfileFingerprint(profile),
         }) : new LedgeredProvider(provider, deps.llmLedger, {
         modelProfileFingerprint: llmModelProfileFingerprint(profile),
       })
-      : provider;
+      : provider : null;
     // P8-4: single branch-serial post-processing worker over the durable
     // outbox written by commitAtomic (plan §13.1).
     this.postProcessing = new TurnPostProcessingCoordinator({
@@ -292,13 +337,15 @@ export class CampaignSession {
       turns: deps.turns,
       storyMemory: deps.storyMemory,
       episodic: deps.episodic,
-      provider: this.provider,
-      capabilities: this.turnCapabilities(),
-      reasoningPolicy: {
-        tier: normalizeReasoningTier(profile.reasoningTier ?? profile.reasoningEffort),
-        providerDialect: profile.reasoningDialect ?? reasoningDialectForModel(profile.model),
-        model: profile.model,
-      },
+      localIndexOnly: branchId => this.isAuthoredBranch(branchId),
+      ...(profile ? {
+        provider: this.onlineProvider, capabilities: this.turnCapabilities(),
+        reasoningPolicy: {
+          tier: normalizeReasoningTier(profile.reasoningTier ?? profile.reasoningEffort),
+          providerDialect: profile.reasoningDialect ?? reasoningDialectForModel(profile.model),
+          model: profile.model,
+        },
+      } : {}),
       loadActors: async branchId => {
         const cards = await this.loadAllCards(branchId);
         const state = await deps.turns.getState(branchId);
@@ -335,8 +382,25 @@ export class CampaignSession {
     throw new Error('Too many abandoned actions at this decision point.');
   }
 
+  /** This guard can only deny service. Granting local writes requires full
+   * artifact verification at the decision and again on the write path. */
+  async isAuthoredBranch(branchId: string): Promise<boolean> {
+    const row = await this.deps.db.queryOne<{ world_id: string; mapping_version: string | null }>(
+      `SELECT c.world_id, p.mapping_version FROM branches b JOIN campaigns c ON c.campaign_id=b.campaign_id
+         LEFT JOIN world_packages p ON p.world_id=c.world_id AND p.revision=c.package_revision WHERE b.branch_id=?`, [branchId]);
+    return !!row && isPackagedAdventure(row.world_id, row.mapping_version);
+  }
+
+  private async guardLongGame(branchId: string): Promise<void> {
+    if (await this.isAuthoredBranch(branchId)) throw new Error('末班船开走后才有空。请先处理渡口的事。');
+  }
+
   async resumePostProcessing(branchId: string): Promise<void> {
     await this.postProcessing.processBranch(branchId, { maxWaves: 4 });
+  }
+
+  async serviceAuthoredOutbox(canContinue: () => boolean): Promise<number | null> {
+    return this.postProcessing.serviceAuthoredOutbox(isShippedWorld, canContinue);
   }
 
   async listCampaigns(): Promise<Array<{ campaignId: string; title: string; worldId: string; status: string; createdAt: string }>> {
@@ -457,7 +521,7 @@ export class CampaignSession {
       [campaignId, branchId]);
     if (!latest || latest.status !== 'outcome_unknown') throw new Error('当前没有可恢复的未知主线规划。');
     const { previewCampaignPlanUnknownReplay } = await import('../campaignPlan/unknownReplayRecovery');
-    const preview = await previewCampaignPlanUnknownReplay(this.deps.db, latest.job_id, this.profile);
+    const preview = await previewCampaignPlanUnknownReplay(this.deps.db, latest.job_id, this.onlineProfile);
     if (preview.campaignId !== campaignId || preview.branchId !== branchId || preview.jobKind !== 'replan') {
       throw new Error('未知主线规划与当前战役分支不匹配。');
     }
@@ -466,6 +530,7 @@ export class CampaignSession {
 
   /** Explicitly confirms, resumes the linked plan job, then adopts at the normal stable boundary. */
   async confirmCampaignReplanReplay(campaignId: string, branchId: string, approvalFingerprint: string): Promise<string> {
+    await this.guardLongGame(branchId);
     const dbKey = this.deps.db as object;
     let active = campaignReplanReplayInFlight.get(dbKey);
     if (!active) {
@@ -501,7 +566,7 @@ export class CampaignSession {
     if (!latest || latest.status !== 'outcome_unknown') throw new Error('未知主线规划已变化，请重新核对。');
     const { confirmCampaignPlanUnknownReplay } = await import('../campaignPlan/unknownReplayRecovery');
     const approval = await confirmCampaignPlanUnknownReplay(this.deps.db, {
-      sourceJobId: latest.job_id, approvalFingerprint, activeProfile: this.profile,
+      sourceJobId: latest.job_id, approvalFingerprint, activeProfile: this.onlineProfile,
     });
     const state = await this.deps.turns.getState(branchId);
     const planStore = new SqliteCampaignPlanStore(this.deps.db);
@@ -516,7 +581,7 @@ export class CampaignSession {
     if (linkedJob.status === 'adopted') return approval.linkedJobId;
     const { runReplanJob, adoptReplanCandidate } = await import('../campaignPlan/replanService');
     const run = await runReplanJob({ db: this.deps.db, planStore, worldStore: this.deps.worldStore,
-      provider: this.provider, profile: this.profile, segmentContent: this.deps.segmentContent,
+      provider: this.onlineProvider, profile: this.onlineProfile, segmentContent: this.deps.segmentContent,
       acquireExecution: this.deps.acquirePlanningExecution }, approval.linkedJobId, {
       intent, protagonistSkills: (state.skills ?? []).filter(skill => skill.actorId === intent.protagonistBinding.actorId).map(skill => skill.skillId),
       anchorTitle: '当前已提交局势', playerName: intent.protagonistBinding.name,
@@ -541,6 +606,7 @@ export class CampaignSession {
     newGoal: string;
     newRawIntent?: string;
   }): Promise<{ intentRevision: number; replanEnqueued: boolean }> {
+    await this.guardLongGame(options.branchId);
     await this.assertCampaignBranch(options.campaignId, options.branchId);
     const pending = await this.deps.db.queryOne<{ n: number }>(
       `SELECT COUNT(*) n FROM turns WHERE branch_id=? AND status<>'Committed'`, [options.branchId]);
@@ -585,7 +651,7 @@ export class CampaignSession {
     const { enqueueReplan } = await import('../campaignPlan/replanService');
     const job = await enqueueReplan({
       deps: { db: this.deps.db, planStore: new SqliteCampaignPlanStore(this.deps.db), worldStore: this.deps.worldStore,
-        provider: this.provider, profile: this.profile },
+        provider: this.onlineProvider, profile: this.onlineProfile },
       campaignId: options.campaignId, branchId: options.branchId,
       plan: context.plan, runtime: nextRuntime, state: { ...nextState, stateVersion: state!.stateVersion + 1 },
       reasons: ['goal_changed'],
@@ -593,6 +659,7 @@ export class CampaignSession {
     return { intentRevision: nextRuntime.intentRevision, replanEnqueued: !job.merged };
   }
   async setCampaignStatus(options: { campaignId: string; branchId: string; status: 'active' | 'paused' | 'ended' }): Promise<void> {
+    await this.guardLongGame(options.branchId);
     await this.assertCampaignBranch(options.campaignId, options.branchId);
     const state = await this.deps.turns.getState(options.branchId);
     const runtime = state?.campaignRuntime;
@@ -621,6 +688,7 @@ export class CampaignSession {
 
   /** Local preparation discovery dispatches only a dependency-triggered job. */
   async runCampaignReplan(campaignId: string, branchId: string, options: { automatic?: boolean } = {}): Promise<string> {
+    await this.guardLongGame(branchId);
     await this.assertCampaignBranch(campaignId, branchId);
     const planStore = new SqliteCampaignPlanStore(this.deps.db);
     let job = await planStore.findActiveJob(branchId, 'replan');
@@ -628,7 +696,7 @@ export class CampaignSession {
     if (!options.automatic && job?.status === 'retryable_failed') {
       const { readPlanFreeze } = await import('../campaignPlan/jobFreeze');
       const frozen = await readPlanFreeze(this.deps.db, job.jobId);
-      if (frozen && llmModelProfileFingerprint(frozen.profile) !== llmModelProfileFingerprint(this.profile)) {
+      if (frozen && llmModelProfileFingerprint(frozen.profile) !== llmModelProfileFingerprint(this.onlineProfile)) {
         const branchUnknown = await this.deps.db.queryOne<{ n: number }>(
           `SELECT COUNT(*) n FROM llm_request_attempts WHERE branch_id=? AND request_kind='campaign_plan'
            AND (status IN ('prepared','sent') OR (status='outcome_unknown' AND replay_approved_at IS NULL))`, [branchId]);
@@ -673,7 +741,7 @@ export class CampaignSession {
       const context = state && await this.loadCampaignPlanForState(campaignId, state);
       if (!state || !context || !['active','paused'].includes(context.runtime.campaignStatus)) return 'no_change';
       const { enqueueReplan } = await import('../campaignPlan/replanService');
-      const queued = await enqueueReplan({ deps: { db: this.deps.db, planStore, worldStore: this.deps.worldStore, provider: this.provider, profile: this.profile },
+      const queued = await enqueueReplan({ deps: { db: this.deps.db, planStore, worldStore: this.deps.worldStore, provider: this.onlineProvider, profile: this.onlineProfile },
         campaignId, branchId, plan: context.plan, runtime: context.runtime, state, reasons: [`player_requested:${new Date().toISOString()}`] });
       if (supersededProfileJobId) {
         if (queued.jobId === supersededProfileJobId) throw new Error('无法创建独立的当前配置规划任务；旧冻结任务保持停用。');
@@ -690,7 +758,7 @@ export class CampaignSession {
     const intent = state?.campaignRuntime?.intent ?? (row ? row.intent : null);
     if (!state || !intent) throw new Error('战役意图缺失。');
     const { runReplanJob, adoptReplanCandidate } = await import('../campaignPlan/replanService');
-    const run = await runReplanJob({ db: this.deps.db, planStore, worldStore: this.deps.worldStore, provider: this.provider, profile: this.profile,
+    const run = await runReplanJob({ db: this.deps.db, planStore, worldStore: this.deps.worldStore, provider: this.onlineProvider, profile: this.onlineProfile,
       segmentContent: this.deps.segmentContent, acquireExecution: this.deps.acquirePlanningExecution }, job.jobId,
       { intent, protagonistSkills: (state.skills ?? []).filter(s => s.actorId === intent.protagonistBinding.actorId).map(s => s.skillId),
         anchorTitle: '当前已提交局势', playerName: intent.protagonistBinding.name });
@@ -705,6 +773,12 @@ export class CampaignSession {
   }
 
   async getSummary(campaignId: string, branchId: string): Promise<CampaignSummary> {
+    return (await this.readCampaign(campaignId, branchId)).summary;
+  }
+
+  // One private read bundle per projection. Never expose the complete roster
+  // or package in the public summary, or carry either across the turn fence.
+  private async readCampaign(campaignId: string, branchId: string): Promise<Reading> {
     const row = await this.deps.db.queryOne<SqliteRow>(
       'SELECT campaign_id, title, world_id, package_revision, ruleset_version, opening_json, anchor_json FROM campaigns WHERE campaign_id = ?',
       [campaignId],
@@ -743,7 +817,7 @@ export class CampaignSession {
       }
     }
     const opening = JSON.parse(String(row.opening_json ?? '{}')) as { goal?: string };
-    return {
+    const summary: CampaignSummary = {
       campaignId: String(row.campaign_id),
       branchId,
       title: String(row.title),
@@ -762,6 +836,7 @@ export class CampaignSession {
       state,
       cards,
     };
+    return { summary, allCards, basePackage: pkg };
   }
 
   async listCards(branchId: string): Promise<ActorCard[]> {
@@ -1015,6 +1090,7 @@ export class CampaignSession {
   async recruitCompanion(options: {
     campaignId: string; branchId: string; actorId: string; directive?: CompanionDirective;
   }): Promise<void> {
+    await this.guardLongGame(options.branchId);
     await this.assertNoActiveEncounter(options.branchId);
     if (options.directive && !['follow', 'support', 'protect', 'conserve', 'retreat'].includes(options.directive)) {
       throw new Error(`未知的同伴指令：${String(options.directive)}。`);
@@ -1068,6 +1144,7 @@ export class CampaignSession {
   async setCompanionDirective(options: {
     campaignId: string; branchId: string; actorId: string; directive: CompanionDirective;
   }): Promise<void> {
+    await this.guardLongGame(options.branchId);
     await this.assertNoActiveEncounter(options.branchId);
     if (!['follow', 'support', 'protect', 'conserve', 'retreat'].includes(options.directive)) {
       throw new Error(`未知的同伴指令：${String(options.directive)}。`);
@@ -1404,6 +1481,7 @@ export class CampaignSession {
   async transferItem(options: {
     campaignId: string; branchId: string; itemId: string; fromActorId: string; toActorId: string;
   }): Promise<void> {
+    await this.guardLongGame(options.branchId);
     await this.assertCampaignBranch(options.campaignId, options.branchId);
     await this.assertNoActiveEncounter(options.branchId);
     const state = await this.deps.turns.getState(options.branchId);
@@ -1458,9 +1536,16 @@ export class CampaignSession {
     worldId: string,
     packageRevision: number,
     branch?: { campaignId: string; state: GameStateSnapshot },
+    base?: Reading['basePackage'],
   ): Promise<ContentEntry[]> {
+    const store = this.deps.worldStore;
+    const worldStore = base ? {
+      getWorldPackage: async (id: string, rev: number) =>
+        id === base.manifest.worldId && rev === base.manifest.revision ? base : store.getWorldPackage(id, rev),
+      getProgressiveDeltaPackage: (id: string) => store.getProgressiveDeltaPackage(id),
+    } : store;
     return (await loadCampaignContentCatalog({
-      db: this.deps.db, worldStore: this.deps.worldStore, segmentContent: this.deps.segmentContent,
+      db: this.deps.db, worldStore, segmentContent: this.deps.segmentContent,
       sha256Hex: text => this.deps.hashProvider.sha256Hex(text), worldId, packageRevision, branch,
     })).entries;
   }
@@ -1496,9 +1581,8 @@ export class CampaignSession {
       throw new Error(`主线计划 ${runtime.planBinding.planId} r${runtime.planBinding.revision} 缺失，拒绝继续。`);
     }
     const plan = JSON.parse(planRow.plan_json) as CampaignPlanV1;
-    const { canonicalJsonOf, sha256HexOf } = await import('../campaignPlan/hashing');
     const { contentHash: planHash, ...planBody } = plan;
-    if (planHash !== runtime.planBinding.contentHash || planHash !== sha256HexOf(canonicalJsonOf(planBody))) throw new Error('主线计划 hash 不匹配，拒绝继续。');
+    if (planHash !== runtime.planBinding.contentHash || planHash !== planDigest(planRow.plan_json, planBody)) throw new Error('主线计划 hash 不匹配，拒绝继续。');
     const artifacts = await readBoundCampaignArtifacts(this.deps.db, campaignId,
       state.campaignContentBinding ?? { artifactIds: plan.contentArtifactRefs });
     return { plan, artifacts, runtime };
@@ -1543,6 +1627,7 @@ export class CampaignSession {
   /** Advisory local enqueue only; committed actions never dispatch a director. */
   private async enqueueCampaignReplan(campaignId: string, branchId: string): Promise<void> {
     try {
+      if (!this.online || await this.isAuthoredBranch(branchId)) return;
       const state = await this.deps.turns.getState(branchId);
       const context = state && await this.loadCampaignPlanForState(campaignId, state);
       if (!state?.campaignRuntime || !context) return;
@@ -1555,7 +1640,7 @@ export class CampaignSession {
       }
       if (reasons.length) await enqueueReplan({
         deps: { db: this.deps.db, planStore: new SqliteCampaignPlanStore(this.deps.db), worldStore: this.deps.worldStore,
-          provider: this.provider, profile: this.profile }, campaignId, branchId,
+          provider: this.onlineProvider, profile: this.onlineProfile }, campaignId, branchId,
         plan: context.plan, runtime: state.campaignRuntime, state, reasons,
       });
     } catch { /* The action is already committed; preparation can be requested later. */ }
@@ -1632,7 +1717,7 @@ export class CampaignSession {
   /** Kernel-ready capabilities resolved once from the saved profile. */
   private turnCapabilities(): FrozenModelCapabilities {
     if (!this.cachedTurnCapabilities) {
-      const caps = this.profile.capabilities as Partial<ApiProfile['capabilities']> | undefined;
+      const caps = this.onlineProfile.capabilities as Partial<ApiProfile['capabilities']> | undefined;
       this.cachedTurnCapabilities = resolveModelCapabilities({
         declared: {
           contextWindowTokens: caps?.contextWindow,
@@ -1683,15 +1768,15 @@ export class CampaignSession {
   }> {
     const queryText = `${input.intent} ${input.goal}`.trim();
     const capabilities = this.turnCapabilities();
-    const reasoningTier = normalizeReasoningTier(this.profile.reasoningTier ?? this.profile.reasoningEffort);
+    const reasoningTier = normalizeReasoningTier(this.onlineProfile.reasoningTier ?? this.onlineProfile.reasoningEffort);
     const reasoningPolicy = {
       tier: reasoningTier,
-      providerDialect: this.profile.reasoningDialect ?? reasoningDialectForModel(this.profile.model),
-      model: this.profile.model,
+      providerDialect: this.onlineProfile.reasoningDialect ?? reasoningDialectForModel(this.onlineProfile.model),
+      model: this.onlineProfile.model,
     };
     const [plannerReasoningPolicy, narratorReasoningPolicy] = await Promise.all([
-      freezeReasoningUsageFeedback(this.provider, 'planner', reasoningPolicy),
-      freezeReasoningUsageFeedback(this.provider, 'narrator', reasoningPolicy),
+      freezeReasoningUsageFeedback(this.onlineProvider, 'planner', reasoningPolicy),
+      freezeReasoningUsageFeedback(this.onlineProvider, 'narrator', reasoningPolicy),
     ]);
 
     // P8-1 typed collection (plan §9): every part becomes a candidate or an
@@ -2114,20 +2199,270 @@ export class CampaignSession {
     }
   }
 
+  /** Read-only: no guidance publication, context freeze, activity or LLM. */
+  async listDecision(options: { campaignId: string; branchId: string }): Promise<PublicDecision | null> {
+    const input = await this.readDecisionContext({ ...options, sourceTurnId: 'refresh-current', localOnly: true });
+    if (!input) return null;
+    return this.projectDecision(input);
+  }
+
+  private async projectDecision(input: DecisionContext): Promise<PublicDecision> {
+    const { state } = input;
+    const options = input;
+    const current = buildLocalAncillaryGuidance(input).decisionPoint;
+    const stored = await this.deps.guidance?.get(options.branchId, current.decisionPointId);
+    const decisionPoint = stored && stored.decisionPoint.campaignId === current.campaignId
+      && stored.decisionPoint.playerActorId === current.playerActorId && stored.decisionPoint.stateVersion === current.stateVersion
+      && stored.decisionPoint.knowledgeHash === current.knowledgeHash && stored.decisionPoint.contentBindingHash === current.contentBindingHash
+      ? stored.decisionPoint : current;
+    const frozen = await this.deps.db.queryOne("SELECT 1 FROM turns WHERE branch_id=? AND status<>'Committed' LIMIT 1", [options.branchId]);
+    const ended = state.campaignRuntime && state.campaignRuntime.campaignStatus !== 'active';
+    const { candidates, preferredSituationId } = projectDecisionCandidates(input);
+    const previousPlanGap = !ended && !!preferredSituationId
+      && state.situations?.some(s => s.situationId === preferredSituationId && s.status === 'resolved')
+      && !candidates.some(c => c.methodId && c.availability === 'available')
+      ? '旧计划的局面已经结束，主线条件却还未达成。可回看记录、从更早的稳定决定另开分支，或在主线管理中手动重新规划。' : undefined;
+    const view = ticketProjection(input);
+    const steps = frozen || ended ? [] : candidates.map(localStep).map(step => view?.present(step) ?? step);
+    // Foreground a newly opened recovery and the role's alternative.
+    // The complete set and every candidateRef remain unchanged.
+    const priority = (s: GuidanceStepView) => !view ? 0 : s.methodId === 'copy' ? 2 : s.methodId === 'profession' ? 1 : 0;
+    const featuredRefs = steps.filter(step => step.availability === 'available')
+      .sort((a,b) => priority(b)-priority(a)).slice(0,3).map(step => step.candidateRef);
+    return { decisionPoint, recoveryOnly: !!frozen, previousPlanGap, ...(input.authored ? { authored: true, story: decisionStory(input,view), featuredRefs } : {}),
+      steps };
+  }
+
+  async pendingAdventure(campaignId: string, branchId: string) {
+    await this.assertCampaignBranch(campaignId, branchId);
+    const row = await this.deps.db.queryOne<{ turn_id: string; action_contract_json: string }>(
+      "SELECT turn_id, action_contract_json FROM turns WHERE branch_id=? AND status<>'Committed' ORDER BY created_at LIMIT 1", [branchId]);
+    if (!row) return null;
+    const staged = JSON.parse(row.action_contract_json) as ActionContract;
+    const roll = await this.deps.turns.getRollRecord(branchId, row.turn_id, 0);
+    return { turnId: row.turn_id, intent: staged.intent, highest: roll?.highest };
+  }
+
+  async previewMove(options: { campaignId: string; branchId: string; candidateRef: string; stateVersion: number }) {
+    const input = await this.readDecisionContext({ ...options, sourceTurnId: 'preview-current', localOnly: true });
+    if (!input || input.state.stateVersion !== options.stateVersion) throw new Error('局面已变化，请重新选择。');
+    const decision = await this.projectDecision(input);
+    const step = decision.steps.find(s => s.candidateRef === options.candidateRef);
+    if (!step) throw new Error('当前无法使用这个做法。');
+    return previewDecision(input, decision.decisionPoint, step);
+  }
+
+  /** One verified current view for the local screen. The visible receipt
+   * uses the same authenticated snapshot/plan as its decision, not a
+   * second projection and SQLite plan/artifact lookup for the same version. */
+  async readAuthoredAdventure(options: { campaignId: string; branchId: string }) {
+    const input = await this.readDecisionContext({ ...options, sourceTurnId: 'refresh-current', localOnly: true });
+    if (!input?.local) throw new Error('未找到与本地内容相符的存档。原记录已保留。');
+    const version = input.state.stateVersion;
+    const [decision, unknown] = await Promise.all([
+      this.projectDecision(input),
+      unapprovedTurnAttemptIds(this.deps.db, options.branchId, version),
+    ]);
+    if (!decision.story) throw new Error('未找到与本地内容相符的存档。原记录已保留。');
+    if (unknown.length) throw new Error('存在待核对的联网请求，不能在本地重放。请返回冒险列表。');
+    let previous: CommittedScene | null = null;
+    if (version && input.sourceTurnId !== 'refresh-current') {
+      const [entry, narrative] = await Promise.all([
+        this.deps.turns.getCommittedTurn(options.branchId, input.sourceTurnId),
+        this.deps.narratives.get(options.branchId, input.sourceTurnId),
+      ]);
+      if (!entry || entry.stateVersion !== version) throw new Error('本回合尚未提交。');
+      previous = this.projectCommittedScene(input.sourceTurnId, entry, narrative, input.state, input.campaignContent?.artifacts ?? []);
+    }
+    const resume = decision.recoveryOnly ? await this.pendingAdventure(options.campaignId, options.branchId) : null;
+    return { ...decision, story: decision.story, version, previous, resume };
+  }
+
+  async explainTurn(campaignId: string, branchId: string, turnId: string): Promise<CommittedScene> {
+    await this.assertCampaignBranch(campaignId, branchId);
+    const entry = await this.deps.turns.getCommittedTurn(branchId, turnId);
+    if (!entry) throw new Error('本回合尚未提交。');
+    const row = await this.deps.db.queryOne<{ snapshot_json: string }>(
+      'SELECT snapshot_json FROM snapshots WHERE branch_id=? AND state_version=?', [branchId, entry.stateVersion]);
+    const narrative = await this.deps.narratives.get(branchId, turnId);
+    const state = row && JSON.parse(row.snapshot_json) as GameStateSnapshot;
+    const content = state && await this.loadCampaignPlanForState(campaignId, state);
+    return this.projectCommittedScene(turnId, entry, narrative, state, content?.artifacts ?? []);
+  }
+
+  private projectCommittedScene(
+    turnId: string, entry: NonNullable<Awaited<ReturnType<SqliteTurnStore['getCommittedTurn']>>>,
+    narrative: Awaited<ReturnType<SqliteNarrativeStore['get']>>, state: GameStateSnapshot | null,
+    artifacts: readonly CampaignContentArtifactV1[],
+  ): CommittedScene {
+    const playerId = state?.party?.find(member => member.role === 'protagonist')?.actorId;
+    const changes = state && playerId ? describeChanges(state, artifacts, playerId, turnId) : [];
+    return { turnId, version: entry.stateVersion, changes,
+      text: narrative?.status === 'Committed' ? narrative.text : entry.publicSummary,
+      ...(entry.rollRecord ? { dice: entry.rollRecord } : {}),
+      ...(state?.campaignRuntime?.campaignStatus === 'active'
+        ? { next: state.campaignRuntime.publicObjectiveProjection } : {}) };
+  }
+
+  /** Short, public local history. No unpublished draft, intent or model envelope. */
+  async adventureHistory(campaignId: string, branchId: string): Promise<CommittedScene[]> {
+    const decision = await this.listDecision({campaignId,branchId});
+    if (!decision?.authored || !decision.story) throw new Error('这份存档不是已核实的本地冒险。');
+    const rows = await this.deps.db.queryAll<{ turn_id: string }>(
+      `SELECT turn_id FROM turns WHERE branch_id=? AND status='Committed'
+       AND committed_state_version BETWEEN 1 AND ? ORDER BY committed_state_version`,
+      [branchId,decision.decisionPoint.stateVersion]);
+    if (rows.length > decision.story.total) throw new Error('这局的行动记录需要核对。');
+    const scenes: CommittedScene[] = [];
+    for (const row of rows) scenes.push(await this.explainTurn(campaignId,branchId,row.turn_id));
+    return scenes;
+  }
+
+  private async readDecisionContext(options: DecisionOptions, reading?: Reading): Promise<DecisionContext | null> {
+    const { summary, basePackage, allCards } = reading ?? await this.readCampaign(options.campaignId, options.branchId);
+    if (summary.campaignId !== options.campaignId || summary.branchId !== options.branchId) return null;
+    const playerCard = summary.cards.find(card => card.controller === 'player');
+    if (!playerCard || summary.packageRevision < 1) return null;
+    const allEntries = await this.loadPackageEntries(summary.worldId, summary.packageRevision,
+      { campaignId: options.campaignId, state: summary.state }, basePackage);
+    const situationDefinitions = allEntries
+      .filter(entry => entry.kind === 'situation')
+      .map(entry => ({ situationId: entry.entryId, definition: entry.definition as SituationDefinitionV1 }));
+
+    const knownEntryIds = new Set((summary.state.discoveries ?? [])
+      .filter(item => item.actorId === playerCard.actorId).map(item => item.entryId));
+    const anchorOrder = summary.anchorWorldTimeOrder ?? 0;
+    const facts = await this.deps.worldStore.listFacts(summary.worldId);
+    const publicEntries = projectPlayerEntriesAtAnchor(allEntries, facts, Math.max(anchorOrder, summary.state.causalWorldTimeOrder ?? 0), knownEntryIds);
+    const campaignContent = await this.loadCampaignPlanForState(options.campaignId, summary.state);
+    const local = await authenticateAdventure(basePackage, options.campaignId, campaignContent?.plan,
+      campaignContent?.artifacts ?? [], summary.state.campaignRuntime?.intent);
+    const currentDefinitions = projectPlayableSituations(situationDefinitions, campaignContent?.artifacts ?? [], summary.state.campaignRuntime).filter(situation => {
+      const entry = allEntries.find(item => item.entryId === situation.situationId)!;
+      return isEntryVisibleAtAnchor(entry, facts, Math.max(anchorOrder, summary.state.causalWorldTimeOrder ?? 0));
+    });
+    const source = await this.deps.db.queryOne<{ turn_id: string }>(
+      "SELECT turn_id FROM turns WHERE branch_id=? AND committed_state_version=? AND status='Committed' LIMIT 1",
+      [options.branchId, summary.state.stateVersion]);
+    const sourceTurnId = source?.turn_id ?? options.sourceTurnId;
+    const committedRows = await this.deps.db.queryAll<{ event_type: string; payload_json: string }>(
+      'SELECT event_type, payload_json FROM branch_events WHERE branch_id = ? AND turn_id = ? ORDER BY event_seq', [options.branchId, sourceTurnId]);
+    const committedEvents = [...committedRows.map(row => ({ eventType: row.event_type, payload: JSON.parse(row.payload_json) as unknown })), ...(options.committedEvents ?? [])];
+    const activeEncounter = await this.getActiveEncounter(options.campaignId, options.branchId);
+    let combatCandidates: AllowedCandidateV1[] | undefined;
+    if (activeEncounter?.status === 'active') {
+      if (!activeEncounter.currentActorIsPlayer) return null;
+      combatCandidates = [];
+      for (const target of activeEncounter.actors.filter(actor => actor.side === 'hostile' && actor.hp > 0)) {
+        const available = await this.getPlayerAttackAvailability({ campaignId: options.campaignId, branchId: options.branchId, encounterId: activeEncounter.encounterId, targetId: target.actorId });
+        combatCandidates.push({ ref: `action:combat_attack:${target.actorId}`, actionId: 'combat_attack',
+          title: `攻击${target.name}`.slice(0, 24), goal: '尝试压制当前对手', firstStepIntent: `攻击${target.name}`,
+          actionKind: 'interact', tradeoffs: '进行战斗检定，消耗当前行动；结果由规则结算', preparation: '确认攻击条件',
+          availability: available.allowed ? 'available' : 'needs_preparation', blockers: available.allowed ? [] : [available.explanation ?? '攻击条件尚未满足'] });
+      }
+      combatCandidates.push({ ref: 'action:combat_guard', actionId: 'combat_guard', title: '保持戒备', goal: '观察战局，保留判断空间',
+        firstStepIntent: '保持戒备', actionKind: 'interact', tradeoffs: '本次主行动用于戒备，冲突继续推进', preparation: '无', availability: 'available', blockers: [] });
+      if (activeEncounter.exitIds.length > 0) combatCandidates.push({ ref: 'action:combat_retreat', actionId: 'combat_retreat', title: '尝试撤退', goal: '争取脱离冲突',
+        firstStepIntent: '撤退', actionKind: 'interact', tradeoffs: '撤退需要规则检定，可能失败', preparation: '存在可用出口', availability: 'available', blockers: [] });
+    }
+    const visibleActorNames = new Map(allCards
+      .filter(card => card.actorId !== playerCard.actorId
+        && summary.state.actors[card.actorId]?.locationId === summary.state.actors[playerCard.actorId]?.locationId
+        && (card.controller === 'companion' || publicEntries.some(entry => entry.entryId === card.templateId)))
+      .map(card => [card.actorId, card.name] as const));
+    const visibleCards = allCards.filter(card => card.actorId === playerCard.actorId || visibleActorNames.has(card.actorId));
+    const opportunityProjection = !combatCandidates && campaignContent
+      ? projectNarrativeOpportunities({
+        state: summary.state,
+        plan: campaignContent.plan,
+        artifacts: campaignContent.artifacts,
+        situationDefinitions: currentDefinitions,
+        playerCard,
+        cards: visibleCards,
+        entries: publicEntries,
+      })
+      : undefined;
+    const context = {
+      local, campaignContent, authored: !!local,
+      guidanceStore: this.deps.guidance,
+      sha256Hex: this.deps.hashProvider.sha256Hex,
+      campaignId: options.campaignId,
+      branchId: options.branchId,
+      playerCard,
+      cards: visibleCards,
+      state: summary.state,
+      sourceTurnId,
+      committedEvents,
+      situationDefinitions: combatCandidates ? [] : currentDefinitions,
+      allowedCandidates: combatCandidates,
+      preferredCandidateRef: options.preferredCandidateRef,
+      preferredSituationId: summary.state.campaignRuntime?.campaignStatus === 'active'
+        ? opportunityProjection?.primarySituationId ?? campaignContent?.plan.nodes
+          .find(node => node.nodeId === summary.state.campaignRuntime?.primaryNodeId)?.situationRef
+        : undefined,
+      opportunityProjection,
+      entries: publicEntries,
+      blockedEntries: allEntries.filter(entry => !publicEntries.some(publicEntry => publicEntry.entryId === entry.entryId)),
+      knownEntryIds,
+      visibleActorNames,
+      knowledgeHash: await this.deps.hashProvider.sha256Hex([...knownEntryIds].sort().join('\n')),
+      getCurrentState: () => this.deps.turns.getState(options.branchId),
+    };
+    if (options.localOnly || local || !this.online) return { ...context, localOnly: true };
+    return {
+      ...context,
+      provider: this.onlineProvider,
+      wireOutputTokens: 1600,
+      reasoningTier: normalizeReasoningTier(this.onlineProfile.reasoningTier ?? this.onlineProfile.reasoningEffort),
+      reasoningReserveTokens: this.onlineProfile.reasoningReserveTokens ?? null,
+      reasoningPolicyVersion: REASONING_POLICY_VERSION,
+      capabilities: this.turnCapabilities(),
+      reasoningPolicy: {
+        tier: normalizeReasoningTier(this.onlineProfile.reasoningTier ?? this.onlineProfile.reasoningEffort),
+        providerDialect: this.onlineProfile.reasoningDialect ?? reasoningDialectForModel(this.onlineProfile.model),
+        model: this.onlineProfile.model,
+      },
+    };
+  }
+
   async assertGuidanceChoiceCurrent(branchId: string, choice: NonNullable<PlayTurnOptions['guidanceChoice']>, intent?: string): Promise<void> {
-    const state = await this.deps.turns.getState(branchId);
+    await this.validatedChoice(branchId, choice, intent);
+  }
+
+  private async validatedChoice(branchId: string, choice: NonNullable<PlayTurnOptions['guidanceChoice']>, intent?: string, reading?: Reading) {
     const stored = await this.deps.guidance?.get(branchId, choice.decisionPoint.decisionPointId);
-    const step = stored?.steps.find(item => item.candidateRef === choice.candidateRef);
+    // Full-list options are re-derived locally, never inserted into the
+    // persisted (bounded) recommendations simply to make them clickable.
+    const input = await this.readDecisionContext({ campaignId: stored?.decisionPoint.campaignId ?? choice.decisionPoint.campaignId,
+      branchId, sourceTurnId: 'refresh-current', localOnly: true }, reading);
+    const state = input?.state;
+    const live = input && await this.projectDecision(input);
+    const expected = live?.authored ? live.decisionPoint : stored?.decisionPoint;
+    const step = live?.steps.find(item => item.candidateRef === choice.candidateRef);
+    if (input?.authored && live && step) {
+      const preview = previewDecision(input, live.decisionPoint, step);
+      if (preview.adjudication !== 'fixed' || preview.choice.costHash !== choice.costHash) {
+        throw new Error('行动代价或可用条件已变化，请重新确认。');
+      }
+    }
+    if (!step && state && intent && stored && state.stateVersion === stored.decisionPoint.stateVersion
+      && JSON.stringify(stored.decisionPoint) === JSON.stringify(choice.decisionPoint)
+      && stored.steps.some(s => s.candidateRef === choice.candidateRef && s.firstStepIntent === intent)) {
+      // Preserve the precise public reason (e.g. a required actor is missing)
+      // even when that route has since dropped out of the live projection.
+      await this.assertCampaignMethodRouteReady({ branchId, campaignId: stored.decisionPoint.campaignId, intent, guidanceChoice: choice }, state);
+    }
     const knownIds = (state?.discoveries ?? []).filter(d => d.actorId === choice.decisionPoint.playerActorId).map(d => d.entryId);
     const knowledgeHash = await this.deps.hashProvider.sha256Hex([...new Set(knownIds)].sort().join('\n'));
-    if (!state || !stored || !step || step.availability !== 'available'
+    if (!state || !expected || !step || step.availability !== 'available'
       || branchId !== choice.decisionPoint.branchId || state.stateVersion !== choice.decisionPoint.stateVersion
-      || JSON.stringify(stored.decisionPoint) !== JSON.stringify(choice.decisionPoint)
+      || JSON.stringify(expected) !== JSON.stringify(choice.decisionPoint)
       || guidanceContentBindingHash(state) !== choice.decisionPoint.contentBindingHash
       || knowledgeHash !== choice.decisionPoint.knowledgeHash
       || (intent !== undefined && step.firstStepIntent !== intent)) {
       throw new Error('局面已经变化，这条路径已失效；请刷新后选择最新路径。');
     }
+    return input;
   }
 
   /**
@@ -2137,127 +2472,21 @@ export class CampaignSession {
    * decision point (deduped by the guidance store, P1 priority, never
    * blocking the player, never re-settling the committed action).
    */
-  async ensureDecisionPointGuidance(options: {
-    campaignId: string;
-    branchId: string;
-    sourceTurnId: string;
-    committedEvents?: ReadonlyArray<{ eventType: string; payload: unknown }>;
-    /** Skip the async LLM upgrade (offline / budget-constrained callers). */
-    localOnly?: boolean;
-    /** Preserve an already selected legal candidate across NPC setup. */
-    preferredCandidateRef?: string;
-  }): Promise<TurnGuidanceV1 | null> {
+  async ensureDecisionPointGuidance(options: DecisionOptions): Promise<TurnGuidanceV1 | null> {
     if (!this.deps.guidance) return null;
     try {
-      const summary = await this.getSummary(options.campaignId, options.branchId);
-      const playerCard = summary.cards.find(card => card.controller === 'player');
-      if (!playerCard || summary.packageRevision < 1) return null;
-      const basePackage = await this.deps.worldStore.getWorldPackage(summary.worldId, summary.packageRevision);
-      if (!basePackage) return null;
-      const allEntries = await this.loadPackageEntries(summary.worldId, summary.packageRevision,
-        { campaignId: options.campaignId, state: summary.state });
-      const situationDefinitions = allEntries
-        .filter(entry => entry.kind === 'situation')
-        .map(entry => ({ situationId: entry.entryId, definition: entry.definition as SituationDefinitionV1 }));
-
-      const knownEntryIds = new Set((summary.state.discoveries ?? [])
-        .filter(item => item.actorId === playerCard.actorId).map(item => item.entryId));
-      const allCards = await this.loadAllCards(options.branchId);
-      const anchorRow = await this.deps.db.queryOne<{ anchor_json: string }>('SELECT anchor_json FROM campaigns WHERE campaign_id = ?', [options.campaignId]);
-      const anchorOrder = anchorRow ? Number((JSON.parse(anchorRow.anchor_json) as { worldTimeOrder?: number }).worldTimeOrder ?? 0) : 0;
-      const facts = await this.deps.worldStore.listFacts(summary.worldId);
-      const publicEntries = projectPlayerEntriesAtAnchor(allEntries, facts, Math.max(anchorOrder, summary.state.causalWorldTimeOrder ?? 0), knownEntryIds);
-      const campaignContent = await this.loadCampaignPlanForState(options.campaignId, summary.state);
-      const currentDefinitions = projectPlayableSituations(situationDefinitions, campaignContent?.artifacts ?? [], summary.state.campaignRuntime).filter(situation => {
-        const entry = allEntries.find(item => item.entryId === situation.situationId)!;
-        return isEntryVisibleAtAnchor(entry, facts, Math.max(anchorOrder, summary.state.causalWorldTimeOrder ?? 0));
-      });
-      const sourceTurns = await this.deps.turns.listCommittedTurns(options.branchId);
-      const sourceTurnId = sourceTurns.find(turn => turn.stateVersion === summary.state.stateVersion)?.turnId ?? options.sourceTurnId;
-      const committedRows = await this.deps.db.queryAll<{ event_type: string; payload_json: string }>(
-        'SELECT event_type, payload_json FROM branch_events WHERE branch_id = ? AND turn_id = ? ORDER BY event_seq', [options.branchId, sourceTurnId]);
-      const committedEvents = [...committedRows.map(row => ({ eventType: row.event_type, payload: JSON.parse(row.payload_json) as unknown })), ...(options.committedEvents ?? [])];
-      const activeEncounter = await this.getActiveEncounter(options.campaignId, options.branchId);
-      let combatCandidates: AllowedCandidateV1[] | undefined;
-      if (activeEncounter?.status === 'active') {
-        if (!activeEncounter.currentActorIsPlayer) return null;
-        combatCandidates = [];
-        for (const target of activeEncounter.actors.filter(actor => actor.side === 'hostile' && actor.hp > 0)) {
-          const available = await this.getPlayerAttackAvailability({ campaignId: options.campaignId, branchId: options.branchId, encounterId: activeEncounter.encounterId, targetId: target.actorId });
-          combatCandidates.push({ ref: `action:combat_attack:${target.actorId}`, actionId: 'combat_attack',
-            title: `攻击${target.name}`.slice(0, 24), goal: '尝试压制当前对手', firstStepIntent: `攻击${target.name}`,
-            actionKind: 'interact', tradeoffs: '进行战斗检定，消耗当前行动；结果由规则结算', preparation: '确认攻击条件',
-            availability: available.allowed ? 'available' : 'needs_preparation', blockers: available.allowed ? [] : [available.explanation ?? '攻击条件尚未满足'] });
-        }
-        combatCandidates.push({ ref: 'action:combat_guard', actionId: 'combat_guard', title: '保持戒备', goal: '观察战局，保留判断空间',
-          firstStepIntent: '保持戒备', actionKind: 'interact', tradeoffs: '本次主行动用于戒备，冲突继续推进', preparation: '无', availability: 'available', blockers: [] });
-        if (activeEncounter.exitIds.length > 0) combatCandidates.push({ ref: 'action:combat_retreat', actionId: 'combat_retreat', title: '尝试撤退', goal: '争取脱离冲突',
-          firstStepIntent: '撤退', actionKind: 'interact', tradeoffs: '撤退需要规则检定，可能失败', preparation: '存在可用出口', availability: 'available', blockers: [] });
-      }
-      const visibleActorNames = new Map(allCards
-        .filter(card => card.actorId !== playerCard.actorId
-          && summary.state.actors[card.actorId]?.locationId === summary.state.actors[playerCard.actorId]?.locationId
-          && (card.controller === 'companion' || publicEntries.some(entry => entry.entryId === card.templateId)))
-        .map(card => [card.actorId, card.name] as const));
-      const visibleCards = allCards.filter(card => card.actorId === playerCard.actorId || visibleActorNames.has(card.actorId));
-      const opportunityProjection = !combatCandidates && campaignContent
-        ? projectNarrativeOpportunities({
-          state: summary.state,
-          plan: campaignContent.plan,
-          artifacts: campaignContent.artifacts,
-          situationDefinitions: currentDefinitions,
-          playerCard,
-          cards: visibleCards,
-          entries: publicEntries,
-        })
-        : undefined;
-      const input = {
-        provider: this.provider,
-        guidanceStore: this.deps.guidance,
-        sha256Hex: this.deps.hashProvider.sha256Hex,
-        campaignId: options.campaignId,
-        branchId: options.branchId,
-        playerCard,
-        cards: visibleCards,
-        state: summary.state,
-        sourceTurnId,
-        committedEvents,
-        situationDefinitions: combatCandidates ? [] : currentDefinitions,
-        allowedCandidates: combatCandidates,
-        preferredCandidateRef: options.preferredCandidateRef,
-        preferredSituationId: summary.state.campaignRuntime?.campaignStatus === 'active'
-          ? opportunityProjection?.primarySituationId ?? campaignContent?.plan.nodes
-            .find(node => node.nodeId === summary.state.campaignRuntime?.primaryNodeId)?.situationRef
-          : undefined,
-        opportunityProjection,
-        entries: publicEntries,
-        blockedEntries: allEntries.filter(entry => !publicEntries.some(publicEntry => publicEntry.entryId === entry.entryId)),
-        knownEntryIds,
-        visibleActorNames,
-        ...(options.localOnly ? { localOnly: true } : {}),
-        wireOutputTokens: 1600,
-        reasoningTier: normalizeReasoningTier(this.profile.reasoningTier ?? this.profile.reasoningEffort),
-        reasoningReserveTokens: this.profile.reasoningReserveTokens ?? null,
-        reasoningPolicyVersion: REASONING_POLICY_VERSION,
-        capabilities: this.turnCapabilities(),
-        reasoningPolicy: {
-          tier: normalizeReasoningTier(this.profile.reasoningTier ?? this.profile.reasoningEffort),
-          providerDialect: this.profile.reasoningDialect ?? reasoningDialectForModel(this.profile.model),
-          model: this.profile.model,
-        },
-        knowledgeHash: await this.deps.hashProvider.sha256Hex([...knownEntryIds].sort().join('\n')),
-        getCurrentState: () => this.deps.turns.getState(options.branchId),
-      };
+      const input = await this.readDecisionContext(options);
+      if (!input) return null;
       const local = buildLocalAncillaryGuidance(input);
-      const existing = await this.deps.guidance.get(options.branchId, decisionPointIdFor(options.branchId, summary.state.stateVersion));
+      const existing = await this.deps.guidance.get(options.branchId, decisionPointIdFor(options.branchId, input.state.stateVersion));
       if (existing && JSON.stringify(existing.decisionPoint) === JSON.stringify(local.decisionPoint)) {
-        if (!options.localOnly && !existing.upgradeStatus && !existing.steps.some(step => step.source === 'llm')) {
+        if (!input.localOnly && !existing.upgradeStatus && !existing.steps.some(step => step.source === 'llm')) {
           void upgradeAncillaryGuidance(input).catch(() => undefined);
         }
         return existing;
       }
       await this.deps.guidance.save(local);
-      if (options.localOnly) return local;
+      if (input.localOnly) return local;
       void upgradeAncillaryGuidance(input).catch(() => undefined);
       return local;
     } catch {
@@ -2481,22 +2710,38 @@ export class CampaignSession {
     this.deps.onForegroundActivity?.(true);
     this.deps.progressiveTurnContext?.setForegroundBusy(true);
     try {
+      if (!options.guidanceChoice && await this.isAuthoredBranch(options.branchId)) {
+        const staged = options.turnIdOverride && await this.deps.turns.getStagedTurn(options.branchId, options.turnIdOverride);
+        if (!staged && !(options.turnIdOverride && await this.deps.turns.getCommittedTurn(options.branchId, options.turnIdOverride))) {
+          throw new Error('请先选择并确认渡口当前的做法。没有消耗机会。');
+        }
+      }
+      if (!options.guidanceChoice && !options.turnIdOverride) {
+        const decision = await this.listDecision(options);
+        if (decision && !decision.recoveryOnly && needsConfirmation(options.intent, decision.steps.filter(step => !!step.methodId))) {
+          throw new Error('请选择你要执行的完整动作并确认；原话尚未执行。');
+        }
+      }
       const available = await this.deps.db.queryOne("SELECT name FROM sqlite_master WHERE type='table' AND name='interaction_operations'");
       if (!available) return await this.playTurnInForeground(options);
-      if (options.guidanceChoice) await this.assertGuidanceChoiceCurrent(options.branchId, options.guidanceChoice, options.intent);
-      const materialized = !options.turnIdOverride && await this.prepareAdoptedSceneActors(options);
+      const choice = options.guidanceChoice
+        ? await this.validatedChoice(options.branchId, options.guidanceChoice, options.intent) : null;
+      // Both packaged editions already adopted their complete cast. Dynamic
+      // plans still use the normal actor materialisation and revalidation.
+      const fixedCast = choice?.local && choice.campaignId === options.campaignId ? choice : null;
+      const materialized = !fixedCast && !options.turnIdOverride && await this.prepareAdoptedSceneActors(options);
       if (materialized && options.guidanceChoice) {
         // Loading current-scene NPCs is part of this foreground action. Keep
         // the selected intent only if the SAME candidate is still legal.
         const refreshed = await this.ensureDecisionPointGuidance({ ...options, sourceTurnId: 'scene-actors', localOnly: true,
           preferredCandidateRef: options.guidanceChoice.candidateRef });
-        const step = refreshed?.steps.find(s => s.candidateRef === options.guidanceChoice!.candidateRef);
+        const step = (await this.listDecision(options))?.steps.find(s => s.candidateRef === options.guidanceChoice!.candidateRef);
         if (!refreshed || !step || step.availability !== 'available' || step.firstStepIntent !== options.intent) {
           throw new Error('局面已经变化，这条路径已失效；请刷新后选择最新路径。');
         }
         options = { ...options, guidanceChoice: { decisionPoint: refreshed.decisionPoint, candidateRef: step.candidateRef } };
       }
-      const state = await this.deps.turns.getState(options.branchId);
+      const state = fixedCast?.state ?? await this.deps.turns.getState(options.branchId);
       if (!state) throw new Error('Unknown branch.');
       await this.assertCampaignMethodRouteReady(options, state);
       const turnId = options.turnIdOverride ?? await this.nextPlayerTurnId(options.branchId, state.stateVersion);
@@ -2635,8 +2880,9 @@ export class CampaignSession {
       }
     }
     await this.assertNoActiveEncounter(options.branchId);
-    const summary = await this.getSummary(options.campaignId, options.branchId);
-    if (options.guidanceChoice) await this.assertGuidanceChoiceCurrent(options.branchId, options.guidanceChoice, options.intent);
+    const current = await this.readCampaign(options.campaignId, options.branchId);
+    const { summary, basePackage, allCards } = current;
+    if (options.guidanceChoice) await this.validatedChoice(options.branchId, options.guidanceChoice, options.intent, current);
     // Rule dispatch (plan §9 / G05): legacy V0.1 campaigns carry no package
     // lock; they stay readable but cannot play forward on V0.2 mechanics.
     if (summary.packageRevision < 1) {
@@ -2645,7 +2891,6 @@ export class CampaignSession {
           '历史与存档保持可读；请从世界书架用当前三宝书重新开局。',
       );
     }
-    const basePackage = await this.deps.worldStore.getWorldPackage(summary.worldId, summary.packageRevision);
     if (!basePackage || basePackage.manifest.status !== 'published') {
       throw new Error(`Locked published world package is missing: ${summary.worldId} r${summary.packageRevision}.`);
     }
@@ -2663,7 +2908,7 @@ export class CampaignSession {
       summary.state.contentManifest = contentManifest;
     }
     const allEntries = await this.loadPackageEntries(summary.worldId, summary.packageRevision,
-      { campaignId: options.campaignId, state: summary.state });
+      { campaignId: options.campaignId, state: summary.state }, basePackage);
     const playerCard = summary.cards.find(card => card.controller === 'player');
     if (!playerCard) throw new Error('Campaign has no player character card.');
     const playerState = summary.state.actors[playerCard.actorId];
@@ -2671,7 +2916,6 @@ export class CampaignSession {
       || playerState.conditions.includes('disabled')) {
       throw new Error('失能或濒危角色不能提交新的自由行动；需要先处理援救或结局风险。');
     }
-    const allCards = await this.loadAllCards(options.branchId);
     const campaignAnchorRow = await this.deps.db.queryOne<{ anchor_json: string }>(
       'SELECT anchor_json FROM campaigns WHERE campaign_id = ?', [options.campaignId],
     );
@@ -2716,6 +2960,10 @@ export class CampaignSession {
         definition: entry.definition as SituationDefinitionV1,
       }));
     const campaignContent = await this.loadCampaignPlanForState(options.campaignId, summary.state);
+    const authored = await authenticateAdventure(basePackage, options.campaignId, campaignContent?.plan,
+      campaignContent?.artifacts ?? [], summary.state.campaignRuntime?.intent);
+    if (authored && summary.state.campaignRuntime?.campaignStatus !== 'active') throw new Error('这场冒险已结束。');
+    if (!authored && !this.online) throw new Error('这份冒险需要你选择原来的模型，不会自动改用本地叙事。');
     const playableSituationsFor = (state: GameStateSnapshot) => projectPlayableSituations(
       situationDefinitions, campaignContent?.artifacts ?? [], state.campaignRuntime);
     const opportunityProjectionFor = (state: GameStateSnapshot, failedMethodRef?: string) => campaignContent
@@ -2787,6 +3035,10 @@ export class CampaignSession {
         }
       }
     }
+    if (!options.turnIdOverride && !options.guidanceChoice && needsConfirmation(options.intent,
+      activeMethods.map(m => ({ title: m.title, firstStepIntent: m.firstStep.intent, rationale: m.goal })))) {
+      throw new Error('请选择你要执行的完整动作并确认；原话尚未执行。');
+    }
     const opportunityRouteOrder = new Map((opportunityProjectionFor(summary.state)?.opportunities ?? [])
       .flatMap(opportunity => opportunity.routes.filter(route => route.available).map(route => route.candidateRef))
       .map((candidateRef, index) => [candidateRef, index] as const));
@@ -2845,159 +3097,165 @@ export class CampaignSession {
 
     const stateVersion = summary.state.stateVersion + 1;
     const turnId = options.turnIdOverride ?? `turn-${String(stateVersion).padStart(4, '0')}`;
-    const recentHistory = await this.deps.turns.listCommittedTurns(options.branchId);
-    const memories: Awaited<ReturnType<SqliteGameStore['listMemories']>> = [];
-    const contextParts = this.collectWorldContextParts(
-      entries, plannerCards, summary.state, summary.goal, recentHistory, memories, options.intent, playerCard.actorId,
-      worldTimeOrder, projectionFacts,
-    );
-    // P7: active situations and their method first steps (player-safe only —
-    // gmBrief and hidden conditions never enter any model context). Situation
-    // entries are gm-visibility, so this reads the authoritative projection.
-    for (const situation of playableSituations) {
-      if (situationStatusById.get(situation.situationId)?.status !== 'active'
-        || (situation.definition.locationId && situation.definition.locationId !== playerState.locationId)) continue;
-      const methodLines = activeMethods.filter((_, index) => activeMethodSituations[index] === situation.situationId)
-        .map(method => `- ${method.title}（candidateRef: method:${situation.situationId}:${method.methodId}）：${method.firstStep.intent}`)
-        .slice(0, 4)
-        .join('\n');
-      contextParts.push(`【当前局面】${situation.definition.summary}（压力：${situation.definition.pressure.description}）\n可选介入办法（均为首步尝试，玩家也可能自行描述其他做法）：\n${methodLines}`);
-    }
-    const skillPolicy = summary.state.ruleConfiguration?.modules.find(m => m.moduleId === 'skill_actions');
-    const legalSkills = entries.filter(e => e.kind === 'skill' && skillPolicy
-      && (resolveSkillKey(playerCard,e.entryId) || ((e.definition as SkillDefinition).allowUntrained && skillPolicy.parameters.untrainedPolicy !== 'forbid')));
-    contextParts.push(`【可用技能】${legalSkills.length ? legalSkills.map(e => `${e.entryId}(${(e.definition as SkillDefinition).name})`).join('、') : '无'}。skill_check 的 skillId 只能逐字从清单选择，禁止自造英文别名。无合适技能时使用 observe 或 interact，不得改写用户意图。`);
-    const rules = requireCompiledRules(summary.state.ruleConfiguration);
-    contextParts.push(`【世界规则】可用行动：${rules.capabilityTable.actionKinds.join('、')}。未启用机制的行动不可执行。`);
     const visibleSourceRanges = visibleEvidenceRanges(entries, projectionFacts, worldTimeOrder, knownEntryIds);
     let sourceHash: string | null = null;
-    let safeSourceContext = '';
-    if (this.deps.progressiveTurnContext && visibleSourceRanges.length > 0) {
-      try {
-        const world = await this.deps.worldStore.getWorld(summary.worldId);
-        sourceHash = world?.sourceSha256 ?? null;
-        if (sourceHash) {
-          const lookup = await this.deps.progressiveTurnContext.currentAction({
-            campaignId: options.campaignId,
-            branchId: options.branchId,
-            worldId: summary.worldId,
-            sourceSha256: sourceHash,
-            stateVersion: summary.state.stateVersion,
-            query: options.intent,
-            sourceRanges: visibleSourceRanges,
-            isCurrent: async () => (await this.deps.turns.getState(options.branchId))?.stateVersion === summary.state.stateVersion,
-          });
-          if (lookup && lookup.passages.length > 0) {
-            safeSourceContext = `\n【已发布且当前时间锚点可见的原著证据】\n${lookup.passages
-              .slice(0, 3)
-              .map(passage => `${passage.chapterId} [${passage.startCodePoint},${passage.endCodePoint}): ${passage.text}`)
-              .join('\n')}\n以上仅为已整理资料引用的原文片段；没有提供的情节仍属未知。`;
-            if (this.deps.sourceStore && contentManifest && !summary.state.segmentContentBinding) {
-              const excerptDelta = await publishSourceEvidenceExcerptDelta({
-                db: this.deps.db,
-                worldStore: this.deps.worldStore,
-                sourceStore: this.deps.sourceStore,
-                sha256Hex: this.deps.hashProvider.sha256Hex,
-                worldId: summary.worldId,
-                branchId: options.branchId,
-                stateVersion: summary.state.stateVersion,
-                baseRevision: summary.packageRevision,
-                sourceSha256: sourceHash,
-                passages: lookup.passages,
-                existingEntryIds: new Set(allEntries.map(entry => entry.entryId)),
-                createdAt: new Date().toISOString(),
-              });
-              if (excerptDelta?.status === 'published' && excerptDelta.activeManifest) {
-                contentManifest = excerptDelta.activeManifest;
-                summary.state.contentManifest = excerptDelta.activeManifest;
-                allEntries.push(...excerptDelta.delta.entries);
-                entries.push(...projectPlayerEntriesAtAnchor(
-                  excerptDelta.delta.entries, projectionFacts, worldTimeOrder, knownEntryIds,
-                ));
-                authoritativeEntries.push(...excerptDelta.delta.entries);
+    let styleSnapshot: import('../../domain/style/types').EffectiveStyleSnapshotV1 | undefined;
+    let turnBundle: import('../context/frozenTurnMaterialsStore').FrozenRootSnapshot['payload']['turnBundle'];
+    if (!authored) {
+      const recentHistory = await this.deps.turns.listCommittedTurns(options.branchId);
+      const memories: Awaited<ReturnType<SqliteGameStore['listMemories']>> = [];
+      const contextParts = this.collectWorldContextParts(
+        entries, plannerCards, summary.state, summary.goal, recentHistory, memories, options.intent, playerCard.actorId,
+        worldTimeOrder, projectionFacts,
+      );
+      // P7: active situations and their method first steps (player-safe only —
+      // gmBrief and hidden conditions never enter any model context). Situation
+      // entries are gm-visibility, so this reads the authoritative projection.
+      for (const situation of playableSituations) {
+        if (situationStatusById.get(situation.situationId)?.status !== 'active'
+          || (situation.definition.locationId && situation.definition.locationId !== playerState.locationId)) continue;
+        const methodLines = activeMethods.filter((_, index) => activeMethodSituations[index] === situation.situationId)
+          .map(method => `- ${method.title}（candidateRef: method:${situation.situationId}:${method.methodId}）：${method.firstStep.intent}`)
+          .slice(0, 4)
+          .join('\n');
+        contextParts.push(`【当前局面】${situation.definition.summary}（压力：${situation.definition.pressure.description}）\n可选介入办法（均为首步尝试，玩家也可能自行描述其他做法）：\n${methodLines}`);
+      }
+      const skillPolicy = summary.state.ruleConfiguration?.modules.find(m => m.moduleId === 'skill_actions');
+      const legalSkills = entries.filter(e => e.kind === 'skill' && skillPolicy
+        && (resolveSkillKey(playerCard,e.entryId) || ((e.definition as SkillDefinition).allowUntrained && skillPolicy.parameters.untrainedPolicy !== 'forbid')));
+      contextParts.push(`【可用技能】${legalSkills.length ? legalSkills.map(e => `${e.entryId}(${(e.definition as SkillDefinition).name})`).join('、') : '无'}。skill_check 的 skillId 只能逐字从清单选择，禁止自造英文别名。无合适技能时使用 observe 或 interact，不得改写用户意图。`);
+      const rules = requireCompiledRules(summary.state.ruleConfiguration);
+      contextParts.push(`【世界规则】可用行动：${rules.capabilityTable.actionKinds.join('、')}。未启用机制的行动不可执行。`);
+      let safeSourceContext = '';
+      if (this.deps.progressiveTurnContext && visibleSourceRanges.length > 0) {
+        try {
+          const world = await this.deps.worldStore.getWorld(summary.worldId);
+          sourceHash = world?.sourceSha256 ?? null;
+          if (sourceHash) {
+            const lookup = await this.deps.progressiveTurnContext.currentAction({
+              campaignId: options.campaignId,
+              branchId: options.branchId,
+              worldId: summary.worldId,
+              sourceSha256: sourceHash,
+              stateVersion: summary.state.stateVersion,
+              query: options.intent,
+              sourceRanges: visibleSourceRanges,
+              isCurrent: async () => (await this.deps.turns.getState(options.branchId))?.stateVersion === summary.state.stateVersion,
+            });
+            if (lookup && lookup.passages.length > 0) {
+              safeSourceContext = `\n【已发布且当前时间锚点可见的原著证据】\n${lookup.passages
+                .slice(0, 3)
+                .map(passage => `${passage.chapterId} [${passage.startCodePoint},${passage.endCodePoint}): ${passage.text}`)
+                .join('\n')}\n以上仅为已整理资料引用的原文片段；没有提供的情节仍属未知。`;
+              if (this.deps.sourceStore && contentManifest && !summary.state.segmentContentBinding) {
+                const excerptDelta = await publishSourceEvidenceExcerptDelta({
+                  db: this.deps.db,
+                  worldStore: this.deps.worldStore,
+                  sourceStore: this.deps.sourceStore,
+                  sha256Hex: this.deps.hashProvider.sha256Hex,
+                  worldId: summary.worldId,
+                  branchId: options.branchId,
+                  stateVersion: summary.state.stateVersion,
+                  baseRevision: summary.packageRevision,
+                  sourceSha256: sourceHash,
+                  passages: lookup.passages,
+                  existingEntryIds: new Set(allEntries.map(entry => entry.entryId)),
+                  createdAt: new Date().toISOString(),
+                });
+                if (excerptDelta?.status === 'published' && excerptDelta.activeManifest) {
+                  contentManifest = excerptDelta.activeManifest;
+                  summary.state.contentManifest = excerptDelta.activeManifest;
+                  allEntries.push(...excerptDelta.delta.entries);
+                  entries.push(...projectPlayerEntriesAtAnchor(
+                    excerptDelta.delta.entries, projectionFacts, worldTimeOrder, knownEntryIds,
+                  ));
+                  authoritativeEntries.push(...excerptDelta.delta.entries);
+                }
               }
             }
           }
+        } catch {
+          // Local retrieval is optional; it must never hold a playable turn
+          // hostage or replace an unknown with invented canon.
         }
-      } catch {
-        // Local retrieval is optional; it must never hold a playable turn
-        // hostage or replace an unknown with invented canon.
       }
-    }
-    // Turn-context pipeline (infrastructure plan M5): parts + story memory
-    // V2 + episodic recall + source evidence -> elastic allocation against
-    // the model's REAL capabilities -> frozen planner/narrator contexts.
-    const stagedStyleTurn = await this.deps.turns.getStagedTurn(options.branchId, turnId);
-    let styleSnapshot: import('../../domain/style/types').EffectiveStyleSnapshotV1 | undefined;
-    if (stagedStyleTurn) {
-      styleSnapshot = (JSON.parse(stagedStyleTurn.actionContractJson) as ActionContract).styleSnapshot;
-    } else if (this.deps.projectStyle) {
-      styleSnapshot = await this.deps.projectStyle.freezeEffectiveStyle({
-        projectId: summary.worldId, branchId: options.branchId, turnId, sceneKind: 'exploration',
-        participantIds: plannerCards.slice(0, 5).map(card => card.actorId),
-        tokenAllowance: Math.max(0, Math.min(600, Math.floor((this.turnCapabilities().contextWindowTokens ?? 12000) * 0.025))),
-      });
-    }
-    // P8-3 durable freeze (plan §11.3): a frozen root for this turnId is the
-    // recovery source. Resume reuses the frozen bundle verbatim — a restart
-    // never silently re-derives materials from the live DB (I05). A corrupted
-    // root fails explicitly with zero LLM calls and keeps the envelope.
-    const frozenStore = new RootFrozenMaterialsStore(this.deps.db, this.deps.hashProvider);
-    const frozenRoot = await frozenStore.loadRootSnapshot(options.branchId, turnId, 'turn:context');
-    const sourceFingerprint = stableFingerprint({ state: summary.state, entries, authoritativeEntries, plannerCards,
-      methods: activeMethods, methodSituations: activeMethodSituations });
-    const modelFingerprint = stableFingerprint({ profile: llmModelProfileFingerprint(this.profile), capabilities: this.turnCapabilities() });
-    let turnBundle;
-    if (frozenRoot && (!frozenRoot.payload.turnBundle
-      || frozenRoot.campaignId !== options.campaignId
-      || frozenRoot.payload.stateBaseline.expectedStateVersion !== summary.state.stateVersion)) {
-      throw new Error('Frozen turn baseline mismatch; refusing to reassemble live materials.');
-    }
-    if (frozenRoot?.payload.turnBundle) {
-      const execution = frozenRoot.payload.executionMaterials;
-      if (!execution || execution.playerIntent !== options.intent || execution.modelFingerprint !== modelFingerprint
-        || execution.sourceFingerprint !== sourceFingerprint) throw new Error('Frozen turn input/source/model mismatch; refusing dispatch.');
-      styleSnapshot = execution.styleSnapshot;
-      turnBundle = frozenRoot.payload.turnBundle;
-    } else {
-      turnBundle = await this.buildTurnContextBundle({
-        branchId: options.branchId,
-        stateVersion: summary.state.stateVersion,
-        parts: contextParts,
-        sourceEvidenceText: safeSourceContext,
-        intent: options.intent,
-        goal: summary.goal,
-        plannerCards,
-        recentHistory,
-        styleText: styleSnapshot?.compiledText,
-      });
-      await frozenStore.saveRootSnapshot({
-        campaignId: options.campaignId,
-        branchId: options.branchId,
-        turnId,
-        logicalRequestId: 'turn:context',
-        role: 'turn',
-        stage: 'context_bundle',
-        attempt: 1,
-        payload: {
-          turnBundle,
-          executionMaterials: { playerIntent: options.intent, modelFingerprint, sourceFingerprint,
-            state: summary.state, entries, authoritativeEntries, plannerCards, methods: activeMethods,
-            methodSituations: activeMethodSituations, styleSnapshot },
-          stateBaseline: { branchId: options.branchId, expectedStateVersion: summary.state.stateVersion },
-          capabilitiesFingerprint: this.cachedTurnCapabilities
-            ? `${this.cachedTurnCapabilities.contextWindowTokens}/${this.cachedTurnCapabilities.maxOutputTokens}`
-            : 'unknown',
-        },
-        createdAt: new Date().toISOString(),
-      });
-    }
-    const plannerWorldContext = turnBundle.plannerText;
-    this.lastTurnContexts = {
-      planner: turnBundle.plannerContext,
-      narrator: turnBundle.narratorContext,
-    };
+      // Turn-context pipeline (infrastructure plan M5): parts + story memory
+      // V2 + episodic recall + source evidence -> elastic allocation against
+      // the model's REAL capabilities -> frozen planner/narrator contexts.
+      const stagedStyleTurn = await this.deps.turns.getStagedTurn(options.branchId, turnId);
+      if (stagedStyleTurn) {
+        styleSnapshot = (JSON.parse(stagedStyleTurn.actionContractJson) as ActionContract).styleSnapshot;
+      } else if (this.deps.projectStyle) {
+        styleSnapshot = await this.deps.projectStyle.freezeEffectiveStyle({
+          projectId: summary.worldId, branchId: options.branchId, turnId, sceneKind: 'exploration',
+          participantIds: plannerCards.slice(0, 5).map(card => card.actorId),
+          tokenAllowance: Math.max(0, Math.min(600, Math.floor((this.turnCapabilities().contextWindowTokens ?? 12000) * 0.025))),
+        });
+      }
+      // P8-3 durable freeze (plan §11.3): a frozen root for this turnId is the
+      // recovery source. Resume reuses the frozen bundle verbatim — a restart
+      // never silently re-derives materials from the live DB (I05). A corrupted
+      // root fails explicitly with zero LLM calls and keeps the envelope.
+      const frozenStore = new RootFrozenMaterialsStore(this.deps.db, this.deps.hashProvider);
+      const frozenRoot = await frozenStore.loadRootSnapshot(options.branchId, turnId, 'turn:context');
+      const sourceFingerprint = stableFingerprint({ state: summary.state, entries, authoritativeEntries, plannerCards,
+        methods: activeMethods, methodSituations: activeMethodSituations });
+      const modelFingerprint = stableFingerprint({ profile: llmModelProfileFingerprint(this.onlineProfile), capabilities: this.turnCapabilities() });
+      if (frozenRoot && (!frozenRoot.payload.turnBundle
+        || frozenRoot.campaignId !== options.campaignId
+        || frozenRoot.payload.stateBaseline.expectedStateVersion !== summary.state.stateVersion)) {
+        throw new Error('Frozen turn baseline mismatch; refusing to reassemble live materials.');
+      }
+      if (frozenRoot?.payload.turnBundle) {
+        const execution = frozenRoot.payload.executionMaterials;
+        if (!execution || execution.playerIntent !== options.intent || execution.modelFingerprint !== modelFingerprint
+          || execution.sourceFingerprint !== sourceFingerprint) throw new Error('Frozen turn input/source/model mismatch; refusing dispatch.');
+        styleSnapshot = execution.styleSnapshot;
+        turnBundle = frozenRoot.payload.turnBundle;
+      } else {
+        turnBundle = await this.buildTurnContextBundle({
+          branchId: options.branchId,
+          stateVersion: summary.state.stateVersion,
+          parts: contextParts,
+          sourceEvidenceText: safeSourceContext,
+          intent: options.intent,
+          goal: summary.goal,
+          plannerCards,
+          recentHistory,
+          styleText: styleSnapshot?.compiledText,
+        });
+        await frozenStore.saveRootSnapshot({
+          campaignId: options.campaignId,
+          branchId: options.branchId,
+          turnId,
+          logicalRequestId: 'turn:context',
+          role: 'turn',
+          stage: 'context_bundle',
+          attempt: 1,
+          payload: {
+            turnBundle,
+            executionMaterials: { playerIntent: options.intent, modelFingerprint, sourceFingerprint,
+              state: summary.state, entries, authoritativeEntries, plannerCards, methods: activeMethods,
+              methodSituations: activeMethodSituations, styleSnapshot },
+            stateBaseline: { branchId: options.branchId, expectedStateVersion: summary.state.stateVersion },
+            capabilitiesFingerprint: this.cachedTurnCapabilities
+              ? `${this.cachedTurnCapabilities.contextWindowTokens}/${this.cachedTurnCapabilities.maxOutputTokens}`
+              : 'unknown',
+          },
+          createdAt: new Date().toISOString(),
+        });
+      }
+      this.lastTurnContexts = {
+        planner: turnBundle.plannerContext,
+        narrator: turnBundle.narratorContext,
+      };
 
+    } else {
+      this.lastTurnContexts = {};
+      const frozen = await new RootFrozenMaterialsStore(this.deps.db, this.deps.hashProvider)
+        .loadRootSnapshot(options.branchId, turnId, 'turn:context');
+      if (frozen) throw new Error('此回合已有模型请求，不能切换为本地叙事。');
+    }
     let usageSeq = 0;
     const gameStore = this.deps.game;
     const actorId = playerCard.actorId;
@@ -3043,24 +3301,10 @@ export class CampaignSession {
       // method reference, verified against the methods offered this turn.
       const selectedIndex = resolvePlayerMethodIndex(activeMethods, activeMethodSituations,
         options.intent, options.guidanceChoice?.candidateRef);
-      let selectedCandidate = selectedIndex >= 0 ? {
+      const selectedCandidate = selectedIndex >= 0 ? {
         selectedMethodRef: { situationId: activeMethodSituations[selectedIndex]!, methodId: activeMethods[selectedIndex]!.methodId },
         candidateRef: `method:${activeMethodSituations[selectedIndex]}:${activeMethods[selectedIndex]!.methodId}`,
       } : undefined;
-      // Convergence W4a: a player's free input that does not carry a tapped
-      // candidate ref is matched against the CURRENT method set at high
-      // confidence first; ambiguous text still goes to the Planner — one
-      // extra request beats a mis-bind. Methods with planner_required
-      // policies keep their Planner routing either way.
-      if (!selectedCandidate && !options.guidanceChoice?.candidateRef) {
-        const localMatch = matchFreeformIntentToMethod({ intent: options.intent, methods: activeMethods });
-        if (localMatch) {
-          selectedCandidate = {
-            selectedMethodRef: { situationId: activeMethodSituations[localMatch.index]!, methodId: activeMethods[localMatch.index]!.methodId },
-            candidateRef: `method:${activeMethodSituations[localMatch.index]}:${activeMethods[localMatch.index]!.methodId}`,
-          };
-        }
-      }
       let localCompileSelection: import('../game/localCompileReadiness').LocalCompileSelectionV1 | undefined;
       let campaignBindingHash: string | undefined;
       if (selectedCandidate) {
@@ -3090,8 +3334,8 @@ export class CampaignSession {
           campaignBindingHash = readiness.campaignBindingHash;
         }
       }
+      if (authored && !localCompileSelection) throw new Error('这个做法无法在本地完整结算。未消耗机会，请另选。');
       result = await runV2Turn({
-        provider: this.provider,
         store: this.deps.turns,
         journal: this.deps.turns,
         narratives: this.deps.narratives,
@@ -3103,23 +3347,26 @@ export class CampaignSession {
         ...(selectedCandidate ? selectedCandidate : {}),
         ...(localCompileSelection ? { localCompileSelection } : {}),
         ...(campaignBindingHash ? { campaignBindingHash } : {}),
-        worldContext: plannerWorldContext,
-        plannerWireOutputTokens: turnBundle.plannerWireOutputTokens,
-        plannerFinalWire: turnBundle.plannerFinalWire,
-        narratorFinalWire: turnBundle.narratorFinalWire,
-        reasoningTier: turnBundle.reasoningTier,
-        plannerReasoningReserveTokens: turnBundle.plannerReasoningReserveTokens,
-        narratorReasoningReserveTokens: turnBundle.narratorReasoningReserveTokens,
-        plannerReasoningRecovery: turnBundle.plannerReasoningRecovery,
-        narratorReasoningRecovery: turnBundle.narratorReasoningRecovery,
-        reasoningPolicyVersion: turnBundle.reasoningPolicyVersion,
-        narratorWorldContext: turnBundle.narratorText,
-        narratorBudget: { capabilities: this.turnCapabilities(), reasoningPolicy: {
-          tier: normalizeReasoningTier(this.profile.reasoningTier ?? this.profile.reasoningEffort),
-          providerDialect: this.profile.reasoningDialect ?? reasoningDialectForModel(this.profile.model), model: this.profile.model,
-        } },
-        narratorWireOutputTokens: turnBundle.narratorWireOutputTokens,
-        styleSnapshot,
+        ...(turnBundle ? {
+          provider: this.onlineProvider,
+          worldContext: turnBundle.plannerText,
+          plannerWireOutputTokens: turnBundle.plannerWireOutputTokens,
+          plannerFinalWire: turnBundle.plannerFinalWire,
+          narratorFinalWire: turnBundle.narratorFinalWire,
+          reasoningTier: turnBundle.reasoningTier,
+          plannerReasoningReserveTokens: turnBundle.plannerReasoningReserveTokens,
+          narratorReasoningReserveTokens: turnBundle.narratorReasoningReserveTokens,
+          plannerReasoningRecovery: turnBundle.plannerReasoningRecovery,
+          narratorReasoningRecovery: turnBundle.narratorReasoningRecovery,
+          reasoningPolicyVersion: turnBundle.reasoningPolicyVersion,
+          narratorWorldContext: turnBundle.narratorText,
+          narratorBudget: { capabilities: this.turnCapabilities(), reasoningPolicy: {
+            tier: normalizeReasoningTier(this.onlineProfile.reasoningTier ?? this.onlineProfile.reasoningEffort),
+            providerDialect: this.onlineProfile.reasoningDialect ?? reasoningDialectForModel(this.onlineProfile.model), model: this.onlineProfile.model,
+          } },
+          narratorWireOutputTokens: turnBundle.narratorWireOutputTokens,
+          styleSnapshot,
+        } : { authored: true as const }),
         coordinationFence: options.coordinationFence,
         onReasoningRecovery: (role, context) => {
           if (role === 'planner') this.lastTurnContexts.planner = context;
@@ -3193,6 +3440,7 @@ export class CampaignSession {
               ? `method:${methodRef.situationId}:${methodRef.methodId}` : undefined;
             const opportunityProjection = opportunityProjectionFor(prepared.nextState, failedMethodRef);
             return buildSituationPacket({
+              authored: !!authored,
               prepared,
               preferredSituationId: preferredSituationFor(prepared.nextState, opportunityProjection),
               situationDefinitions: playableSituationsFor(prepared.nextState),
@@ -3261,7 +3509,7 @@ export class CampaignSession {
             turnId,
             role: record.role,
             requestSeq: ++usageSeq,
-            model: this.profile.model,
+            model: this.onlineProfile.model,
             inputTokens: record.inputTokens,
             outputTokens: record.outputTokens,
             estimated: record.estimated,
@@ -3315,16 +3563,20 @@ export class CampaignSession {
     // turn locally and runs memory maintenance — return-first, so it can
     // never block or fail this committed turn. Rest/training/encounter and
     // lifecycle commits reach the same worker through the same outbox.
-    void this.postProcessing.processBranch(options.branchId, { maxWaves: 2 }).catch(() => {
-      // Background post-processing must never fail a played turn; the
-      // handoff rows stay durable and a later wave (or cold-start resume)
-      // picks them up.
-    });
+    if (authored && this.deps.wakeAuthoredOutbox) {
+      // The mobile wake owns the timing only. A renderer failure cannot
+      // undo the commit or stop later durable recovery.
+      try { this.deps.wakeAuthoredOutbox(); } catch { /* app resume rediscovers the handoff */ }
+    } else {
+      void this.postProcessing.processBranch(options.branchId, { maxWaves: 2 }).catch(() => {
+        // The durable handoff remains available on a later resume.
+      });
+    }
 
     // P9 (plan §10.1): local replan trigger evaluation after the commit —
     // enqueues at most one merged background job; never blocks the turn and
     // never issues an LLM call itself.
-    await this.enqueueCampaignReplan(options.campaignId, options.branchId);
+    if (!authored) await this.enqueueCampaignReplan(options.campaignId, options.branchId);
 
     return {
       turnId,
@@ -3347,6 +3599,7 @@ export class CampaignSession {
     kind: 'short' | 'long';
     guidanceChoice?: PlayTurnOptions['guidanceChoice'];
   }): Promise<{ committed: boolean; clockSecondsAdvanced: number }> {
+    await this.guardLongGame(options.branchId);
     await this.assertNoActiveEncounter(options.branchId);
     const summary = await this.getSummary(options.campaignId, options.branchId);
     if (options.guidanceChoice) {
@@ -3435,6 +3688,7 @@ export class CampaignSession {
     trainingMinutes: number;
     staminaSpent: number;
   }> {
+    await this.guardLongGame(options.branchId);
     await this.assertNoActiveEncounter(options.branchId);
     const summary = await this.getSummary(options.campaignId, options.branchId);
     const state = summary.state;

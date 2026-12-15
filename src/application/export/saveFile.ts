@@ -46,6 +46,18 @@ export const REFUSED_SAVE_SCHEMA_VERSIONS: Readonly<Record<string, string>> = {
 };
 const hasContentManifestSchema = (schema: unknown): boolean => schema === SAVE_SCHEMA_VERSION;
 export const SAVE_FILE_EXTENSION = '.shineword-save.json';
+export const PORTABLE_SAVE_MAX_BYTES = 8 * 1024 * 1024;
+
+function saveSizeError(byteLength: number, maxBytes: number): string | undefined {
+  return byteLength > maxBytes ? `Save file exceeds ${maxBytes} bytes (got ${byteLength}).` : undefined;
+}
+
+export class PortableSaveSizeError extends Error {
+  constructor(readonly byteLength: number) {
+    super(saveSizeError(byteLength, PORTABLE_SAVE_MAX_BYTES));
+    this.name = 'PortableSaveSizeError';
+  }
+}
 
 export interface SaveManifest {
   schemaVersion: typeof SAVE_SCHEMA_VERSION;
@@ -657,8 +669,14 @@ async function exportSaveSnapshot(input: ExportSaveInput): Promise<{ save: SaveF
       expectedStateVersion: turn.expectedStateVersion, status: turn.status })) }, input.sha256Hex);
   if (phase6Errors.length) throw new Error(`Cannot export an invalid phase6 save: ${phase6Errors.join('; ')}`);
   assertNoSecrets(save, 'save');
-  const json = JSON.stringify(save, null, 2);
-  return { save, json, jsonByteLength: utf8ByteLength(json) };
+  // Hash the payload as before. Indentation is not part of the protocol,
+  // yet it used to make long saves impossible to import under the same cap.
+  const json = JSON.stringify(save);
+  const jsonByteLength = utf8ByteLength(json);
+  if (saveSizeError(jsonByteLength, PORTABLE_SAVE_MAX_BYTES)) {
+    throw new PortableSaveSizeError(jsonByteLength);
+  }
+  return { save, json, jsonByteLength };
 }
 
 export interface ImportSaveValidation {
@@ -676,7 +694,7 @@ export interface ImportSaveValidation {
 export function validateSaveJson(
   json: string,
   sha256Hex: Sha256HexProvider['sha256Hex'],
-  maxBytes = 8 * 1024 * 1024,
+  maxBytes = PORTABLE_SAVE_MAX_BYTES,
 ): Promise<ImportSaveValidation> {
   return validateSaveJsonBytes(utf8ByteLength(json), json, sha256Hex, maxBytes);
 }
@@ -685,12 +703,11 @@ export async function validateSaveJsonBytes(
   byteLength: number,
   json: string,
   sha256Hex: Sha256HexProvider['sha256Hex'],
-  maxBytes = 8 * 1024 * 1024,
+  maxBytes = PORTABLE_SAVE_MAX_BYTES,
 ): Promise<ImportSaveValidation> {
   const errors: string[] = [];
-  if (byteLength > maxBytes) {
-    return { ok: false, errors: [`Save file exceeds ${maxBytes} bytes (got ${byteLength}).`] };
-  }
+  const sizeError = saveSizeError(byteLength, maxBytes);
+  if (sizeError) return { ok: false, errors: [sizeError] };
   let parsed: SaveFile;
   try {
     const value: unknown = JSON.parse(json);

@@ -1,3 +1,4 @@
+import { needsConfirmation } from '../game/freeformMethodMatch';
 import type { GuidanceDecisionPointBinding, TurnGuidanceV1 } from './types';
 import { decisionPointIdFor } from './types';
 
@@ -46,6 +47,7 @@ export function resolveRecoverableGuidanceChoice(
     return null;
   }
 
+  if (needsConfirmation(intent, guidance.steps)) return null;
   const matches = guidance.steps.filter(step => step.availability === 'available'
     && step.firstStepIntent.trim() === intent);
   if (matches.length !== 1) return null;

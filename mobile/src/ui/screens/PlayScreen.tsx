@@ -250,9 +250,13 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
         footer={<>
           {scrollChoices && !keyboardVisible ? <ActionChoices choices={choices} disabled={busy || recoveryLocked || !view}
             actionDisabled={campaignActionDisabled} onChoose={onChoose} /> : null}
+          {controller.decision?.previousPlanGap ? <StatusBanner tone="info" title="旧计划还缺一步"
+            message={controller.decision.previousPlanGap} /> : null}
           {latestGuidance && !campaignActionDisabled && (encounter?.status !== 'active' || encounter.currentActorIsPlayer) ? <GuidanceCard
             embedded
             guidance={latestGuidance}
+            publicSteps={controller.decision?.steps}
+            clarifyIntent={controller.clarifyIntent}
             currentStateVersion={view?.stateVersion}
             disabled={busy || recoveryLocked || campaignActionDisabled}
             onSubmitStep={controller.submitGuidanceStep}

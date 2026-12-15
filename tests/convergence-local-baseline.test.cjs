@@ -93,7 +93,8 @@ test('C-06 local baseline passes on the same world with medium preference and a 
   const f = await fixture({ entries });
   const { errors, model } = await compileBaselineFor(f.worlds, 'medium');
   assert.deepEqual(errors, [], JSON.stringify(errors));
-  assert.equal(model.firstSituation.methods.length, 3, 'survey + ask + engage');
+  assert.deepEqual(model.firstSituation.methods.map(m => m.methodId),
+    ['baseline-survey', 'baseline-ask', 'baseline-engage', 'baseline-verify']);
 });
 
 test('C-06 local baseline satisfies the long-preference delayed-consequence causality gate (variant C)', async () => {
@@ -112,7 +113,7 @@ test('C-06 local baseline passes on a clue-bearing scene world (variant D)', asy
   assert.deepEqual(errors, [], JSON.stringify(errors));
 });
 
-test('C-06/C-07 baseline candidate is intact and every first-situation method is L1-ready after adoption', async () => {
+test('C-06/C-07 baseline candidate is intact and every available method is L1-ready; no empty-handed closure', async () => {
   const f = await fixture();
   const { intent, ctx, compiled, model } = await compileBaselineFor(f.worlds, 'medium');
   const { candidateId, adopted } = await adoptBaseline(f.adapter, f.planStore, f.worlds, intent, compiled, model);
@@ -145,6 +146,10 @@ test('C-06/C-07 baseline candidate is intact and every first-situation method is
       playerCard: state.cards.find(card => card.card.actorId === 'pc').card,
       cards: state.cards.map(row => row.card), entries: [...ctx.visibleEntries],
     });
+    if (method.methodId === 'baseline-engage') {
+      assert.deepEqual(readiness, { kind: 'refused', code: 'method_not_visible_or_eligible' });
+      continue;
+    }
     assert.equal(readiness.kind, 'ready', `${method.methodId} must be L1-ready, got ${readiness.kind}${readiness.kind === 'refused' ? ':' + readiness.code : ''}`);
   }
 });

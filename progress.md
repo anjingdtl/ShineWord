@@ -1,6 +1,13 @@
 # ShineWord 项目进度
 
-## 当前：V1.1.1 最终收口（Final Closeout，2026-10-29 开始）
+## 当前：V1.2.1 可玩性重启与长程修复（2026-12-15）
+
+- 长档继续用 save-10；完整导出使用等价的紧凑 JSON，不生成超过原读入上限的文件。
+- 离线冒险强停恢复共用原出件队列和到期租约；回合回读不二次加载同一计划。全量工程回归 1488 通过。SQLite 定点用例在结果不变时从 33 次读取降至 26 次；没有重测 Android 提交时延，不能据此认定已达到 800 ms。
+
+[本地工程与安卓模拟器记录](docs/reviews/playable-reboot/W4_PHONE.md)和[真人试玩记录](docs/reviews/playable-reboot/W5_PLAYTEST.md)分开。W0 纸面试玩与 W5 两轮真人试玩待回收，暂不开放 W6 小说桥接与正式发布；本轮不替代旧轮次尚待完成的验收。
+
+## 历史：V1.1.1 最终收口（Final Closeout，2026-10-29 开始）
 
 分支 `fix/v111-final-closeout`（从 main `afcf8dc` 建立）。验收报告：[docs/reviews/final-closeout-v111/FINAL_REPORT.md](docs/reviews/final-closeout-v111/FINAL_REPORT.md)。
 

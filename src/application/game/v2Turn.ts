@@ -68,6 +68,7 @@ export interface TurnReasoningRecoveryPlan {
 }
 
 export interface RunV2TurnInput {
+  authored?: false;
   provider: LlmProvider;
   store: TurnStore;
   journal: TurnRollJournal;
@@ -355,7 +356,15 @@ function recordUsage(
   });
 }
 
-export async function runV2Turn(input: RunV2TurnInput): Promise<RunV2TurnResult> {
+type AuthoredTurnInput = Omit<RunV2TurnInput,
+  'provider' | 'reasoningTier' | 'plannerReasoningReserveTokens' | 'narratorReasoningReserveTokens' |
+  'reasoningPolicyVersion' | 'plannerWireOutputTokens' | 'narratorWireOutputTokens' | 'authored'> & {
+    authored: true;
+    provider?: never;
+  };
+type ExecutionInput = RunV2TurnInput | AuthoredTurnInput;
+
+export async function runV2Turn(input: ExecutionInput): Promise<RunV2TurnResult> {
   const now = input.now ?? (() => new Date().toISOString());
   const budget = input.budget ?? new TurnRequestBudget(4);
 
@@ -389,6 +398,9 @@ export async function runV2Turn(input: RunV2TurnInput): Promise<RunV2TurnResult>
   let resumed = false;
   const state = await input.store.getState(input.branchId);
   if (!state) throw new Error(`Unknown branch: ${input.branchId}.`);
+  if (input.authored && (!input.prepareResolution || !input.localCompileSelection || !input.candidateRef)) {
+    throw new Error('仅能确认当前可在本机完整结算的做法。');
+  }
   if (input.localCompileSelection) assertLocalCompileSelectionCurrent(input, state);
   const staged = await input.journal.getStagedTurn(input.branchId, input.turnId);
   let compiled: CompiledAction;
@@ -402,6 +414,12 @@ export async function runV2Turn(input: RunV2TurnInput): Promise<RunV2TurnResult>
       staged.actionContractJson,
       'persisted ActionContract',
     );
+    if (input.authored && (!contract.methodRef?.campaignBindingHash
+      || contract.candidateRef !== input.candidateRef
+      || contract.methodRef.campaignBindingHash !== input.campaignBindingHash
+      || staged.actionContractHash !== await hashActionContract(contract, input.hashProvider))) {
+      throw new Error('中断的本地行动与当前选择不一致，不能更换或重投。');
+    }
     if (contract.methodRef?.campaignBindingHash) {
       const method = input.methods?.find((item, index) => item.methodId === contract.methodRef!.methodId
         && input.methodSituations?.[index] === contract.methodRef!.situationId);
@@ -439,6 +457,7 @@ export async function runV2Turn(input: RunV2TurnInput): Promise<RunV2TurnResult>
     // back once recovers the turn instead of failing it outright. A second
     // failure is final - the proposal channel stays strict.
     const requestPlanner = async (repairErrors?: string[]): Promise<PlannerProposal> => {
+      if (input.authored) throw new Error('本地冒险不调用规划模型。');
       budget.consume('Planner');
       const plannerStartMs = Date.now();
       recordStartupEvent('turn_planner_start', { turnId: input.turnId, repair: repairErrors !== undefined });
@@ -609,7 +628,22 @@ export async function runV2Turn(input: RunV2TurnInput): Promise<RunV2TurnResult>
     llmSteps: null,
     llmSummary: null,
   };
-  if (!narrative) {
+  if (input.authored) {
+    // resultFact is bound into the contract by the validated, content-bound
+    // authored method. No model budget, request, stream or fallback is involved.
+    const text = contract.outcomes[grade].publicSummary;
+    const clock = buildNarratorWorldClock(state, contract, grade, prepared);
+    validateNarrative({ turnId: input.turnId, outcomeGrade: grade, text }, input.turnId, grade, clock);
+    if (narrative) {
+      if (narrative.text !== text || narrative.outcomeGrade !== grade || narrative.turnId !== input.turnId) {
+        throw new Error('已存结果与原行动不符，未覆盖原文。');
+      }
+      resumed = true;
+    } else {
+      narrative = await input.narratives.saveCandidate({ branchId: input.branchId, turnId: input.turnId,
+        outcomeGrade: grade, text, createdAt: now() });
+    }
+  } else if (!narrative) {
     budget.consume('Narrator');
     const narratorStartMs = Date.now();
     recordStartupEvent('turn_narrator_start', { turnId: input.turnId });
@@ -868,7 +902,7 @@ export async function runV2Turn(input: RunV2TurnInput): Promise<RunV2TurnResult>
 }
 
 function assertLocalCompileSelectionCurrent(
-  input: RunV2TurnInput,
+  input: ExecutionInput,
   state: import('../../domain/state/types').GameStateSnapshot,
 ): void {
   const selection = input.localCompileSelection!;
@@ -924,7 +958,7 @@ function assertLocalCompileSelectionCurrent(
  * campaign may see the story name instead of the id; remap ONLY when exactly
  * one player card exists. Otherwise the proposal is refused.
  */
-function reconcileActor(proposed: string, input: RunV2TurnInput): string {
+function reconcileActor(proposed: string, input: ExecutionInput): string {
   if (proposed === input.actingCard.actorId) return proposed;
   const playerCards = input.cards.filter(card => card.controller === 'player');
   if (playerCards.length === 1 && playerCards[0]) return playerCards[0].actorId;

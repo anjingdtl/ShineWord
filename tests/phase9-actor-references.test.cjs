@@ -37,7 +37,9 @@ test('actor references: prompt-listed NPC target compiles and binds the same fro
       const method=original.situations[0].definition.methods[1];
       const guide=await h.session.ensureDecisionPointGuidance({campaignId:h.campaignId,branchId:h.branchId,sourceTurnId:'test',localOnly:true});
       const step=guide.steps.find(s=>s.methodId===method.methodId);assert.equal(step.availability,'available');
-      const result=await h.session.playTurn({campaignId:h.campaignId,branchId:h.branchId,intent:click?method.firstStep.intent:'请'+method.firstStep.intent,
+      if(!click) await assert.rejects(h.session.playTurn({campaignId:h.campaignId,branchId:h.branchId,
+        intent:'请'+method.firstStep.intent}), /确认|选择/);
+      const result=await h.session.playTurn({campaignId:h.campaignId,branchId:h.branchId,intent:method.firstStep.intent,
         ...(click?{guidanceChoice:{decisionPoint:guide.decisionPoint,candidateRef:step.candidateRef}}:{})});
       const row=h.db.prepare("SELECT action_contract_json FROM turns WHERE branch_id=? AND committed_state_version=? AND status='Committed'").get(h.branchId,result.stateVersion);
       const contract=JSON.parse(row.action_contract_json);assert.equal(contract.targetId,'npc-tpl-lin');assert.equal(contract.methodRef.methodId,method.methodId);

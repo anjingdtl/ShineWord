@@ -25,7 +25,7 @@ import { WriterStyleScreen } from '../screens/WriterStyleScreen';
 import { ProjectHubScreen } from '../screens/ProjectHubScreen';
 import { WorldDetailScreen } from '../screens/WorldDetailScreen';
 import { OpeningScreen } from '../screens/OpeningScreen';
-import { PlayScreen } from '../screens/PlayScreen';
+import { AdventureRoute } from '../features/harbor/AdventureRoute';
 import { ThemeGalleryScreen } from '../screens/ThemeGalleryScreen';
 import { buildNavigationTheme } from './navigationTheme';
 import type { RootStackParamList, RootTabParamList } from './types';
@@ -66,19 +66,19 @@ function TabsNavigator(): React.JSX.Element {
         tabBarItemStyle: { paddingVertical: theme.space.xs / 2 },
       }}>
       <Tabs.Screen
+        name="Campaigns"
+        component={CampaignsScreen}
+        options={{
+          title: '冒险',
+          tabBarIcon: ({ color, size }) => <Swords size={size} color={color} strokeWidth={1.8} />,
+        }}
+      />
+      <Tabs.Screen
         name="Library"
         component={LibraryScreen}
         options={{
           title: '书库',
           tabBarIcon: ({ color, size }) => <BookOpen size={size} color={color} strokeWidth={1.8} />,
-        }}
-      />
-      <Tabs.Screen
-        name="Campaigns"
-        component={CampaignsScreen}
-        options={{
-          title: '战役',
-          tabBarIcon: ({ color, size }) => <Swords size={size} color={color} strokeWidth={1.8} />,
         }}
       />
       <Tabs.Screen
@@ -114,7 +114,7 @@ export function AppNavigator(): React.JSX.Element {
         <RootStack.Screen name="ProjectHub" component={ProjectHubScreen} />
         <RootStack.Screen name="WorldDetail" component={WorldDetailScreen} />
         <RootStack.Screen name="Opening" component={OpeningScreen} />
-        <RootStack.Screen name="Play" component={PlayScreen} />
+        <RootStack.Screen name="Play" component={AdventureRoute} />
         {/* Debug-only inspection harness (plan §6.5): never a release feature. */}
         {__DEV__ ? <RootStack.Screen name="ThemeGallery" component={ThemeGalleryRoute} /> : null}
       </RootStack.Navigator>

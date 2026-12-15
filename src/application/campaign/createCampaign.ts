@@ -69,7 +69,7 @@ export interface CreateCampaignInput {
     artifact: CampaignContentArtifactV1;
     sourceTrigger: string;
     /** Setup/candidate CAS participates in this creation transaction. */
-    guard?: (tx: import('../ports/sqlite').SqliteTransaction) => Promise<void>;
+    guard?: (tx: import('../ports/sqlite').SqliteTransaction, opening: Readonly<GameStateSnapshot>) => Promise<void>;
   };
 }
 
@@ -537,7 +537,7 @@ export async function createCampaign(input: CreateCampaignInput): Promise<Create
   }
 
   await input.db.transaction(async tx => {
-    await input.adoption?.guard?.(tx);
+    await input.adoption?.guard?.(tx, snapshot);
     const campaignExists = await tx.queryOne('SELECT campaign_id FROM campaigns WHERE campaign_id = ?', [input.campaignId]);
     if (campaignExists) throw new Error(`Campaign already exists: ${input.campaignId}.`);
     const branchExists = await tx.queryOne('SELECT branch_id FROM branches WHERE branch_id = ?', [branchId]);

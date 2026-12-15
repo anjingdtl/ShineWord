@@ -16,6 +16,12 @@
  */
 
 export type StartupTraceEventName =
+  | 'quay_open'
+  | 'quay_shelf'
+  | 'quay_ready'
+  | 'quay_commit'
+  | 'quay_result'
+  | 'quay_error'
   | 'app_boot_begin'
   | 'app_boot_end'
   | 'db_runtime_ready'

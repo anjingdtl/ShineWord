@@ -48,11 +48,12 @@ export function AppSessionProvider(props: { children: React.ReactNode }): React.
         const saved = await loadApiProfile();
         if (!cancelled && saved) setProfile(saved);
         recordStartupEvent('profile_loaded', { durationMs: Date.now() - profileBeginMs, found: saved !== null });
-        try { await getDatabaseRuntime(); }
-        catch (e) { if (!cancelled) setDatabaseError(e instanceof Error ? e.message : String(e)); }
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       } finally {
+        // A corrupt or absent model profile is not a reason to skip the DB gate.
+        try { await getDatabaseRuntime(); }
+        catch (e) { if (!cancelled) setDatabaseError(e instanceof Error ? e.message : String(e)); }
         if (!cancelled) setLoading(false);
       }
     })();

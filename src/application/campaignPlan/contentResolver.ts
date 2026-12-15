@@ -97,7 +97,7 @@ export function campaignMethodsForTurn(
     situationId: situation.entryId, definition: situation.definition,
   })));
   for (const situation of projectPlayableSituations(definitions, artifacts, runtime)) {
-    if (activeSituationIds.size > 0 && !activeSituationIds.has(situation.situationId)) continue;
+    if (!activeSituationIds.has(situation.situationId)) continue;
     for (const method of situation.definition.methods ?? []) {
       out.push({ situationId: situation.situationId, method });
     }

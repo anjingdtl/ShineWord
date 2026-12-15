@@ -86,6 +86,8 @@ export interface CoordinatorInput {
   provider?: LlmProvider;
   capabilities?: FrozenModelCapabilities;
   reasoningPolicy?: ReasoningPolicySelection;
+  /** Authored games require indexing, never a provider checkpoint. */
+  localIndexOnly?: (branchId: string) => Promise<boolean>;
   /** Actor hints for the memory checkpoint compiler. */
   loadActors?: (branchId: string) => Promise<Array<{ actorId: string; name: string }>>;
   /** Test/ops hook: physical HTTP counter source (durable across restarts). */
@@ -143,6 +145,10 @@ export class TurnPostProcessingCoordinator {
    * write that bumps the fencing token; a lost claim simply skips the row.
    */
   async claimNextHandoffs(branchId: string, owner: string): Promise<PostprocessHandoff[]> {
+    return this.claimBatch(branchId, owner, !!(await this.input.localIndexOnly?.(branchId)));
+  }
+
+  private async claimBatch(branchId: string, owner: string, localIndexOnly: boolean): Promise<PostprocessHandoff[]> {
     const now = this.now();
     const limit = this.input.maxBatchHandoffs ?? DEFAULT_MAX_BATCH_HANDOFFS;
     const nowIso = now.toISOString();
@@ -157,7 +163,10 @@ export class TurnPostProcessingCoordinator {
     // wave budget — so they are not claimed at all on that path.
     const memoryCapable = Boolean(this.input.storyMemory && this.input.provider
       && this.input.capabilities && this.input.reasoningPolicy);
-    const indexedFilter = memoryCapable ? '' : ' AND episodic_indexed = 0';
+    // Offline adventures have no second consumer. A crash in the narrow
+    // window after indexing but before finish must still be reclaimable
+    // after lease expiry. Leave the online no-provider rule untouched.
+    const indexedFilter = memoryCapable || localIndexOnly ? '' : ' AND episodic_indexed = 0';
     const rows = await this.input.db.queryAll<HandoffRow>(
       `SELECT * FROM frozen_turn_postprocess_outbox
         WHERE branch_id = ?
@@ -232,6 +241,58 @@ export class TurnPostProcessingCoordinator {
     );
   }
 
+  /**
+   * Only known, shipped local adventures. Reuse the same per-branch worker
+   * and fencing as foreground resume. Looking at the persisted ready time
+   * lets a reopened app wait for an old lease without polling every branch.
+   */
+  async serviceAuthoredOutbox(
+    isShipped: (worldId: string, mappingVersion: string) => boolean,
+    canContinue: () => boolean,
+  ): Promise<number | null> {
+    if (this.input.provider || !this.input.episodic || !this.input.localIndexOnly) {
+      throw new Error('Authored recovery requires a provider-free local index worker.');
+    }
+    const scan = async () => {
+      const now = this.now().toISOString();
+      const rows = await this.input.db.queryAll<{
+        branch_id: string; world_id: string; mapping_version: string; ready_at: string;
+      }>(`SELECT o.branch_id, c.world_id, p.mapping_version,
+          MAX(MIN(COALESCE(o.lease_expires_at, ?)), COALESCE(w.lease_expires_at, ?)) AS ready_at
+        FROM frozen_turn_postprocess_outbox o
+        JOIN branches b ON b.branch_id=o.branch_id AND b.campaign_id=o.campaign_id
+        JOIN campaigns c ON c.campaign_id=b.campaign_id
+        JOIN world_packages p ON p.world_id=c.world_id AND p.revision=c.package_revision
+        LEFT JOIN story_memory_worker_leases w ON w.branch_id=o.branch_id
+        WHERE c.world_id GLOB 'builtin-*' AND p.mapping_version GLOB 'authored-*'
+          AND (o.status IN ('pending', 'retryable_failed')
+               OR (o.status='running' AND o.lease_expires_at IS NOT NULL))
+          AND NOT EXISTS (SELECT 1 FROM frozen_turn_postprocess_outbox unknown
+                          WHERE unknown.branch_id=o.branch_id AND unknown.status='outcome_unknown')
+        GROUP BY o.branch_id, c.world_id, p.mapping_version, w.lease_expires_at
+        ORDER BY ready_at, o.branch_id`, [now, now]);
+      return rows.filter(row => isShipped(row.world_id, row.mapping_version));
+    };
+    let rows = await scan();
+    let attempted = 0;
+    const excluded = new Set<string>();
+    for (const row of rows) {
+      if (attempted >= 4 || !canContinue() || Date.parse(row.ready_at) > this.now().getTime()) break;
+      // The queue's catalog filter is only discovery. Re-check the worker's
+      // local classification; this path has no provider even on stale data.
+      if (!(await this.input.localIndexOnly(row.branch_id))) {
+        excluded.add(row.branch_id);
+        continue;
+      }
+      if (!canContinue()) break;
+      attempted += 1;
+      await this.processBranch(row.branch_id, { maxWaves: 2 });
+    }
+    if (attempted) rows = await scan();
+    const next = rows.find(row => !excluded.has(row.branch_id));
+    return next ? Date.parse(next.ready_at) : null;
+  }
+
   private readonly runningBranches = new Map<string, Promise<ProcessBranchResult>>();
 
   async processBranch(branchId: string, options?: { maxWaves?: number }): Promise<ProcessBranchResult> {
@@ -296,8 +357,9 @@ export class TurnPostProcessingCoordinator {
       memoryStatus: 'skipped',
       unknownOutcome: false,
     };
+    const localIndexOnly = await this.input.localIndexOnly?.(branchId);
     for (let wave = 0; wave < maxWaves; wave += 1) {
-      const handoffs = await this.claimNextHandoffs(branchId, owner);
+      const handoffs = await this.claimBatch(branchId, owner, !!localIndexOnly);
       if (handoffs.length === 0) break;
       result.claimed += handoffs.length;
 
@@ -306,7 +368,7 @@ export class TurnPostProcessingCoordinator {
       // be re-claimed on a later wave; the UPSERT is idempotent and the
       // counter reports UNIQUE turns, not repeat writes.
       for (const handoff of handoffs) {
-        if (indexedTurnIds.has(handoff.turnId)) continue;
+        if (indexedTurnIds.has(handoff.turnId) || (localIndexOnly && handoff.episodicIndexed)) continue;
         const committed: CommittedTurnHistoryEntry[] =
           await this.input.turns.listCommittedTurnsAfter(branchId, handoff.committedStateVersion - 1);
         const turn = committed.find(entry => entry.turnId === handoff.turnId);
@@ -321,6 +383,18 @@ export class TurnPostProcessingCoordinator {
           indexedTurnIds.add(handoff.turnId);
           result.indexed += 1;
         }
+      }
+
+      if (localIndexOnly) {
+        for (const handoff of handoffs) {
+          if (indexedTurnIds.has(handoff.turnId) || handoff.episodicIndexed) {
+            await this.finishHandoff(handoff.handoffId, owner, handoff.fencingToken ?? 0, 'succeeded', null, 0);
+          } else {
+            await this.releaseHandoff(handoff.handoffId, owner, handoff.fencingToken ?? 0);
+          }
+        }
+        if (!this.input.episodic) break;
+        continue;
       }
 
       // (2) Memory maintenance — only when the memory store, provider and

@@ -21,6 +21,7 @@ import { createNativeRandomBytes, nativeSha256 } from './nativeCrypto';
 import { KeychainSecretStore } from './secureKeyStore';
 import { publishUserRequestedSourceLookupDelta } from '../../src/application/worldPackage/progressiveDelta';
 import { SqliteInteractionOperationJournal } from '../../src/application/campaign/interactionOrchestrator';
+import { AuthoredOutboxWake } from '../../src/application/game/authoredOutboxWake';
 import type { StoryEntry } from '../../src/application/campaign/storyEntry';
 import * as playRecovery from '../../src/application/campaign/playRecovery';
 import { SituationReviewService } from '../../src/application/worldPackage/situationReviewService';
@@ -64,30 +65,55 @@ export async function createSession(
   profile: ApiProfile,
   provider: LlmProvider,
 ): Promise<CampaignSession> {
+  return new CampaignSession(await sessionStores(), provider, profile);
+}
+
+async function sessionStores(selected?: Awaited<ReturnType<typeof getDatabaseRuntime>>): Promise<import('../../src/application/campaign/session').SessionDeps> {
+  const runtime = selected ?? await getDatabaseRuntime();
+  return {
+    db: runtime.db,
+    turns: runtime.turns,
+    game: runtime.game,
+    worldStore: runtime.worldStore,
+    narratives: runtime.narratives,
+    progressiveTurnContext: runtime.progressiveTurnContext,
+    sourceStore: runtime.sourceStore,
+    projectStyle: runtime.projectStyle,
+    segmentContent: runtime.segmentPublication,
+    onForegroundActivity: playing => setSchedulerActivity({ playing }),
+    acquirePlanningExecution,
+    llmLedger: runtime.llmLedger,
+    storyMemory: { store: runtime.storyMemory },
+    episodic: { store: runtime.episodic },
+    guidance: runtime.guidance,
+    hashProvider: nativeSha256,
+    random: new RejectionSamplingRandomSource(createNativeRandomBytes()),
+  };
+}
+
+const localSessions = new WeakMap<Awaited<ReturnType<typeof getDatabaseRuntime>>, Promise<CampaignSession>>();
+const authoredWake = new AuthoredOutboxWake(async canContinue => {
+  const session = await createLocalSession();
+  return canContinue() ? session.serviceAuthoredOutbox(canContinue) : Date.now();
+});
+
+export const holdAuthoredOutbox = () => authoredWake.holdForeground();
+export const requestAuthoredOutbox = () => authoredWake.request();
+export const setAuthoredOutboxActive = (active: boolean) => authoredWake.setActive(active);
+
+/** Provider-free; one local coordinator per real database runtime. Changing
+ * the development DB still creates a new, separately owned coordinator. */
+export async function createLocalSession(): Promise<CampaignSession> {
   const runtime = await getDatabaseRuntime();
-  return new CampaignSession(
-    {
-      db: runtime.db,
-      turns: runtime.turns,
-      game: runtime.game,
-      worldStore: runtime.worldStore,
-      narratives: runtime.narratives,
-      progressiveTurnContext: runtime.progressiveTurnContext,
-      sourceStore: runtime.sourceStore,
-      projectStyle: runtime.projectStyle,
-      segmentContent: runtime.segmentPublication,
-      onForegroundActivity: playing => setSchedulerActivity({ playing }),
-      acquirePlanningExecution,
-      llmLedger: runtime.llmLedger,
-      storyMemory: { store: runtime.storyMemory },
-      episodic: { store: runtime.episodic },
-      guidance: runtime.guidance,
-      hashProvider: nativeSha256,
-      random: new RejectionSamplingRandomSource(createNativeRandomBytes()),
-    },
-    provider,
-    profile,
-  );
+  let pending = localSessions.get(runtime);
+  if (!pending) {
+    pending = sessionStores(runtime).then(stores => new CampaignSession({
+      ...stores, wakeAuthoredOutbox: requestAuthoredOutbox,
+    }));
+    localSessions.set(runtime, pending);
+    void pending.catch(() => { if (localSessions.get(runtime) === pending) localSessions.delete(runtime); });
+  }
+  return pending;
 }
 
 export async function getInteractionOperationJournal(): Promise<SqliteInteractionOperationJournal> {
@@ -107,39 +133,13 @@ export async function buildProvider(profile: ApiProfile): Promise<LlmProvider> {
 }
 
 export async function listCampaigns(): Promise<CampaignListItem[]> {
-  const session = await createSessionNoop();
+  const session = await createReadOnlySession();
   return session.listCampaigns();
 }
 
-/** Read-only stub profile: list/read paths never call the provider. */
-function stubProfile(): ApiProfile {
-  return {
-    id: 'local',
-    name: 'local',
-    endpoint: 'https://unused.invalid',
-    model: 'none',
-    keyRef: 'none',
-    capabilities: {
-      supportsJson: true,
-      supportsStreaming: false,
-      reportsUsage: false,
-      contextWindow: 0,
-      maxOutputTokens: 0,
-    },
-  };
-}
-
-async function createSessionNoop(): Promise<CampaignSession> {
-  return createSession(stubProfile(), await buildProvider(stubProfile()));
-}
-
-/**
- * Read-only session for list screens and projections (P4.1). Never calls the
- * LLM: the stub profile is unreachable by design, so any accidental write or
- * provider use would fail loudly instead of spending the user's quota.
- */
+/** Projections use the provider-free composition too. */
 export async function createReadOnlySession(): Promise<CampaignSession> {
-  return createSessionNoop();
+  return createLocalSession();
 }
 
 export interface CampaignPlayState {
@@ -169,7 +169,7 @@ export async function getCampaignState(
   campaignId: string,
   branchId: string,
 ): Promise<CampaignPlayState> {
-  const session = await createSessionNoop();
+  const session = await createReadOnlySession();
   const summary = await session.getSummary(campaignId, branchId);
   const playerCard = summary.cards.find(card => card.controller === 'player') ?? null;
   const playerGroupId = summary.state.party?.find(member => member.role === 'protagonist')?.groupId ?? 'main';
@@ -297,6 +297,7 @@ import {
   exportSave,
   restoreSave,
   validateSaveJson,
+  PortableSaveSizeError,
   SAVE_SCHEMA_VERSION,
   type SaveFile,
 } from '../../src/application/export/saveFile';
@@ -316,15 +317,20 @@ export async function exportCampaignSave(
   branchId: string,
 ): Promise<{ save: SaveFile; json: string }> {
   const runtime = await getDatabaseRuntime();
-  const result = await exportSave({
-    projectStyleArchive: runtime.projectStyle,
-    db: runtime.db,
-    sha256Hex: nativeSha256.sha256Hex,
-    campaignId,
-    branchId,
-    createdAt: new Date().toISOString(),
-  });
-  return { save: result.save, json: result.json };
+  try {
+    const result = await exportSave({
+      projectStyleArchive: runtime.projectStyle,
+      db: runtime.db,
+      sha256Hex: nativeSha256.sha256Hex,
+      campaignId,
+      branchId,
+      createdAt: new Date().toISOString(),
+    });
+    return { save: result.save, json: result.json };
+  } catch (error) {
+    if (!(error instanceof PortableSaveSizeError)) throw error;
+    throw new Error('这条战役的完整存档已超过单文件导出上限，没有写出文件。本机进度仍在，可以继续玩。');
+  }
 }
 
 export async function importCampaignSave(json: string): Promise<{ campaignId: string; branchId: string }> {
@@ -345,6 +351,7 @@ export async function importCampaignSave(json: string): Promise<{ campaignId: st
     newBranchId: branchId,
     createdAt: new Date().toISOString(),
   });
+  requestAuthoredOutbox();
   return { campaignId, branchId };
 }
 
@@ -651,7 +658,7 @@ export async function recordProgressiveSourceKnowledge(input: {
   branchId: string;
   entryIds: readonly string[];
 }): Promise<void> {
-  const session = await createSessionNoop();
+  const session = await createReadOnlySession();
   await session.recordProgressiveSourceKnowledge(input);
 }
 

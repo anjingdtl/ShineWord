@@ -11,15 +11,15 @@
 import React, { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { buildProvider, createSession, importCampaignSave } from '../../runtime';
+import { createReadOnlySession, importCampaignSave } from '../../runtime';
 import { pickNovelFile } from '../../fileBridge';
 import { decodeUtf8 } from '../../textDecode';
 import { Header } from '../components/Header';
 import { ScreenShell } from '../components/ScreenShell';
 import { SectionHeader } from '../components/SectionHeader';
 import { StatusBanner } from '../components/StatusBanner';
-import { EmptyState } from '../components/EmptyState';
-import { Button } from '../components/Button';
+import { AdventureShelf } from '../features/harbor/AdventureShelf';
+import { lastAdventure } from '../../adventure';
 import { CampaignCard, type CampaignListItemView } from '../features/campaigns/CampaignCard';
 import { ImportSaveAction } from '../features/campaigns/ImportSaveAction';
 import type { CampaignBranchView } from '../features/campaigns/BranchList';
@@ -29,17 +29,17 @@ import type { AppTabNavigation } from '../navigation/types';
 
 export function CampaignsScreen(): React.JSX.Element {
   const { theme } = useTheme();
-  const { profile, error, setError } = useAppSession();
+  const { error, setError } = useAppSession();
   const navigation = useNavigation<AppTabNavigation>();
   const [campaigns, setCampaigns] = useState<CampaignListItemView[]>([]);
   const [branches, setBranches] = useState<Record<string, CampaignBranchView[]>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const [latest, setLatest] = useState<Awaited<ReturnType<typeof lastAdventure>>>();
   const refresh = useCallback(async () => {
-    if (!profile) return;
     try {
-      const session = await createSession(profile, await buildProvider(profile));
+      const session = await createReadOnlySession();
       const campaignList = await session.listCampaigns();
       // Every branch of every campaign is playable (rewind creates siblings;
       // the card shows them as a tree instead of separate campaign rows).
@@ -49,10 +49,12 @@ export function CampaignsScreen(): React.JSX.Element {
       }
       setCampaigns(campaignList);
       setBranches(byCampaign);
+      setLatest(await lastAdventure());
     } catch (e) {
+      setLatest(null);
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [profile, setError]);
+  }, [setError]);
 
   // Fresh branch list every time the tab is entered: rewind inside the play
   // screen creates siblings that must appear here immediately.
@@ -83,34 +85,23 @@ export function CampaignsScreen(): React.JSX.Element {
 
   return (
     <ScreenShell>
-      <Header title="战役" subtitle="进行中战役 · 分支 · 存档" />
+      <Header title="冒险" subtitle="SHINE · 互动故事" />
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={{ padding: theme.space.lg, gap: theme.space.md }}>
         {notice ? <StatusBanner tone="success" message={notice} /> : null}
         {error ? <StatusBanner tone="error" title="操作未完成" message={error} /> : null}
 
+        <AdventureShelf latest={latest} />
         <ImportSaveAction busy={busy} onImport={importSave} />
 
         <View>
-          <SectionHeader
+          {campaigns.length ? <SectionHeader
             title="我的战役"
             tone="base"
             subtitle={campaigns.length > 0 ? `${campaigns.length} 场` : undefined}
-          />
-          {campaigns.length === 0 ? (
-            <EmptyState
-              title="还没有战役"
-              description="在「书库」里选择一部小说，点「开始冒险」创建第一场战役。"
-              action={
-                <Button
-                  label="去书库"
-                  onPress={() => navigation.navigate('Library')}
-                  variant="secondary"
-                />
-              }
-            />
-          ) : (
+          /> : null}
+          {campaigns.length > 0 && (
             <View style={{ gap: theme.space.md }}>
               {campaigns.map(campaign => (
                 <CampaignCard

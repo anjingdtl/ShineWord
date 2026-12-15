@@ -18,7 +18,10 @@ import {
 } from '../../domain/rules/worldRuleConfiguration';
 import { SHINEWORD_RULESET_ID, SHINEWORD_RULESET_VERSION } from '../../domain/rules/ruleset';
 import { resolveModuleComposition } from '../../domain/rules/moduleRegistry';
-import { stableFingerprint } from '../llm/requestPlan';
+import { lastTemplateFingerprint } from '../llm/requestPlan';
+
+const configurationFingerprint = lastTemplateFingerprint();
+const capabilityFingerprint = lastTemplateFingerprint();
 
 /** Effect ops the execution compiler actually implements (B12 closure). */
 export const EXECUTABLE_ABILITY_EFFECT_OPS: readonly string[] = [
@@ -74,7 +77,7 @@ function canonicalConfigurationWithoutHash(config: WorldRuleConfiguration): Reco
 }
 
 export function computeWorldRuleConfigurationHash(config: WorldRuleConfiguration): string {
-  return stableFingerprint(canonicalConfigurationWithoutHash(config));
+  return configurationFingerprint(canonicalConfigurationWithoutHash(config));
 }
 
 /**
@@ -137,7 +140,7 @@ export function compileWorldRuleConfiguration(
     coreId: SHINEWORD_RULESET_ID,
     coreVersion,
     configurationHash,
-    tableHash: stableFingerprint({
+    tableHash: capabilityFingerprint({
       configurationHash,
       actionKinds,
       abilityEffectOps: EXECUTABLE_ABILITY_EFFECT_OPS,

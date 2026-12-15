@@ -12,6 +12,7 @@ class ShineWordNativePackage : ReactPackage {
     ShineWordCryptoModule(reactContext),
     ShineWordFilesModule(reactContext),
     ShineWordTextSourceModule(reactContext),
+    ShineWordResponseModule(reactContext),
     WorldBuildServiceModule(reactContext),
     LlmRequestExecutionModule(reactContext),
   )

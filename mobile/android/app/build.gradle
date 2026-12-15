@@ -64,8 +64,8 @@ android {
         applicationId "com.shineword.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1010200
-        versionName "1.1.2"
+        versionCode 1020100
+        versionName "1.2.1"
         buildConfigField "boolean", "STANDALONE_DEBUG", standaloneDebug.toString()
 
         ndk {

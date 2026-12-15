@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { Button } from '../../components/Button';
 import { typeStyle } from '../../components/typography';
 import { useTheme } from '../../theme/ThemeContext';
+import { rankIntentOptions } from '../../../../../src/application/game/freeformMethodMatch';
 import type { GuidanceStepView, TurnGuidanceV1 } from '../../../../../src/application/guidance/types';
 
 /**
@@ -14,6 +15,8 @@ import type { GuidanceStepView, TurnGuidanceV1 } from '../../../../../src/applic
  */
 export function GuidanceCard(props: {
   guidance: TurnGuidanceV1;
+  publicSteps?: readonly GuidanceStepView[];
+  clarifyIntent?: string | null;
   /** The version the branch is actually at; stale guidance is read-only. */
   currentStateVersion?: number;
   disabled?: boolean;
@@ -28,8 +31,14 @@ export function GuidanceCard(props: {
   const actionable = !stale && !props.disabled;
   const major = guidance.severity === 'major';
   const [expanded, setExpanded] = useState(major);
+  const [showAll, setShowAll] = useState(false);
+  const all = props.publicSteps ?? guidance.steps;
+  const clarifying = props.clarifyIntent;
+  const matches = clarifying ? rankIntentOptions(clarifying, all.filter(s => !!s.methodId)) : [];
+  const steps = clarifying && matches.length ? matches : showAll ? all : guidance.steps;
+  useEffect(() => { setShowAll(false); }, [guidance.decisionPoint.decisionPointId]);
   useEffect(() => { setExpanded(major); }, [guidance.decisionPoint.decisionPointId, major]);
-  if (guidance.steps.length === 0
+  if (all.length === 0
     && guidance.situationSummary.changes.length === 0
     && guidance.situationSummary.opportunities.length === 0) {
     return null;
@@ -68,12 +77,15 @@ export function GuidanceCard(props: {
           ))}
         </View>
       ) : null}
-      {guidance.steps.length > 0 ? (
+      {clarifying ? <Text accessibilityLiveRegion="polite" style={[typeStyle(theme, theme.type.body), { color: theme.onRaised.primary }]}>
+        原话：{clarifying}{'\n'}尚未执行。确认后只做下列选中的完整动作。
+      </Text> : null}
+      {steps.length > 0 ? (
         <View testID="guidance-steps" style={{ gap: theme.space.sm }}>
           <Text style={[typeStyle(theme, theme.type.micro), { color: theme.onRaised.secondary }]}>
             {stale ? '下一步（局面已变化，仅供参考）' : '下一步可以考虑'}
           </Text>
-          {guidance.steps.map((step: GuidanceStepView, index: number) => (
+          {steps.map((step: GuidanceStepView, index: number) => (
             <View
               key={step.candidateRef}
               testID={`guidance-step-${index}`}
@@ -105,7 +117,7 @@ export function GuidanceCard(props: {
                   为什么：{step.rationale}
                 </Text>
               ) : null}
-              {(expanded || major) && step.tradeoffs ? (
+              {step.tradeoffs ? (
                 <Text style={[typeStyle(theme, theme.type.caption), { color: theme.onRaised.secondary }]}>
                   取舍：{step.tradeoffs}
                 </Text>
@@ -119,7 +131,7 @@ export function GuidanceCard(props: {
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.sm }}>
                   {step.availability === 'available' ? (
                     <Button
-                      label="提交这一步"
+                      label={clarifying ? '确认按此执行' : '提交这一步'}
                       wrapLabel
                       variant="secondary"
                       onPress={() => props.onSubmitStep(step)}
@@ -151,6 +163,10 @@ export function GuidanceCard(props: {
             </View>
           ))}
         </View>
+      ) : null}
+      {!clarifying && all.length > guidance.steps.length ? (
+        <Button label={showAll ? '只看推荐' : `更多办法（共${all.length}项）`} variant="chip"
+          testID="guidance-all" onPress={() => setShowAll(value => !value)} />
       ) : null}
       {guidance.degraded ? (
         <Text style={[typeStyle(theme, theme.type.micro), { color: theme.onRaised.secondary }]} testID="guidance-degraded">

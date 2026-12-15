@@ -27,15 +27,23 @@ export async function loadPlayRecovery(
     `SELECT action_contract_json FROM turns WHERE branch_id = ? AND expected_state_version = ?
       AND committed_state_version IS NULL ORDER BY created_at LIMIT 1`, [branchId, version],
   );
-  const unknown = await db.queryAll<{ attempt_id: string }>(
+  const unknownAttemptIds = await unapprovedTurnAttemptIds(db, branchId, version);
+  const contractIntent = staged ? (JSON.parse(staged.action_contract_json) as { intent?: string }).intent : '';
+  const intent = draft?.intent_text || contractIntent || '';
+  if (!intent && !staged && unknownAttemptIds.length === 0) return null;
+  return { expectedStateVersion: version, intent, frozen: !!staged, unknownAttemptIds };
+}
+
+/** Keep the same ledger-side replay veto, for an already verified branch view. */
+export async function unapprovedTurnAttemptIds(
+  db: SqliteTransaction, branchId: string, version: number,
+): Promise<string[]> {
+  const rows = await db.queryAll<{ attempt_id: string }>(
     `SELECT attempt_id FROM llm_request_attempts WHERE branch_id = ? AND state_version = ?
       AND request_kind IN ('planner', 'narrator') AND status = 'outcome_unknown'
       AND replay_approved_at IS NULL ORDER BY started_at`, [branchId, version],
   );
-  const contractIntent = staged ? (JSON.parse(staged.action_contract_json) as { intent?: string }).intent : '';
-  const intent = draft?.intent_text || contractIntent || '';
-  if (!intent && !staged && unknown.length === 0) return null;
-  return { expectedStateVersion: version, intent, frozen: !!staged, unknownAttemptIds: unknown.map(row => row.attempt_id) };
+  return rows.map(row => row.attempt_id);
 }
 
 /** Persist before dispatch. A staged contract or unknown dispatch locks the original action. */

@@ -29,7 +29,7 @@ import {
  * already-committed action.
  */
 
-export interface AncillaryGuidanceInput {
+interface OnlineGuidanceInput {
   provider: LlmProvider;
   guidanceStore?: GuidanceStore;
   sha256Hex(input: string): Promise<string> | string;
@@ -64,11 +64,15 @@ export interface AncillaryGuidanceInput {
   capabilities?: import('../llm/requestPlan').FrozenModelCapabilities;
   reasoningPolicy?: import('../llm/reasoningPolicy').ReasoningPolicySelection;
   knowledgeHash?: string;
+  authored?: boolean;
   allowedCandidates?: readonly import('./types').AllowedCandidateV1[];
   preferredCandidateRef?: string;
   preferredSituationId?: string;
   opportunityProjection?: NarrativeOpportunityProjection;
 }
+
+export type AncillaryGuidanceInput = OnlineGuidanceInput | (Omit<OnlineGuidanceInput,
+  'provider' | 'wireOutputTokens' | 'reasoningTier' | 'reasoningReserveTokens' | 'reasoningPolicyVersion'> & { localOnly: true; provider?: never });
 
 export function buildLocalAncillaryGuidance(input: AncillaryGuidanceInput): TurnGuidanceV1 {
   return assembleTurnGuidance({
@@ -125,6 +129,7 @@ export function buildLocalAncillaryGuidance(input: AncillaryGuidanceInput): Turn
       entries: input.entries,
       cards: input.cards,
       allowedCandidates: input.allowedCandidates,
+      authored: input.authored,
       preferredCandidateRef: input.preferredCandidateRef,
       preferredSituationId: input.preferredSituationId,
       opportunityProjection: input.opportunityProjection,
@@ -200,7 +205,7 @@ export async function upgradeAncillaryGuidance(
 
 const pendingUpgrades = new WeakMap<object, Map<string, Promise<TurnGuidanceV1 | null>>>();
 
-async function performUpgrade(input: AncillaryGuidanceInput): Promise<TurnGuidanceV1 | null> {
+async function performUpgrade(input: OnlineGuidanceInput): Promise<TurnGuidanceV1 | null> {
   if (!input.guidanceStore) return null;
   const decisionPointId = decisionPointIdFor(input.branchId, input.state.stateVersion);
   const existing = await input.guidanceStore.get(input.branchId, decisionPointId);

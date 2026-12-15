@@ -13,7 +13,7 @@
  * so the UI never asks an LLM for something the client can compute (plan §31).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Keyboard } from 'react-native';
 import { useRoute, type RouteProp } from '@react-navigation/native';
 import type { PlayUiProjection } from '../../../../../../src/application/campaign/playProjection';
 import { errorMessage } from '../../../../../../src/application/errorMessage';
@@ -38,7 +38,8 @@ import {
 import { setPlayScreenActivity } from '../../../../llmScheduler';
 import { maintainSegmentContent, getSegmentReadiness, releaseRewoundSegmentDemands } from '../../../../segmentRuntime';
 import { tryActivateStagePackages, checkStageTriggers } from '../../../../sourceImport';
-import type { SceneEncounterOption } from '../../../../../../src/application/campaign/session';
+import { needsConfirmation } from '../../../../../../src/application/game/freeformMethodMatch';
+import type { PublicDecision, SceneEncounterOption } from '../../../../../../src/application/campaign/session';
 import type { GuidanceStepView, TurnGuidanceV1 } from '../../../../../../src/application/guidance/types';
 import { resolveRecoverableGuidanceChoice } from '../../../../../../src/application/guidance/recoveredChoice';
 import { canSubmitCampaignAction } from '../../../../../../src/application/campaign/actionAvailability';
@@ -70,6 +71,8 @@ export interface PlayCombatView {
 
 export interface PlayController {
   guidance: TurnGuidanceV1 | null;
+  decision: PublicDecision | null;
+  clarifyIntent: string | null;
   campaignId: string;
   branchId: string;
   projection: PlayUiProjection | null;
@@ -119,6 +122,10 @@ export function usePlayController(): PlayController {
   const [turns, setTurns] = useState<TurnView[]>([]);
   const [guidance, setGuidance] = useState<TurnGuidanceV1 | null>(null);
   const [intent, setIntent] = useState('');
+  const [decision, setDecision] = useState<PublicDecision | null>(null);
+  const [clarify, setClarify] = useState<{ text: string; branch: string; version: number } | null>(null);
+  const clarifyIntent = clarify && clarify.branch === branchId && clarify.version === projection?.stateVersion
+    && clarify.text === intent.trim() ? clarify.text : null;
   const [busy, setBusy] = useState(false);
   const [recovery, setRecovery] = useState<PlayRecovery | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -157,16 +164,19 @@ export function usePlayController(): PlayController {
       const session = await createReadOnlySession();
       const nextGuidance = await session.ensureDecisionPointGuidance({ campaignId, branchId,
         sourceTurnId: 'refresh-current', localOnly: true });
-      const [nextProjection, history, nextSceneEncounters, pending] = await Promise.all([
+      const [nextProjection, history, nextSceneEncounters, pending, moves] = await Promise.all([
         getPlayUiProjection(campaignId, branchId),
         loadHistory(branchId),
         createReadOnlySession().then(session => session.getCurrentSceneEncounterOptions(campaignId, branchId)),
         loadPlayRecovery(campaignId, branchId),
+        session.listDecision({ campaignId, branchId }).catch(() => null),
       ]);
       if (seq !== refreshSeq.current) return;
       setProjection(nextProjection);
       setTurns(history);
       setGuidance(nextGuidance?.decisionPoint.stateVersion === nextProjection.stateVersion ? nextGuidance : null);
+      setDecision(moves && moves.decisionPoint.stateVersion === nextProjection.stateVersion
+        && moves.decisionPoint.branchId === branchId ? moves : null);
       setSceneEncounterOptions(nextSceneEncounters);
       setRecovery(pending);
       if (pending?.intent && !actionInFlight.current) setIntent(previous => previous || pending.intent);
@@ -430,6 +440,17 @@ export function usePlayController(): PlayController {
     const fromComposer = intentOverride === undefined;
     const value = (intentOverride ?? intent).trim();
     if (!value) return;
+    if (!guidanceChoice && !approveRecovery && encounter?.status !== 'active'
+      && needsConfirmation(value, (decision?.steps ?? guidance?.steps ?? []).filter(move => !!move.methodId))) {
+      // Keep the original until the player selects a specific, priced step.
+      // Do not write the draft over a pending recovery or wake the provider.
+      Keyboard.dismiss();
+      setIntent(value);
+      setClarify({ text: value, branch: branchId, version: projection.stateVersion });
+      setError(null);
+      setNotice('行动还没有执行。请在下方核对原话、完整动作和代价，或直接修改原话。');
+      return;
+    }
     actionInFlight.current = true;
     if (fromComposer) setIntent('');
     setBusy(true);
@@ -453,7 +474,7 @@ export function usePlayController(): PlayController {
             branchId,
             stateVersion: projection?.stateVersion,
             intent: value,
-            guidance,
+            guidance: guidance && decision ? { ...guidance, steps: decision.steps } : guidance,
             recovery: pendingRecovery,
           }) ?? undefined
         : undefined);
@@ -511,7 +532,8 @@ export function usePlayController(): PlayController {
       }
       const result = await session.playTurn({ campaignId, branchId, intent: value, guidanceChoice: effectiveGuidanceChoice });
       if (draftVersion !== null) await clearPlayIntentDraft(branchId, draftVersion);
-      setIntent(previous => previous === value ? '' : previous);
+      setIntent(previous => previous === value || (!!guidanceChoice && previous.trim() === clarifyIntent) ? '' : previous);
+      setClarify(null);
       setNotice(null);
       // Use the persisted projection immediately, including choice/result;
       // avoid flashing a narration-only row before history refreshes.
@@ -816,6 +838,8 @@ export function usePlayController(): PlayController {
     projection,
     turns,
     guidance,
+    decision,
+    clarifyIntent,
     intent,
     setIntent,
     busy,

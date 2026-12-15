@@ -1,9 +1,11 @@
 import type { SqliteDatabase } from '../ports/sqlite';
 import type { CampaignContentArtifactV1 } from '../../domain/campaignPlan/types';
 import { validateCampaignClues } from '../../domain/campaignPlan/clues';
-import { canonicalJsonOf, sha256HexOf } from './hashing';
+import { lastDocumentDigest } from './hashing';
 import { campaignContentBindingHash } from './contentBinding';
 import { campaignContentEntries } from './contentResolver';
+
+const artifactDigest = lastDocumentDigest();
 
 /** Shared snapshot-bound archive reader for planning, rules and projections. */
 export async function readBoundCampaignArtifacts(db: SqliteDatabase, campaignId: string,
@@ -17,7 +19,7 @@ export async function readBoundCampaignArtifacts(db: SqliteDatabase, campaignId:
     const artifact = JSON.parse(row.artifact_json) as CampaignContentArtifactV1;
     const { contentHash, ...body } = artifact;
     if (artifact.campaignId !== campaignId || artifact.artifactId !== artifactId || row.content_hash !== contentHash
-      || contentHash !== sha256HexOf(canonicalJsonOf(body))) throw new Error(`战役内容 ${artifactId} 哈希不符，拒绝继续。`);
+      || contentHash !== artifactDigest(row.artifact_json, body)) throw new Error(`战役内容 ${artifactId} 哈希不符，拒绝继续。`);
     const errors = validateCampaignClues(artifact);
     if (errors.length) throw new Error(errors.join('; '));
     artifacts.push(artifact);

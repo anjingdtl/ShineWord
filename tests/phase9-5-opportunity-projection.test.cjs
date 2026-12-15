@@ -154,9 +154,10 @@ test('M2 keeps a completion route visible when blockers hide it from the full gu
     blockedNames: [], situationDefinitions, playerCard: context.playerCard, visibleActorNames: new Map(),
     contentBindingHash: 'h', knowledgeHash: 'k', contextHash: 'c' });
   assert.equal(guidance.steps.length, 3);
-  assert.equal(guidance.steps[0].candidateRef, closeRef);
-  assert.equal(guidance.steps[0].availability, 'needs_preparation');
-  assert.ok(guidance.steps[0].blockers.some(blocker => blocker.includes('线索')));
+  assert.equal(guidance.steps[0].availability, 'available', 'the live route comes first');
+  const closure = guidance.steps.find(s => s.candidateRef === closeRef);
+  assert.equal(closure.availability, 'needs_preparation');
+  assert.ok(closure.blockers.some(blocker => blocker.includes('线索')));
 });
 
 test('M2 prioritizes an authored event-producing route required by the active stage', async t => {
@@ -201,7 +202,9 @@ test('M2 prioritizes an authored event-producing route required by the active st
     blockedNames: [], situationDefinitions, playerCard: context.playerCard, visibleActorNames: new Map(),
     contentBindingHash: 'h', knowledgeHash: 'k', contextHash: 'c' });
   assert.equal(guidance.steps.length, 3);
-  assert.equal(guidance.steps[0].candidateRef, completionRef);
+  assert.equal(guidance.steps[0].availability, 'available');
+  assert.equal(guidance.steps.find(s => s.candidateRef === completionRef)?.availability, 'needs_preparation',
+    'the required action is still visible, but must not displace the live action');
 });
 
 test('M2 projection applies the current item, ability, knowledge, relationship, actor, and skill gates', async t => {

@@ -9,7 +9,6 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   importPortableWorldPackageFile,
 } from '../../runtime';
@@ -36,12 +35,12 @@ import {
 } from '../features/library/DeleteProjectDialog';
 import { useTheme } from '../theme/ThemeContext';
 import { useAppSession } from '../state/AppSessionContext';
-import type { RootStackParamList } from '../navigation/types';
+import type { AppTabNavigation } from '../navigation/types';
 
 export function LibraryScreen(): React.JSX.Element {
   const { theme } = useTheme();
   const { profile, error, setError } = useAppSession();
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation = useNavigation<AppTabNavigation>();
   const [projects, setProjects] = useState<ProjectStatusProjection[]>([]);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
   const [query, setQuery] = useState('');
@@ -97,7 +96,12 @@ export function LibraryScreen(): React.JSX.Element {
   }, [navigation]);
 
   async function importNovel() {
-    if (busy || !profile) return;
+    if (busy) return;
+    if (!profile) {
+      setNotice('从小说新建项目需要联网模型。你也可以回冒险页直接离线玩。');
+      navigation.navigate('Profile');
+      return;
+    }
     setBusy(true);
     setError(null);
     setNotice(null);

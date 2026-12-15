@@ -2,6 +2,7 @@ import type { ParsedTxtSource } from '../../src/domain/world/types';
 import type { WorldRecord } from '../../src/application/ports/worldStore';
 import type { WorldPreparationStatus } from '../../src/application/worldPackage/preparationStatus';
 
+import { isShippedWorld } from '../../src/application/campaignPlan/compileAuthoredAdventure';
 import { importTxtSource } from '../../src/application/import/txtImport';
 import { makeBase64NativeByteSha } from '../../src/application/import/byteShaAdapter';
 import { buildWorldFromTxt } from '../../src/application/world/buildWorld';
@@ -112,6 +113,9 @@ export async function listWorlds(): Promise<WorldLibraryEntry[]> {
   const worlds = await worldStore.listWorlds();
   const entries: WorldLibraryEntry[] = [];
   for (const world of worlds) {
+    // An installed story is not an imported novel. Do not offer the online
+    // rebuilding or project deletion actions against a shared local package.
+    if (isShippedWorld(world.worldId, world.normalizeVersion)) continue;
     entries.push(await toLibraryEntry(worldStore, world));
   }
   return entries;

@@ -2,7 +2,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {fixture}=require('./helpers/phase9CampaignFixture.cjs');
 const {forkBranch}=require('../dist/application/branch/fork');
-const {exportSave,restoreSave,validateSaveJson}=require('../dist/application/export/saveFile');
+const {exportSave,restoreSave,validateSaveJson,PortableSaveSizeError,PORTABLE_SAVE_MAX_BYTES}=require('../dist/application/export/saveFile');
 const {canonicalStringify}=require('../dist/domain/turns/canonical');
 const {sha}=require('./helpers/mobileHarness.cjs');
 const {SqliteGameStore}=require('../dist/infra/sqlite/sqliteGameStore');
@@ -20,7 +20,14 @@ test('save round-trip preserves committed effects JSON and still imports older s
  const exported=await exportSave({db:source.adapter,sha256Hex:sha.sha256Hex,campaignId:source.campaignId,branchId:source.branchId,createdAt:'2026-10-19T00:00:00Z'});
  const savedTurn=exported.save.turns.find(item=>item.turnId===turn.turn_id);
  assert.equal(savedTurn.effectsJson,expectedEffectsJson,'portable save must carry the exact historical effects JSON');
+ assert.equal(exported.json,JSON.stringify(exported.save));
+ assert.equal(exported.jsonByteLength,Buffer.byteLength(exported.json,'utf8'));
  assert.equal((await validateSaveJson(exported.json,sha.sha256Hex)).ok,true);
+ // Indented files from older builds with the same protocol remain playable.
+ const legacyLayout=JSON.stringify(exported.save,null,2);
+ assert.equal((await validateSaveJson(legacyLayout,sha.sha256Hex)).ok,true);
+ assert.equal((await validateSaveJson(exported.json,sha.sha256Hex,exported.jsonByteLength)).ok,true);
+ assert.match((await validateSaveJson(exported.json,sha.sha256Hex,exported.jsonByteLength-1)).errors[0],/Save file exceeds/);
  await restoreSave({db:target.adapter,sha256Hex:sha.sha256Hex,save:exported.save,newCampaignId:'restored-effects',newBranchId:'restored-effects-main',createdAt:'2026-10-19T00:01:00Z'});
  const restored=target.db.prepare('select effects_json from turns where branch_id=? and turn_id=?').get('restored-effects-main',turn.turn_id);
  assert.equal(restored.effects_json,expectedEffectsJson,'import must retain the exact historical effects JSON');
@@ -104,4 +111,21 @@ test('a fork preserves content generations published between the pre-turn snapsh
  assert.deepEqual(h.db.prepare('select state_version,content_version,manifest_hash from branch_content_manifests where branch_id=? order by state_version,content_version').all(result.snapshot.branchId),sourceGenerations);
  const saved=await exportSave({db:h.adapter,sha256Hex:sha.sha256Hex,campaignId:h.campaignId,branchId:result.snapshot.branchId,createdAt:'2026-10-09T07:02:00Z'});
  assert.equal((await validateSaveJson(saved.json,sha.sha256Hex)).ok,true);
+});
+
+test('do not emit a portable save that exceeds its own reader byte limit',async t=>{
+ const h=await fixture();
+ t.after(()=>h.db.close());
+ const input={db:h.adapter,sha256Hex:sha.sha256Hex,campaignId:h.campaignId,branchId:h.branchId,createdAt:'2026-10-19T00:00:00Z'};
+ const prior=await h.turns.getState(h.branchId);
+ // Use oversized synthetic metadata as a cheap fixture for the aggregate
+ // size of a long game. Test UTF-8 bytes (not JavaScript string length).
+ const wide='渡'.repeat(Math.ceil(PORTABLE_SAVE_MAX_BYTES/3));
+ h.db.prepare('UPDATE campaigns SET title=? WHERE campaign_id=?').run(wide,h.campaignId);
+ await assert.rejects(exportSave(input),error=>error instanceof PortableSaveSizeError &&
+   error.byteLength>PORTABLE_SAVE_MAX_BYTES && error.message.includes(String(PORTABLE_SAVE_MAX_BYTES)));
+ const report=await validateSaveJson(JSON.stringify({title:wide}),sha.sha256Hex);
+ assert.equal(report.ok,false);
+ assert.match(report.errors[0],/Save file exceeds/);
+ assert.deepEqual(await h.turns.getState(h.branchId),prior,'a refused export does not change live progress');
 });

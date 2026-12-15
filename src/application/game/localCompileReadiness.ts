@@ -9,7 +9,7 @@ import { requireCompiledRules } from '../content/runtimeRules';
 import { assessMethod, resolveMethodActor } from '../guidance/candidates';
 import { outcomeSetHashFor } from '../campaignPlan/localCompile';
 import { campaignContentBindingHash } from '../campaignPlan/contentBinding';
-import { canonicalJsonOf, sha256HexOf } from '../campaignPlan/hashing';
+import { canonicalJsonOf, lastCanonicalDigest, sha256HexOf } from '../campaignPlan/hashing';
 import { campaignCompletionRewardBlocker } from '../campaignPlan/routeReadiness';
 
 export interface LocalCompileMethodRef {
@@ -46,6 +46,9 @@ export interface LocalCompileReadinessInput {
   cards: readonly ActorCard[];
   entries: readonly ContentEntry[];
 }
+
+const planDigest = lastCanonicalDigest();
+const artifactDigest = lastCanonicalDigest();
 
 /** Stable contract identity for one locally compiled campaign method. */
 export function localCompileCampaignBindingHash(
@@ -105,7 +108,7 @@ export function evaluateLocalCompileReadiness(input: LocalCompileReadinessInput)
   }
   if (plan.ruleBindingHash !== method.ruleBindingHash) return { kind: 'refused', code: 'rule_binding_mismatch' };
   const { contentHash: planContentHash, ...planBody } = plan;
-  if (planContentHash !== sha256HexOf(canonicalJsonOf(planBody))) {
+  if (planContentHash !== planDigest(planBody)) {
     return { kind: 'refused', code: 'campaign_content_binding_mismatch' };
   }
   const boundArtifacts = input.artifacts.filter(artifact => contentBinding.artifactIds.includes(artifact.artifactId));
@@ -113,7 +116,7 @@ export function evaluateLocalCompileReadiness(input: LocalCompileReadinessInput)
     || new Set(contentBinding.artifactIds).size !== contentBinding.artifactIds.length
     || boundArtifacts.some(artifact => {
       const { contentHash, ...body } = artifact;
-      return contentHash !== sha256HexOf(canonicalJsonOf(body));
+      return contentHash !== artifactDigest(body);
     })
     || campaignContentBindingHash(boundArtifacts) !== contentBinding.contentHash) {
     return { kind: 'refused', code: 'campaign_content_binding_mismatch' };

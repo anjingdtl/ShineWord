@@ -303,7 +303,7 @@ function compileNodes(
   return nodes;
 }
 
-export function compileCampaignPlan(input: {
+export interface CampaignCompilation {
   model: CampaignPlanCandidateModelV1;
   intent: CampaignIntentV1;
   ctx: LocalCompileContext;
@@ -314,11 +314,26 @@ export function compileCampaignPlan(input: {
   situationId?: string;
   /** Preparation materializes this successor instead of replacing the opener. */
   firstSituationNodeId?: string;
-}): LocalCompileOutput {
+}
+
+export function compileCampaignPlan(input: CampaignCompilation): LocalCompileOutput {
+  return compileGraph(input, new Map());
+}
+
+// Materialized boards are a separate compiler argument, never part of the
+// model payload. This constructs an artifact, not a grant of local authority.
+export function compileGraph(
+  input: CampaignCompilation,
+  authoredBoards: ReadonlyMap<string, CampaignPlanCandidateModelV1['firstSituation']>,
+): LocalCompileOutput {
   const { model, intent, ctx } = input;
   const errors: string[] = [];
   const situationEntryId = input.situationId ?? FIRST_SITUATION_ENTRY_ID;
   const situationAliases = new Map<string, string>([['self', situationEntryId]]);
+  for (const [index, stage] of model.stages.entries()) {
+    if (!authoredBoards.has(stage.nodeId)) continue;
+    situationAliases.set(stage.nodeId, index === 0 ? situationEntryId : `camp-sit-${stage.nodeId}`);
+  }
   const knowledgeAliases = new Map<string, string>();
   const clues: CampaignClueArtifactV1[] = [];
   for (const clue of model.clues ?? []) {
@@ -340,7 +355,6 @@ export function compileCampaignPlan(input: {
       provenance: { ...clue.provenance, sourceFactIds }, dependencyIds: [...clue.sourceEntryIds] });
   }
   const nodes = compileNodes(model, ctx, situationAliases, errors, knowledgeAliases);
-  const methods = compileMethods(model, ctx, situationAliases, errors, knowledgeAliases);
   const endings: CampaignEndingV1[] = [];
   for (const ending of model.endings) {
     const condition = compileCondition(ending.condition, ctx, situationAliases, errors, knowledgeAliases);
@@ -366,25 +380,38 @@ export function compileCampaignPlan(input: {
   // Materialized coverage is a compiler fact, not a model assertion. Only the
   // first situation is compiled here; other unbuilt stages remain provisional.
   for (const node of nodes) {
-    if (node !== concreteStart && !ctx.visibleEntries.some(e => e.kind === 'situation' && e.entryId === node.situationRef)) node.coverage = 'provisional';
+    if (authoredBoards.has(node.nodeId)) {
+      node.situationRef = situationAliases.get(node.nodeId);
+      node.coverage = 'concrete';
+    } else if (node !== concreteStart && !ctx.visibleEntries.some(e => e.kind === 'situation' && e.entryId === node.situationRef)) node.coverage = 'provisional';
   }
-  const situationDefinition: SituationDefinitionV1 = {
-    title: model.firstSituation.situationTitle,
-    summary: model.firstSituation.summary,
-    gmBrief: model.firstSituation.gmBrief,
-    locationId: ctx.openingLocationId,
-    participantEntryIds: [...ctx.openingTemplateIds]
-      .filter(id => !ctx.presentActorRefs || ctx.presentActorRefs.includes(id) || ctx.presentActorRefs.includes(`npc-${id}`))
-      .slice(0, 5),
-    activation: { kind: 'world_time_at_least', order: 0 },
-    signs: model.firstSituation.signs,
-    pressure: {
-      description: model.firstSituation.pressureDescription,
-      ...(model.firstSituation.deadlineClockSeconds ? { deadlineClockSeconds: model.firstSituation.deadlineClockSeconds } : {}),
-    },
-    methods,
-    transitions: {},
-  };
+  const boards = authoredBoards.size ? [...authoredBoards.entries()] : [
+    [concreteStart?.nodeId ?? nodes[0]?.nodeId ?? '', model.firstSituation] as const,
+  ];
+  const situations = boards.map(([nodeId, board]) => {
+    const entryId = situationAliases.get(nodeId) ?? situationEntryId;
+    const aliases = new Map(situationAliases).set('self', entryId);
+    const definition: SituationDefinitionV1 = {
+      title: board.situationTitle,
+      summary: board.summary,
+      gmBrief: board.gmBrief,
+      locationId: ctx.openingLocationId,
+      participantEntryIds: [...ctx.openingTemplateIds]
+        .filter(id => !ctx.presentActorRefs || ctx.presentActorRefs.includes(id) || ctx.presentActorRefs.includes(`npc-${id}`))
+        .slice(0, 5),
+      activation: entryId === situationEntryId ? { kind: 'world_time_at_least', order: 0 }
+        : { kind: 'campaign_node_status', nodeId, status: 'active' },
+      signs: board.signs,
+      pressure: {
+        description: board.pressureDescription,
+        ...(board.deadlineClockSeconds ? { deadlineClockSeconds: board.deadlineClockSeconds } : {}),
+      },
+      methods: compileMethods({ ...model, firstSituation: board }, ctx, aliases, errors, knowledgeAliases),
+      transitions: {},
+    };
+    return { entryId, nodeId, definition };
+  });
+  const methods = situations.flatMap(s => s.definition.methods);
   const rewardPolicies: CampaignRewardPolicyV1[] = model.rewards
     .map(reward => ({
       policyId: reward.policyId, nodeId: reward.nodeId,
@@ -401,7 +428,7 @@ export function compileCampaignPlan(input: {
     planId: input.planId,
     planRevision: input.revision,
     namespace: 'campaign',
-    situations: [{ entryId: situationEntryId, nodeId: concreteStart?.nodeId ?? nodes[0]?.nodeId ?? '', definition: situationDefinition }],
+    situations,
     ...(clues.length ? { clues } : {}),
     rewardPolicies,
     consequenceTemplates: model.consequences.map(consequence => ({

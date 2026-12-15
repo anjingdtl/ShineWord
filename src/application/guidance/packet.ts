@@ -56,6 +56,8 @@ export interface BuildSituationPacketInput {
   keyItemIds?: ReadonlySet<string>;
   entries?: readonly ContentEntry[];
   cards?: readonly ActorCard[];
+  /** Authored short games have only their own board methods; no generic side actions. */
+  authored?: boolean;
   allowedCandidates?: readonly AllowedCandidateV1[];
   preferredCandidateRef?: string;
   failedCandidateRef?: string;
@@ -119,9 +121,10 @@ function describeEvent(event: { eventType: string; payload: unknown }, names: Re
   }
 }
 
-export function buildSituationPacket(input: BuildSituationPacketInput): PublicSituationPacketV1 | null {
-  const { prepared, situationDefinitions, playerCard } = input;
-  const state: GameStateSnapshot = prepared.nextState;
+/** The view and the bounded wire packet must agree on eligibility. Never
+ * reconstruct the full decision from model output or a truncated packet. */
+export function projectDecisionCandidates(input: Omit<BuildSituationPacketInput, 'prepared'> & { state: GameStateSnapshot }) {
+  const { situationDefinitions, playerCard, state } = input;
   const situationStatuses = new Map<string, SituationSnapshotEntry>((state.situations ?? [])
     .map(entry => [entry.situationId, entry]));
   const causalOrder = state.causalWorldTimeOrder ?? 0;
@@ -144,17 +147,30 @@ export function buildSituationPacket(input: BuildSituationPacketInput): PublicSi
       .filter(route => route.blockerCodes.length > 0)
       .map(route => route.candidateRef)));
   const candidates = [...(input.allowedCandidates ?? collectAllowedCandidates({ situationDefinitions: prioritizedDefinitions, context }))]
-    .filter(candidate => !hardBlockedRefs.has(candidate.ref));
+    .filter(candidate => !hardBlockedRefs.has(candidate.ref)
+      && (!input.authored || (!!candidate.methodId && candidate.availability === 'available'
+        && state.campaignRuntime?.campaignStatus === 'active'
+        && candidate.situationId === preferredSituationId
+        && situationStatuses.get(candidate.situationId!)?.status === 'active')));
   const compareCandidatePriority = (a: AllowedCandidateV1, b: AllowedCandidateV1): number =>
-    Number(b.ref === preferredCandidateRef) - Number(a.ref === preferredCandidateRef)
+    Number(!a.methodId) - Number(!b.methodId)
+    || Number(a.availability !== 'available') - Number(b.availability !== 'available')
+    || Number(b.ref === preferredCandidateRef) - Number(a.ref === preferredCandidateRef)
     || Number(a.ref === failedCandidateRef) - Number(b.ref === failedCandidateRef)
     || Number(preferredSituationId !== undefined && b.situationId === preferredSituationId)
       - Number(preferredSituationId !== undefined && a.situationId === preferredSituationId);
   candidates.sort(compareCandidatePriority);
+  return { candidates, situationStatuses, preferredCandidateRef, preferredSituationId, failedCandidateRef };
+}
+
+export function buildSituationPacket(input: BuildSituationPacketInput): PublicSituationPacketV1 | null {
+  const { prepared, situationDefinitions, playerCard } = input;
+  const state: GameStateSnapshot = prepared.nextState;
+  const { candidates, situationStatuses, preferredCandidateRef, preferredSituationId, failedCandidateRef } =
+    projectDecisionCandidates({ ...input, state });
   // Bound model input even after many regions have been built. Keep current
   // situation methods and legal base actions within a fixed public envelope.
   const allowedCandidates = [...candidates.filter(c => c.methodId).slice(0, 8), ...candidates.filter(c => !c.methodId).slice(0, 4)];
-  allowedCandidates.sort(compareCandidatePriority);
   if (allowedCandidates.length === 0 && situationDefinitions.length === 0 && !input.opportunityProjection?.feedback) return null;
 
   const opportunities: Array<{ text: string; situationId?: string }> = [];

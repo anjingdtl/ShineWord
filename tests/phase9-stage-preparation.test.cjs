@@ -43,7 +43,7 @@ test('P9-O1: an active stage queues its nearest missing successor before complet
   const requests = [];
   const h = await fixture({ onRequest: request => requests.push(request.role) });
   try {
-    await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '仔细查看青石巷现场' });
+    await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '仔细查看青石巷现场，寻找值得注意的细节与线索' });
     const state = await h.turns.getState(h.branchId);
     assert.equal(state.campaignRuntime.primaryNodeId, 'stage-1');
     assert.equal(state.campaignRuntime.nodeStates.find(n => n.nodeId === 'stage-1').status, 'active');
@@ -52,7 +52,7 @@ test('P9-O1: an active stage queues its nearest missing successor before complet
     assert.ok(job.triggerReasons.includes(REASONS[0]));
     assert.ok(job.triggerReasons.includes(REASONS[1]));
     assert.deepEqual(requests, ['Planner', 'Narrator']);
-    await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '再次查看青石巷现场' });
+    await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '仔细查看青石巷现场，寻找值得注意的细节与线索' });
     assert.equal(h.db.prepare("SELECT COUNT(*) n FROM campaign_plan_jobs WHERE branch_id=? AND job_kind='replan'").get(h.branchId).n, 1);
   } finally { h.db.close(); }
 });
@@ -60,7 +60,7 @@ test('P9-O1: an active stage queues its nearest missing successor before complet
 test('P9-O1: successor preparation rejects a skill-check reference gap through the bounded planning job', async () => {
   const h = await fixture();
   try {
-    await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '仔细查看青石巷现场' });
+    await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '仔细查看青石巷现场，寻找值得注意的细节与线索' });
     const job = await h.planStore.findActiveJob(h.branchId, 'replan');
     assert.ok(job && job.triggerReasons.includes('stage_content_target:stage-2'));
     const model = nextStageModel();
@@ -100,7 +100,7 @@ test('P9-O1: full preparation job binds committed event type and payload to its 
     opening.stages[1].completion = scenario.completion;
     const h = await fixture({ model: opening });
     try {
-      await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '仔细查看青石巷现场' });
+      await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '仔细查看青石巷现场，寻找值得注意的细节与线索' });
       const job = await h.planStore.findActiveJob(h.branchId, 'replan');
       assert.ok(job && job.triggerReasons.includes('stage_content_target:stage-2'), scenario.name);
       if (scenario.history) {
@@ -380,7 +380,7 @@ test('P9-O1: a prepared future board is absent from the current Narrator packet'
     const result = await generate(h, job.jobId, { complete: async () => ({ text: JSON.stringify(model) }) });
     assert.equal(result.status, 'candidate_ready', result.errors.join('; '));
     assert.equal((await adopt(h, result.candidateId)).outcome, 'adopted');
-    await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '仔细查看青石巷现场' });
+    await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '仔细查看青石巷现场，寻找值得注意的细节与线索' });
     const narrator = requests.find(request => request.role === 'Narrator');
     assert.ok(narrator);
     assert.ok(!narrator.user.includes(model.firstSituation.summary));

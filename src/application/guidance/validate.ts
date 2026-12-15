@@ -116,6 +116,25 @@ export function validateLlmStep(
   return { step, usedLlmText: useLlm, ...(rejectedReason ? { rejectedReason } : {}) };
 }
 
+
+export function localStep(allowed: PublicSituationPacketV1['allowedCandidates'][number]): GuidanceStepView {
+  return {
+    source: 'local',
+    candidateRef: allowed.ref,
+    title: allowed.title,
+    rationale: allowed.goal,
+    tradeoffs: allowed.tradeoffs,
+    firstStepIntent: allowed.firstStepIntent,
+    actionKind: allowed.actionKind,
+    availability: allowed.availability,
+    ...(allowed.methodId ? { methodId: allowed.methodId } : {}),
+    ...(allowed.situationId ? { situationId: allowed.situationId } : {}),
+    ...(allowed.actionId ? { actionId: allowed.actionId } : {}),
+    ...(allowed.skillId ? { skillId: allowed.skillId } : {}),
+    ...(allowed.blockers.length > 0 ? { blockers: allowed.blockers } : {}),
+  };
+}
+
 export function assembleTurnGuidance(input: GuidanceAssemblyInput): TurnGuidanceV1 {
   const { prepared, contract, packet, llmSteps } = input;
   const severity: GuidanceSeverity = detectSeverity(
@@ -156,46 +175,38 @@ export function assembleTurnGuidance(input: GuidanceAssemblyInput): TurnGuidance
 
   // Fill from local candidates so the player always has real choices.
   if (packet) {
-    // Keep the locally preferred mainline route visible, including its
-    // preparation blockers, even when model suggestions fill the display cap.
-    const mainline = packet.allowedCandidates.find(candidate =>
-      candidate.ref === packet.preferredCandidateRef)
-      ?? (packet.preferredSituationId && packet.allowedCandidates.find(candidate =>
-        candidate.situationId === packet.preferredSituationId && candidate.availability === 'available'));
-    if (mainline && !steps.some(step => step.candidateRef === mainline.ref)) {
-      const outcome = validateLlmStep({ candidateRef: mainline.ref, title: mainline.title,
-        rationale: mainline.goal, tradeoffs: mainline.tradeoffs, firstStepIntent: mainline.firstStepIntent }, packet, input.blockedNames);
-      if (outcome) {
-        steps.unshift({ ...outcome.step, source: 'local' });
-        usedRefs.add(mainline.ref);
-        steps.splice(limit);
-      }
-    }
+    // A model can explain a move but cannot bury a live exit beneath
+    // prerequisites. Consider every public method *before* applying the cap.
     for (const allowed of packet.allowedCandidates) {
-      if (steps.length >= limit) break;
       if (usedRefs.has(allowed.ref)) continue;
       usedRefs.add(allowed.ref);
-      steps.push({
-        source: 'local',
-        candidateRef: allowed.ref,
-        title: allowed.title,
-        rationale: allowed.goal,
-        tradeoffs: allowed.tradeoffs,
-        firstStepIntent: allowed.firstStepIntent,
-        actionKind: allowed.actionKind,
-        availability: allowed.availability,
-        ...(allowed.methodId ? { methodId: allowed.methodId } : {}),
-        ...(allowed.situationId ? { situationId: allowed.situationId } : {}),
-        ...(allowed.actionId ? { actionId: allowed.actionId } : {}),
-        ...(allowed.skillId ? { skillId: allowed.skillId } : {}),
-        ...(allowed.blockers.length > 0 ? { blockers: allowed.blockers } : {}),
-      });
+      steps.push(localStep(allowed));
     }
-  }
-  if (packet && steps.length > 1 && (packet.preferredCandidateRef || packet.failedCandidateRef)) {
-    const rank = (step: GuidanceStepView): number => step.candidateRef === packet.preferredCandidateRef ? 0
-      : step.candidateRef === packet.failedCandidateRef ? 2 : 1;
-    steps.sort((a, b) => rank(a) - rank(b));
+    const priority = (step: GuidanceStepView): number => {
+      if (!step.methodId) return 6;
+      if (step.availability !== 'available') return 5;
+      if (step.candidateRef === packet.failedCandidateRef) return 4;
+      if (step.candidateRef === packet.preferredCandidateRef) return 0;
+      return step.situationId === packet.preferredSituationId ? 1 : 2;
+    };
+    steps.sort((a, b) => priority(a) - priority(b));
+    // Group equivalent copies for display only. Different targets, costs,
+    // conditions or grade effects are not interchangeable. Keep *all* stable
+    // refs in the public decision, including those behind a repeated gesture.
+    const seen = new Set<string>();
+    const repeated: GuidanceStepView[] = [];
+    const diverse = steps.filter(step => {
+      const method = input.situationDefinitions.find(s => s.situationId === step.situationId)
+        ?.definition.methods.find(m => m.methodId === step.methodId);
+      if (!method) return true;
+      const key = JSON.stringify([step.situationId, method.firstStep, method.requires, method.tradeoffs,
+        method.difficultyPolicy, method.evidencePolicy, method.outcomeTemplates,
+        method.onSuccess, method.onFailure, method.successEffects]);
+      if (seen.has(key)) { repeated.push(step); return false; }
+      seen.add(key);
+      return true;
+    });
+    steps.splice(0, steps.length, ...[...diverse, ...repeated].slice(0, limit));
   }
   if (steps.length === 0) {
     degraded = true;

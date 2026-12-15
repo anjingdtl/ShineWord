@@ -505,7 +505,8 @@ test('A01/A02: fate suppression once the causal order reaches the reference', as
     const h2 = await fixture({ anchorOrder: 2 }); try {
       h2.provider.narratorScript = [{ text: '你查看四周。' }, { text: '你查看四周。' }, { text: '你们北上。' }];
       await h2.session.playTurn({ campaignId: 'c', branchId: h2.campaign.branchId, intent: '查看周围' });
-      await h2.session.playTurn({ campaignId: 'c', branchId: h2.campaign.branchId, intent: '查看现场痕迹' });
+      await assert.rejects(h2.session.playTurn({ campaignId: 'c', branchId: h2.campaign.branchId, intent: '查看现场痕迹' }), /确认/);
+      await h2.session.playTurn({ campaignId: 'c', branchId: h2.campaign.branchId, intent: '查看现场留下的痕迹' });
       await h2.session.playTurn({ campaignId: 'c', branchId: h2.campaign.branchId, intent: '观察四周，寻找北上的路线线索' });
       const control = await h2.turns.getState(h2.campaign.branchId);
       const controlSituation = control.situations.find(s => s.situationId === 'situation-sect');

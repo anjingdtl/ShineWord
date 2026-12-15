@@ -109,6 +109,19 @@ export function stableFingerprint(value: unknown): string {
   return sha256Hex(canonicalize(value));
 }
 
+// A caller can opt in for immutable, frequently rechecked rule templates.
+// Never cache request material, identities, prompt bodies or model outputs.
+export function lastTemplateFingerprint() {
+  let last: { canonical: string; hash: string } | undefined;
+  return (value: unknown): string => {
+    const canonical = canonicalize(value);
+    if (last && last.canonical === canonical) return last.hash;
+    const hash = sha256Hex(canonical);
+    if (canonical.length <= 4096) last = { canonical, hash };
+    return hash;
+  };
+}
+
 function canonicalize(value: unknown): string {
   if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
   if (Array.isArray(value)) return `[${value.map(canonicalize).join(',')}]`;

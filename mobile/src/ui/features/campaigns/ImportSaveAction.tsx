@@ -35,6 +35,8 @@ export function ImportSaveAction(props: {
           onPress={props.onImport}
           disabled={props.busy}
           block
+          wrapLabel
+          style={{ minHeight: 48 }}
           testID="campaign-import-save"
         />
       </View>

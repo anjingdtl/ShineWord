@@ -1,3 +1,4 @@
+import { canonicalIntent, needsConfirmation } from './freeformMethodMatch';
 import type { RollGrade } from '../../domain/rules/types';
 import { compileCampaignEffects, bindCampaignResources } from '../../domain/campaignPlan/campaignEffects';
 import { preparePromiseSafeOutcomes } from '../../domain/campaignPlan/promiseEffectPolicy';
@@ -164,7 +165,7 @@ export function compileProposal(input: CompileProposalInput): CompiledAction {
 /** Match only a player-selected reference or punctuation-equivalent authored text.
  * Semantic interpretation and untrusted Planner references remain on the L2 path. */
 export function normalizeMethodIntent(text: string): string {
-  return text.replace(/[\s，。！？、,.!?；;：:]/g, '');
+  return canonicalIntent(text);
 }
 
 export function resolvePlayerMethodIndex(
@@ -177,6 +178,9 @@ export function resolvePlayerMethodIndex(
   const indices = methods.flatMap((method, index) => (candidateRef
     ? candidateRef === `method:${methodSituations[index] ?? ''}:${method.methodId}`
     : normalizeMethodIntent(intent) === normalizeMethodIntent(method.firstStep.intent)) ? [index] : []);
+  if (!candidateRef && indices.length === 1 && needsConfirmation(intent, methods.map(m => ({ title: m.title, firstStepIntent: m.firstStep.intent })))) {
+    throw new ProposalRejectedError('请确认你要做的完整动作，再选择相应办法。');
+  }
   if (indices.length > 1) throw new ProposalRejectedError('此行动对应多个办法，请明确选择其中一条路径。');
   if (candidateRef && indices.length === 0) {
     throw new ProposalRejectedError('所选路径已不在当前可用办法中，请刷新后重新选择。');

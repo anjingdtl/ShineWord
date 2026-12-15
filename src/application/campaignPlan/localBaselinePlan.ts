@@ -63,6 +63,19 @@ export function buildLocalBaselineModel(input: LocalBaselineModelInput): Campaig
   const talkTarget = (sceneDefinition.actors ?? []).find(id => ctx.presentActorRefs?.includes(id)
     || ctx.presentActorRefs?.includes(`npc-${id}`));
 
+  // A single, honest design-fill note makes the inspection one-shot even
+  // on a bad roll. An absent counter would evaluate to "unknown", not 0.
+  const note = 'baseline-inspection';
+  const checked = { template: 'grant_knowledge', entryId: note } as const;
+  const finish = (resolution: string): OutcomeTemplateSpec['effects'] => [
+    { template: 'situation_status', situationId: 'self', status: 'resolved', resolution },
+    ...(long ? [
+      { template: 'record_event', eventType: 'baseline_stage_mark', summary: '开局的查证结果已记下' } as const,
+      { template: 'schedule_consequence', consequenceId: 'baseline-delayed-a' } as const,
+      { template: 'schedule_consequence', consequenceId: 'baseline-delayed-b' } as const,
+    ] : []),
+  ];
+  const evidence = (delta = 1) => ({ template: 'situation_counter', situationId: 'self', counterId: 'evidence', delta } as const);
   const methods: MethodSpec[] = [];
   if (skillIds.has('skill-observation')) {
     methods.push({
@@ -70,22 +83,21 @@ export function buildLocalBaselineModel(input: LocalBaselineModelInput): Campaig
       title: '查看现场',
       goal: '弄清眼前的局面和可用的线索',
       firstStep: { intent: `仔细查看${sceneName}现场，寻找值得注意的细节与线索`, actionKind: 'skill_check', skillId: 'skill-observation' },
-      requires: { skillId: 'skill-observation', minRank: 'untrained' },
-      tradeoffs: '花费时间；结论取决于检定',
+      requires: { skillId: 'skill-observation', minRank: 'untrained',
+        condition: { kind: 'not', of: [{ kind: 'knowledge_known', entryId: note }] } },
+      tradeoffs: '只查一次；看不清时还可花时间逐项核实',
       preparation: '无',
       ...fixedPolicies(),
       outcomes: fourGrades(
         { fullSuccess: `你把${sceneName}的现场看得一清二楚，掌握了可靠的线索。`,
           success: `你确认了${sceneName}异常的大致来源。`,
-          failure: '你没有看出额外的线索。',
-          severeFailure: '你的翻动惊动了旁人，引起了注意。' },
+          failure: '现场的细节已经记下，但还不足以断定发生了什么。',
+          severeFailure: '翻动中痕迹散乱，只留下了粗略的记录。' },
         {
-          fullSuccess: [{ template: 'situation_counter', situationId: 'self', counterId: 'evidence', delta: 2 },
-            ...(long ? [{ template: 'record_event', eventType: 'baseline_stage_mark', summary: '开局调查留下了完整记录' } as const] : [])],
-          success: [{ template: 'situation_counter', situationId: 'self', counterId: 'evidence', delta: 1 },
-            ...(long ? [{ template: 'record_event', eventType: 'baseline_stage_mark', summary: '开局调查留下了记录' } as const] : [])],
-          failure: [],
-          severeFailure: [{ template: 'record_event', eventType: 'baseline_alert_raised', summary: '查看现场的动静引起了注意' }],
+          fullSuccess: [checked, evidence(2)],
+          success: [checked, evidence()],
+          failure: [checked],
+          severeFailure: [checked, { template: 'record_event', eventType: 'baseline_alert_raised', summary: '翻动使痕迹变得散乱' }],
         }),
     });
   }
@@ -96,7 +108,7 @@ export function buildLocalBaselineModel(input: LocalBaselineModelInput): Campaig
       goal: '从在场的人那里了解发生了什么',
       firstStep: { intent: `向在场的人打听${sceneName}的情形`, actionKind: 'talk', skillId: 'skill-diplomacy', targetEntryId: talkTarget },
       requires: {},
-      tradeoffs: '对方不一定愿意多说；态度会影响关系',
+      tradeoffs: '让在场人确认，再由你出面处理',
       preparation: '无',
       ...fixedPolicies(),
       outcomes: fourGrades(
@@ -105,10 +117,8 @@ export function buildLocalBaselineModel(input: LocalBaselineModelInput): Campaig
           failure: '对方摇了摇头，不愿多说。',
           severeFailure: '你的追问让对方起了疑心。' },
         {
-          fullSuccess: [{ template: 'situation_counter', situationId: 'self', counterId: 'evidence', delta: 2 },
-            { template: 'situation_status', situationId: 'self', status: 'resolved', resolution: '在场者指认了局势的来源' }],
-          success: [{ template: 'situation_counter', situationId: 'self', counterId: 'evidence', delta: 1 },
-            { template: 'situation_status', situationId: 'self', status: 'resolved', resolution: '在场者指认了局势的来源' }],
+          fullSuccess: [evidence(2), ...finish('在场者指认了局势的来源')],
+          success: [evidence(), ...finish('在场者指认了局势的来源')],
           failure: [],
           severeFailure: [],
         }),
@@ -119,9 +129,9 @@ export function buildLocalBaselineModel(input: LocalBaselineModelInput): Campaig
     title: '着手处理眼前的事',
     goal: `推进：${goal}`.slice(0, 60),
     firstStep: { intent: `着手处理：${sceneName}眼前最紧要的事`, actionKind: 'interact' },
-    requires: {},
-    tradeoffs: '没有先摸清情况，风险自负',
-    preparation: '无',
+    requires: { condition: { kind: 'counter_at_least', situationId: 'self', counterId: 'evidence', minimum: 1 } },
+    tradeoffs: '凭已查到的线索当场处理',
+    preparation: '先取得一条可靠线索',
     ...fixedPolicies(),
     outcomes: fourGrades(
       { fullSuccess: `你果断介入，${sceneName}的眼前局势被你推动了一大步。`,
@@ -129,19 +139,27 @@ export function buildLocalBaselineModel(input: LocalBaselineModelInput): Campaig
         failure: '你的处理没有奏效，局势依旧。',
         severeFailure: '仓促介入让局面变得更糟。' },
       {
-        fullSuccess: [{ template: 'situation_status', situationId: 'self', status: 'resolved', resolution: '主动介入使眼前局势告一段落' },
-          ...(long ? [{ template: 'schedule_consequence', consequenceId: 'baseline-delayed-a' } as const,
-            { template: 'schedule_consequence', consequenceId: 'baseline-delayed-b' } as const] : [])],
-        success: [{ template: 'situation_status', situationId: 'self', status: 'resolved', resolution: '主动介入使眼前局势告一段落' },
-          ...(long ? [{ template: 'schedule_consequence', consequenceId: 'baseline-delayed-a' } as const,
-            { template: 'schedule_consequence', consequenceId: 'baseline-delayed-b' } as const] : [])],
+        fullSuccess: finish('主动介入使眼前局势告一段落'),
+        success: finish('主动介入使眼前局势告一段落'),
         failure: [],
         severeFailure: [{ template: 'record_event', eventType: 'baseline_alert_raised', summary: '仓促介入引起了注意' }],
       }),
   });
-  if (methods.length < 2) {
-    throw new Error('local_baseline_insufficient_methods:这个世界包在当前锚点下没有足够的可编译开局动作，请使用 AI 定制主线。');
-  }
+  // The fallback does not depend on a skill, a pre-existing world clue,
+  // a friendly actor, or a successful previous roll.
+  const verified = () => [evidence(), { template: 'clock_advance', minutes: 20 } as const,
+    ...finish('逐项核实后处理完眼前的事情')];
+  methods.push({
+    methodId: 'baseline-verify', title: '逐项核实后处理',
+    goal: '花时间核实起因，不必冒漏看线索的风险',
+    firstStep: { intent: `在${sceneName}逐项核实经过，再处理眼前的事`, actionKind: 'interact' },
+    requires: {}, tradeoffs: '额外花二十分钟核实，不用检定', preparation: '无', ...fixedPolicies(),
+    outcomes: fourGrades({
+      fullSuccess: '你按先后顺序核实了经过，事情已有了着落。',
+      success: '你花时间核实了当时的经过，处理完了眼前的事。',
+      failure: '还没核对清楚。', severeFailure: '查证被打断了。',
+    }, { fullSuccess: verified(), success: verified(), failure: [], severeFailure: [] }),
+  });
 
   const anchorTitle = input.anchorTitle.trim() || '开局时刻';
   const model: CampaignPlanCandidateModelV1 = {
@@ -153,6 +171,10 @@ export function buildLocalBaselineModel(input: LocalBaselineModelInput): Campaig
       gmPremise: '本地基线：无隐藏前提，不声称理解原著深线；后续主线由后台规划补全。',
       tone: intent.tone?.trim() || '沿原著',
     },
+    ...(skillIds.has('skill-observation') ? { clues: [{
+      clueId: note, title: '现场查验记录', text: '你已亲自查过现场。能否据此处理，要看查验结果。',
+      sourceEntryIds: [], provenance: { kind: 'design_fill' as const, sourceFactIds: [], rationale: '玩家查验后留下的笔记。' },
+    }] } : {}),
     stages: [
       {
         nodeId: 'baseline-stage-1', role: 'main', title: '站稳开局',

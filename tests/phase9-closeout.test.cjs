@@ -1036,7 +1036,7 @@ test('closeout: settlement rejects an absent owner; a new action prepares its ad
     }), /人物.*未实例化或有歧义/);
     assert.deepEqual(await h.turns.getState(h.branchId), before, 'atomic failure retains the snapshot and reward grant keys');
     assert.equal((await h.turns.getState(h.branchId)).discoveries.some(d => d.actorId === 'tpl-lin'), false);
-    await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '仔细查看现场' });
+    await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '仔细查看青石巷现场，寻找值得注意的细节与线索' });
     const after = await h.turns.getState(h.branchId);
     assert.ok(after.actors['npc-tpl-lin']);
     assert.ok(after.discoveries.some(d => d.entryId === 'lore-crates' && d.actorId === 'npc-tpl-lin'));
@@ -1149,7 +1149,7 @@ test('closeout: a consequence persists across two decisions and applies authorit
     const base = scheduled.relationships[0].closeness;
     for (let i = 0; i < 2; i++) await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '在巷口稍作停留' });
     assert.equal((await h.turns.getState(h.branchId)).campaignRuntime.deferredConsequences[0].status, 'pending');
-    for (let i = 0; i < 2; i++) await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '仔细查看现场' });
+    for (let i = 0; i < 2; i++) await h.session.playTurn({ campaignId: h.campaignId, branchId: h.branchId, intent: '仔细查看青石巷现场，寻找值得注意的细节与线索' });
     const triggered = await h.turns.getState(h.branchId);
     assert.equal(triggered.campaignRuntime.deferredConsequences[0].status, 'discharged',
       'its trigger fired and its effect was applied, so the obligation is closed');

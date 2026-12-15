@@ -57,16 +57,36 @@ export interface InteractionOperationRunResult {
 export class SqliteInteractionOperationJournal {
   constructor(private readonly db: SqliteDatabase, private readonly nowIso: () => string = () => new Date().toISOString()) {}
 
+  // The durable journal deliberately reopens a running operation after a
+  // process death. Two *live* callers of the very same turn are not such a
+  // recovery. Keep that ownership on the journal, shared by Sessions using
+  // this connection; never persist it or turn it into another game state.
+  private static readonly liveTurns = new WeakMap<SqliteDatabase, Set<string>>();
+
   /** Ordinary turns use the same branch journal BEFORE any Planner request. */
   async guardTurn<T>(input: { campaignId: string; branchId: string; turnId: string; expectedStateVersion: number },
     work: (fence: { campaignId: string; fenceToken: number }) => Promise<T>): Promise<T> {
+    const live = SqliteInteractionOperationJournal.liveTurns.get(this.db) ?? new Set<string>();
+    const id = `play:${input.branchId}:${input.turnId}`;
+    if (live.has(id)) throw new Error('这一步正在处理，不需要重复提交。');
+    live.add(id);
+    SqliteInteractionOperationJournal.liveTurns.set(this.db, live);
+    try {
+      return await this.runGuardedTurn(input, work, id);
+    } finally {
+      live.delete(id);
+    }
+  }
+
+  private async runGuardedTurn<T>(input: { campaignId: string; branchId: string; turnId: string; expectedStateVersion: number },
+    work: (fence: { campaignId: string; fenceToken: number }) => Promise<T>, operationId: string): Promise<T> {
     // A crash after game commit but before the journal acknowledgement must
     // not leave a completed turn permanently locking the branch.
     await this.db.execute(`UPDATE interaction_operations SET status='completed',updated_at=?
       WHERE branch_id=? AND operation_kind='play_turn' AND status IN ('running','paused_system')
       AND EXISTS (SELECT 1 FROM turns t WHERE t.branch_id=interaction_operations.branch_id
         AND t.status='Committed' AND t.committed_state_version=interaction_operations.expected_state_version+1)`, [this.nowIso(),input.branchId]);
-    const operation = await this.open({ ...input, operationId: `play:${input.branchId}:${input.turnId}`,
+    const operation = await this.open({ ...input, operationId,
       kind: 'play_turn', nextAction: async () => null, actionKind: () => 'npc_turn',
       executeAction: async () => ({ stateVersion: input.expectedStateVersion, continue: false }) });
     try {
