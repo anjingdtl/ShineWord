@@ -167,8 +167,11 @@ test('one authenticated readback keeps the exact receipt and unknown-attempt vet
   const oldCalls = reads.length;
   reads.length = 0;
   const view = await session.readAuthoredAdventure(at);
-  const { previous, resume, version, ...decision } = view;
+  const { previous, resume, version, previews, ...decision } = view;
   assert.deepEqual(decision, before);
+  // Row hints are derived from the same verified context: one preview per
+  // visible step, no extra read and no write.
+  assert.deepEqual(previews.map(preview => preview.step.candidateRef), view.steps.map(step => step.candidateRef));
   assert.deepEqual(previous, oldScene);
   assert.equal(previous.version, version);
   assert.ok(previous.dice);

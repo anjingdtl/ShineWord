@@ -71,6 +71,9 @@ export function ticketProjection(input: DecisionContext) {
     tradeoffs: risk(step.methodId ?? '', step.tradeoffs) });
   const epilogue: NonNullable<DecisionStory['epilogue']> = [];
   const ending = rt.ending?.endingId;
+  // Art keys are content-owned; an unknown node simply gets the neutral scene.
+  const NODE_SCENES: Record<string, string> = { counter: 'ticket', office: 'counter', errand: 'errand', depart: 'depart' };
+  let scene = rt.primaryNodeId ? NODE_SCENES[rt.primaryNodeId] : undefined;
   let end: DecisionStory['end'];
   if (ending) {
     const title = rt.ending!.title;
@@ -80,28 +83,41 @@ export function ticketProjection(input: DecisionContext) {
     const remedy = fast ? '快艇送的药准时到了。'
       : ending === 'alone' ? '你赶在天亮前亲手送到了药。' : '药没赶上天亮前的时限。';
     end = { title, description: riders + remedy };
+    // The closing picture has to show who actually boarded.
+    scene = ending === 'alone' ? 'ending-alone'
+      : ending === 'give' && !usedNight ? 'ending-stay' : 'ending-two';
+    // The office board always spends exactly its accepted slots, so the errand
+    // and depart decisions sit at fixed offsets after the counter decision.
+    const officeAccepted = at('office')?.counters.accepted ?? 2;
+    const errandVersion = 1 + officeAccepted + 1;
+    const departVersion = errandVersion + 1;
     if (known('duty')) epilogue.push({ body: role === 'clerk'
       ? '你具结调过底账，明早得出庭说明，接不了早班。'
       : usedNight ? '你能上船，是因为封簿前接了夜班。现在你得整夜守在舱里。'
         : '你没有用值夜名额，船上把这个位置留给了别人。',
-      decision: known('duty')!.knownAtStateVersion });
+      decision: known('duty')!.knownAtStateVersion,
+      label: role === 'clerk' ? '具结调底账' : '接下夜班', kind: 'detail' });
     if (ending === 'public') epilogue.push({ body:
       '你交出了底联。阿苇停工等候听审，你也得出席。' +
       (pledged?.status === 'broken' ? '她不再信你，也不再替你私下作证。' : ''),
-      decision: known('testimony')?.knownAtStateVersion });
+      decision: departVersion, label: '当堂正名', kind: 'promise' });
     else if (pledged?.status === 'fulfilled') epilogue.push({
-      body: '你守住了保密的承诺，阿苇不在听审名单上。', decision: pledged.createdAtVersion });
-    else epilogue.push({body:'没有人念出阿苇的名字。'});
+      body: '你守住了保密的承诺，阿苇不在听审名单上。', decision: pledged.createdAtVersion,
+      label: '答应为阿苇保密', kind: 'promise' });
+    else epilogue.push({body:'没有人念出阿苇的名字。', kind:'promise'});
     if (filed) {
       const queue = known('signatures');
       const registry = [queue ? '你收来的联署交进印房，全渡口的票都要重查。' : '印房给你留了个人受理凭据。',
         known('receipt') && !proof ? '待查回执换来明早优先复查。' : '',
         known('refusal') ? '拒查申诉也登记在册。' : ''].join('');
-      epilogue.push({ body: registry, decision: queue?.knownAtStateVersion ?? 4 });
-    } else if (known('signatures')) epilogue.push({body:'你让阿苇先送药，联署留在兜里，没赶上复查。',decision:4});
+      epilogue.push({ body: registry, decision: errandVersion, label: '托她去印房递状', kind: 'detail' });
+    } else if (known('signatures')) epilogue.push({body:'你让阿苇先送药，联署留在兜里，没赶上复查。',
+      decision: errandVersion, label: '托她先送药', kind: 'detail'});
     epilogue.push({ body: fast ? '阿苇赶上快艇，药比人先到。'
       : ending === 'alone' ? '你留下小满，换来了亲手准时送药的机会。'
-        : '阿苇错过快艇，你也没能赶在天亮前把药送到。', decision: fast ? 4 : 5 });
+        : '阿苇错过快艇，你也没能赶在天亮前把药送到。',
+      decision: fast ? errandVersion : ending === 'alone' ? departVersion : errandVersion,
+      label: fast ? '托她先送药' : ending === 'alone' ? '独自过江' : '托她去印房递状', kind: 'outcome' });
   }
   return {
     present,
@@ -114,7 +130,12 @@ export function ticketProjection(input: DecisionContext) {
           opening: known('receipt') ? '隔壁还可以凭回执补抄，或者改办另一件事。' : '柜员已经开始收拾印章。' } : {}) } : {}),
       ...(pledged ? { promise: pledged.status === 'open' ? '你答应了替阿苇保密'
         : pledged.status === 'broken' ? '失信：阿苇的名字被公开' : '守约：阿苇的姓名保密' } : {}),
+      // The counter board states the request inside its pressure line; naming
+      // the speaker and the line lets the screen give the words the room they
+      // deserve instead of leaving them as one small sentence.
+      ...(rt.primaryNodeId === 'counter' ? { line: { speaker: '阿苇', text: '你肯替我保密，我就把私印借给你。' } } : {}),
       ...(end ? { end,epilogue } : {}),
+      ...(scene ? { scene } : {}),
     },
   };
 }

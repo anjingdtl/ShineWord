@@ -1,0 +1,223 @@
+/**
+ * PlayActionArea — the one place an online turn offers something to do.
+ *
+ * Three kinds of entry are deliberately different shapes, because they are not
+ * the same promise (mobile-ux §05「长篇游玩与冲突」):
+ *   · an action that advances the turn — a diamond, one tap or one inline preview;
+ *   · a way to start a conflict — labelled as such, never mixed into story advice;
+ *   · anything read-only — not here at all; it lives in 手记.
+ *
+ * While a conflict is running the area switches source: only this round's legal
+ * operations are shown, so story advice can never compete with combat choices.
+ */
+import React, { useEffect, useState } from 'react';
+import { Keyboard, Text, View } from 'react-native';
+import type { GuidanceStepView } from '../../../../../src/application/guidance/types';
+import { Button } from '../../components/Button';
+import { TextField } from '../../components/TextField';
+import { typeStyle } from '../../components/typography';
+import { useTheme } from '../../theme/ThemeContext';
+import { ChoiceRow, InlinePreview, type PreviewLine } from '../story/ChoiceList';
+import type { ActionChoice } from './types';
+
+const MAX_LENGTH = 500;
+
+export function PlayActionArea(props: {
+  /** Recommended steps for this decision point. */
+  steps: readonly GuidanceStepView[];
+  /** Every step the projection exposes, including ones not recommended. */
+  allSteps: readonly GuidanceStepView[];
+  /** Contextual entries; read-only ones are filtered out here. */
+  choices: readonly ActionChoice[];
+  stale: boolean;
+  disabled: boolean;
+  busy: boolean;
+  encounterActive: boolean;
+  intent: string;
+  clarifyIntent?: string | null;
+  onChangeIntent: (value: string) => void;
+  onSubmitIntent: () => void;
+  onSubmitStep: (step: GuidanceStepView) => void;
+  onChoose: (choice: ActionChoice) => void;
+}): React.JSX.Element {
+  const { theme } = useTheme();
+  const [open, setOpen] = useState<string>();
+  const [all, showAll] = useState(false);
+  const [blockedOpen, showBlocked] = useState(false);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => { setOpen(undefined); showAll(false); showBlocked(false); }, [props.steps]);
+
+  const operational = props.choices.filter(
+    choice => choice.kind !== 'inspect' || choice.target === 'combatants' || choice.target === 'scene_encounters',
+  );
+  const recommended = props.steps.filter(step => step.availability === 'available');
+  const others = props.allSteps.filter(
+    step => step.availability === 'available' && !recommended.some(row => row.candidateRef === step.candidateRef),
+  );
+  const blocked = props.allSteps.filter(step => step.availability !== 'available');
+  const control = { disabled: props.disabled || props.busy, wrapLabel: true, style: { minHeight: 48 } } as const;
+  const note = [typeStyle(theme, theme.type.note), { color: theme.text.secondary }];
+
+  const choiceMarker = (choice: ActionChoice): string | undefined =>
+    choice.kind === 'start_encounter' ? '开始冲突'
+      : choice.kind === 'inspect' ? (choice.target === 'combatants' ? '选目标' : '选场景')
+        : undefined;
+
+  const stepRow = (step: GuidanceStepView) => (
+    <ChoiceRow
+      key={step.candidateRef}
+      testID={`guidance-step-${step.candidateRef}`}
+      title={step.title}
+      cost={step.availability === 'available' ? step.tradeoffs || step.firstStepIntent : step.blockers?.join('；') || '还需准备'}
+      mode={step.availability === 'available' ? (props.stale ? 'blocked' : 'preview') : 'blocked'}
+      marker={props.stale ? '局面已变化' : '看代价'}
+      expanded={open === step.candidateRef}
+      disabled={props.disabled || props.busy}
+      onPress={() => setOpen(open === step.candidateRef ? undefined : step.candidateRef)}>
+      <InlinePreview
+        lines={[
+          { text: `将做的事：${step.firstStepIntent}`, tone: 'accent' },
+          ...(step.rationale ? [{ text: `为什么：${step.rationale}` }] : []),
+          ...(props.clarifyIntent ? [{ text: `你的原话：${props.clarifyIntent}` }] : []),
+        ] as PreviewLine[]}
+        note="收起不会提交任何行动。"
+        confirmLabel={props.clarifyIntent ? '确认按此执行' : '提交这一步'}
+        confirmTestID={`guidance-submit-${step.candidateRef}`}
+        collapseTestID="guidance-collapse"
+        busy={props.disabled || props.busy}
+        onCollapse={() => setOpen(undefined)}
+        onConfirm={() => { setOpen(undefined); props.onSubmitStep(step); }}
+      />
+    </ChoiceRow>
+  );
+
+  if (props.encounterActive) {
+    return (
+      <View style={{ paddingHorizontal: theme.space.lg, gap: theme.space.sm }}>
+        <Text style={[typeStyle(theme, theme.type.note), { color: theme.accentOnBase }]}>这一轮你能做的</Text>
+        {operational.map(choice => (
+          <ChoiceRow
+            key={choice.id}
+            testID={`story-choice-${choice.id}`}
+            title={choice.label}
+            cost=""
+            mode="direct"
+            disabled={props.disabled || props.busy}
+            onPress={() => props.onChoose(choice)}
+          />
+        ))}
+        {!operational.length ? (
+          <Text style={note}>现在没有可以直接点的操作，写下你的行动。</Text>
+        ) : null}
+        <TextField
+          value={props.intent}
+          onChangeText={props.onChangeIntent}
+          multiline
+          minLines={1}
+          maxLength={MAX_LENGTH}
+          disabled={props.disabled || props.busy}
+          placeholder="描述你的战斗行动"
+          tone="base"
+          testID="play-composer"
+        />
+        <Button {...control} block testID="play-submit" label={props.busy ? '进行中…' : '提交行动'} onPress={props.onSubmitIntent} />
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ paddingHorizontal: theme.space.lg, gap: theme.space.sm }}>
+      {props.stale ? (
+        <Text style={note}>局面已经变化，下面只是当时的建议，只读。</Text>
+      ) : null}
+      {recommended.map(stepRow)}
+      {all ? others.map(stepRow) : null}
+      {operational.map(choice => (
+        <ChoiceRow
+          key={choice.id}
+          testID={`story-choice-${choice.id}`}
+          title={choice.label}
+          cost={choice.kind === 'start_encounter' ? '进入冲突后，这一回合改按冲突规则进行。' : ''}
+          mode="direct"
+          marker={choiceMarker(choice)}
+          disabled={props.disabled || props.busy}
+          onPress={() => props.onChoose(choice)}
+        />
+      ))}
+      {!recommended.length && !operational.length ? (
+        <Text style={note}>眼下没有可以直接点的行动。写下你想做的事，或打开手记看看。</Text>
+      ) : null}
+
+      {editing ? (
+        <View style={{ gap: theme.space.sm }}>
+          <TextField
+            value={props.intent}
+            onChangeText={props.onChangeIntent}
+            multiline
+            minLines={2}
+            maxLength={MAX_LENGTH}
+            disabled={props.disabled || props.busy}
+            placeholder="你打算怎么做？"
+            tone="base"
+            hint={props.intent.length > MAX_LENGTH - 80 ? `还可输入 ${MAX_LENGTH - props.intent.length} 字` : undefined}
+            testID="play-composer"
+          />
+          <Text style={note}>联网故事，提交可能产生模型费用。提交后才会裁定结果。</Text>
+          <View style={{ flexDirection: 'row', gap: theme.space.md }}>
+            <Button
+              {...control}
+              variant="secondary"
+              testID="play-composer-cancel"
+              label="先不写了"
+              onPress={() => { Keyboard.dismiss(); setEditing(false); }}
+            />
+            <Button
+              {...control}
+              testID="play-submit"
+              label={props.busy ? '进行中…' : '提交行动'}
+              onPress={props.onSubmitIntent}
+              style={[control.style, { flex: 1 }]}
+            />
+          </View>
+        </View>
+      ) : (
+        <View style={{ flexDirection: 'row', gap: theme.space.md }}>
+          {others.length ? (
+            <Button
+              {...control}
+              variant="secondary"
+              selected={all}
+              testID="guidance-all"
+              label={all ? '收起其他办法' : `更多办法 · ${others.length}`}
+              onPress={() => showAll(!all)}
+              style={[control.style, { flex: 1 }]}
+            />
+          ) : null}
+          <Button
+            {...control}
+            variant="secondary"
+            testID="play-write"
+            label={props.intent ? '改改我的想法' : '自己写'}
+            onPress={() => setEditing(true)}
+            style={[control.style, { flex: 1 }]}
+          />
+        </View>
+      )}
+
+      {blocked.length ? (
+        <>
+          <Button
+            {...control}
+            block
+            variant="secondary"
+            selected={blockedOpen}
+            testID="guidance-blocked"
+            label={blockedOpen ? '收起还缺什么' : `还缺什么 · ${blocked.length}`}
+            onPress={() => showBlocked(!blockedOpen)}
+          />
+          {blockedOpen ? blocked.map(stepRow) : null}
+        </>
+      ) : null}
+    </View>
+  );
+}

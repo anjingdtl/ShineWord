@@ -33,11 +33,20 @@ export type RootStackParamList = {
   };
   /** Opening wizard, full screen (no tabs). */
   Opening: { worldId: string; title: string };
-  /** Play screen, full screen (no tabs). */
-  Play: { campaignId: string; branchId: string };
+  /** Play screen, full screen (no tabs). `forked` only marks a freshly created line. */
+  Play: { campaignId: string; branchId: string; forked?: boolean };
+  /**
+   * One settings topic per page. `origin` only tells the page where the
+   * player came from; it never carries a key, a file or a story text.
+   */
+  SettingsSection: { section: SettingsSection; origin?: string };
+  /** Every saved line of every campaign, plus save-file import. */
+  AllProgress: undefined;
   /** Temporary P1/P2 inspection harness for the four skins. */
   ThemeGallery: undefined;
 };
+
+export type SettingsSection = 'model' | 'appearance' | 'reading' | 'about';
 
 export type WorldTab = 'overview' | 'books' | 'review' | 'package';
 

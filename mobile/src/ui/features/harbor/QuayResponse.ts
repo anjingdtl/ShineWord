@@ -1,7 +1,7 @@
 import { NativeModules } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { recordStartupEvent, readStartupTrace } from '../../../../../src/application/observability/startupTrace';
-import type { Page } from './AdventureDesk';
+import type { Page } from '../story/types';
 
 const key='shineword.harbor-feedback.v1';
 export async function readResponse() {

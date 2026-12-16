@@ -24,7 +24,6 @@ import { importNovelPartToProject, pauseRun, cancelRun, resumeRun, useCurrentApi
 import { recoverBuildTasks, startOrResumeBuild } from '../../buildWatchdog';
 import { pickTextRef } from '../../fileBridge';
 import { deriveProjectStatus, listProjectBuildSummaries, summarizeProjectBuild, PROJECT_STATUS_LABEL, type ProjectBuildSummary } from '../../projectLibrary';
-import { ProjectActionsMenu } from '../features/library/ProjectActionsMenu';
 import { getSegmentReadiness, retrySegmentPreparation } from '../../segmentRuntime';
 import { getWorldEntry } from '../../worldImport';
 import { deleteProjectNow, findActiveProjectRuns, stopAndDeleteProject } from '../../projectDeletion';
@@ -64,7 +63,6 @@ export function ProjectHubScreen(): React.JSX.Element {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const focused = useIsFocused();
   const refreshInFlight = useRef(false);
-  const [menuVisible, setMenuVisible] = useState(false);
   const [buildSummary, setBuildSummary] = useState<ProjectBuildSummary>(() => summarizeProjectBuild([]));
 
   const refresh = useCallback(async () => {
@@ -228,9 +226,6 @@ export function ProjectHubScreen(): React.JSX.Element {
         onBack={() => {
           if (navigation.canGoBack()) navigation.goBack();
         }}
-        actions={
-          <Button label="⋯" variant="chip" onPress={() => setMenuVisible(true)} accessibilityLabel="项目操作" />
-        }
       />
       <ScrollView style={styles.scroll} contentContainerStyle={{ padding: theme.space.lg, gap: theme.space.md }}>
         <Card>
@@ -373,6 +368,21 @@ export function ProjectHubScreen(): React.JSX.Element {
           </View>
         </View>
 
+        <View>
+          <SectionHeader title="项目管理" tone="base" />
+          <Text style={[typeStyle(theme, theme.type.caption), { color: theme.text.secondary }]}>
+            删除会连同这个项目的世界资料和存档一起移除，无法撤销。
+          </Text>
+          <Button
+            label="删除这个项目…"
+            variant="secondary"
+            wrapLabel
+            style={{ minHeight: 48, marginTop: theme.space.sm }}
+            testID="project-action-delete"
+            onPress={() => void requestDelete()}
+          />
+        </View>
+
         {entry && entry.openReviewIssues > 0 ? (
           <StatusBanner
             tone="warning"
@@ -381,12 +391,6 @@ export function ProjectHubScreen(): React.JSX.Element {
         ) : null}
       </ScrollView>
 
-      <ProjectActionsMenu
-        visible={menuVisible}
-        title={title}
-        onCancel={() => setMenuVisible(false)}
-        onDelete={() => { setMenuVisible(false); void requestDelete(); }}
-      />
       <DeleteProjectDialog
         visible={deleteVisible}
         title={title}

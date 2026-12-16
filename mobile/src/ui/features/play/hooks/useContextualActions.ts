@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { PlayUiProjection } from '../../../../../../src/application/campaign/playProjection';
 import type { EncounterView } from '../../../../runtime';
 import type { SceneEncounterOption } from '../../../../../../src/application/campaign/session';
-import type { ActionChoice } from '../ActionChoices';
+import type { ActionChoice } from '../types';
 
 /** Player-facing choices are explicit actions or read-only destinations. */
 export function useContextualActions(input: {

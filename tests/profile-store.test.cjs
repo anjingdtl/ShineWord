@@ -269,3 +269,24 @@ test('configured save writes only keyRef to ordinary storage and allows saved ke
   assert.equal(profile.reasoningTier, 'max');
   assert.equal(profile.keyRef, 'llm.default');
 });
+
+test('corrupted stored profile still fails on read but allows explicit fresh save recovery', async () => {
+  const storage = memoryStorage({
+    'shineword.api.profiles.v2': JSON.stringify({ activeId: 'broken', profiles: [{ id: 'broken' }] }),
+  });
+  const values = new Map();
+  const secrets = {
+    async set(ref, value) { values.set(ref, value); },
+    async get(ref) { return values.get(ref); },
+  };
+  const { loadApiProfile, saveConfiguredApiProfile } = loadProfileStore(storage);
+  await assert.rejects(loadApiProfile(), /Stored API profile is invalid/);
+  const saved = await saveConfiguredApiProfile(
+    { ...configuredInput, id: null, name: 'Recovered' },
+    'fresh-key',
+    secrets,
+  );
+  assert.equal(saved.name, 'Recovered');
+  assert.equal(values.get(saved.keyRef), 'fresh-key');
+  assert.equal((await loadApiProfile()).id, saved.id);
+});

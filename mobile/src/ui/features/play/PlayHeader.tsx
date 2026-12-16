@@ -1,18 +1,17 @@
 /**
- * PlayHeader — the compact in-play top bar (plan §15/§18).
+ * PlayHeader — the online play screen's top bar.
  *
- * Title = campaign title, subtitle = branch, place and the world clock formatted
- * for the active skin (plan §14.4: 时辰 / natural / plain / HUD timecode). The
- * authoritative value is always `clockSeconds`; only the rendering differs.
+ * Same shape as the offline story bar: where you are on the left, 手记 and 更多
+ * on the right. The world clock is the one extra thing an online campaign has,
+ * and it rides along as a small line under the title instead of competing with
+ * it (mobile-ux §03「局内 · 页头」).
  */
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Header } from '../../components/Header';
+import { Text } from 'react-native';
 import { typeStyle } from '../../components/typography';
-import { playHeaderMode } from '../../layout/playHeaderLayout';
 import { useTheme } from '../../theme/ThemeContext';
 import type { ThemeId } from '../../theme/tokens';
-import { findAvatar, useAvatar } from '../avatar';
+import { StoryHeader } from '../story/StoryHeader';
 
 const SHICHEN = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
 const KE_NUMERALS = ['一', '二', '三', '四', '五', '六', '七', '八'];
@@ -45,81 +44,30 @@ export function PlayHeader(props: {
   title: string;
   clockSeconds: number | null;
   onBack: () => void;
-  onMenu?: () => void;
+  onJournal: () => void;
+  onMore: () => void;
   busy?: boolean;
 }): React.JSX.Element {
   const { theme } = useTheme();
-  const { avatarId } = useAvatar();
-  const stackTitle = playHeaderMode(useWindowDimensions()) === 'stacked';
-  const avatar = findAvatar(avatarId);
   const clock = props.clockSeconds === null ? null : formatWorldClock(theme.id, props.clockSeconds);
+  const meta = props.busy
+    ? '正在结算…'
+    : clock;
   return (
-    <Header
-      title={props.title}
-      stackTitle={stackTitle}
+    <StoryHeader
+      location={props.title}
       onBack={props.onBack}
-      backLabel="‹ 战役"
-      actions={
-        <View style={[styles.actions, { gap: theme.space.sm }]}>
-          <View style={styles.meta} accessibilityLiveRegion="polite">
-            <Text
-              style={[
-                typeStyle(theme, theme.type.caption),
-                { color: theme.text.secondary, fontFamily: theme.font.numeric },
-              ]}>
-              {props.busy ? '正在结算…' : clock ?? ''}
-            </Text>
-          </View>
-          {avatar ? (
-            <View
-              accessible
-              accessibilityLabel={`玩家头像：${avatar.label}`}
-              testID="play-avatar"
-              style={[
-                styles.avatar,
-                {
-                  borderColor: theme.accent.primary,
-                  borderRadius: theme.radius.pill,
-                  width: theme.space.xxl,
-                  height: theme.space.xxl,
-                },
-              ]}>
-              <Image source={avatar.source} style={styles.avatarImage} resizeMode="cover" />
-            </View>
-          ) : null}
-          {props.onMenu ? (
-            <Pressable
-              onPress={props.onMenu}
-              accessibilityRole="button"
-              accessibilityLabel="打开游戏信息"
-              hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-              testID="play-menu"
-              style={({ pressed }) => [
-                styles.menu,
-                {
-                  borderColor: theme.border.colorStrong,
-                  borderRadius: theme.radius.md,
-                  paddingHorizontal: theme.space.sm,
-                  minHeight: theme.touch.min,
-                  minWidth: theme.touch.min,
-                  opacity: pressed ? 0.8 : 1,
-                },
-              ]}>
-              <Text style={[typeStyle(theme, theme.type.small), { color: theme.accentOnBase }]}>☰ 信息</Text>
-            </Pressable>
-          ) : null}
-        </View>
-      }
+      onJournal={props.onJournal}
+      onMore={props.onMore}
+      journalTestID="play-journal"
+      moreTestID="play-menu"
+      meta={meta ? (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={[typeStyle(theme, theme.type.caption), { color: theme.text.secondary, fontFamily: theme.font.numeric }]}>
+          {meta}
+        </Text>
+      ) : null}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  meta: { alignItems: 'flex-end' },
-  actions: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
-  menu: { borderWidth: 1 },
-  // 32dp circled identity display (plan §6.2, PartyStrip player-plate idiom);
-  // non-interactive, so no touch-target floor applies.
-  avatar: { borderWidth: 1, overflow: 'hidden' },
-  avatarImage: { width: '100%', height: '100%' },
-});

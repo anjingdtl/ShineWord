@@ -104,6 +104,17 @@ export interface ThemeTokens {
     caption: TypeToken;
     label: TypeToken;
     micro: TypeToken;
+    /**
+     * Story scale (mobile-ux §07). `body`/`small` stay the dense-panel ramp
+     * (sheets, character cards); the reading column uses these instead.
+     */
+    story: TypeToken;
+    speech: TypeToken;
+    chapter: TypeToken;
+    epilogue: TypeToken;
+    choice: TypeToken;
+    cost: TypeToken;
+    note: TypeToken;
   };
   effects: {
     /** Card outline thickness (manga = 3px comic panel). */
@@ -142,9 +153,11 @@ const type = (
   extra: Partial<TypeToken> = {},
 ): TypeToken => ({ fontSize, lineHeight, fontWeight, letterSpacing: 0, family: 'ui', ...extra });
 
-/** Spacing and touch floor are shared by all four skins (rhythm stays stable). */
+/** Spacing is shared by all four skins (rhythm stays stable). */
 const SPACE = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
-const TOUCH = { min: 44 };
+/** Touch floor raised from 44 to 48 dp (mobile-ux §07): every visible button,
+ *  inline editor and icon target must reach it on its own, never by overlap. */
+const TOUCH = { min: 48 };
 
 /**
  * ① 中国古典风「墨」 — the default. Sparse, warm, seal-red.
@@ -186,6 +199,13 @@ const INK: ThemeTokens = {
     caption: type(11, 18, '400'),
     label: type(10, 15, '600', { letterSpacing: 1 }),
     micro: type(9, 13, '600'),
+    story: type(17, 29, '400', { family: 'narrative' }),
+    speech: type(19, 30, '400', { family: 'narrative' }),
+    chapter: type(22, 32, '700', { family: 'narrative', letterSpacing: 1 }),
+    epilogue: type(28, 38, '700', { family: 'narrative', letterSpacing: 2 }),
+    choice: type(16, 24, '600'),
+    cost: type(14, 22, '400'),
+    note: type(13, 20, '400'),
   },
   effects: {
     cardBorderWidth: 1,
@@ -234,6 +254,13 @@ const FANTASY: ThemeTokens = {
     caption: type(11, 17, '400'),
     label: type(10, 15, '600', { letterSpacing: 0.5 }),
     micro: type(9, 13, '600'),
+    story: type(17, 29, '400', { family: 'narrative' }),
+    speech: type(19, 30, '400', { family: 'narrative' }),
+    chapter: type(22, 32, '700', { family: 'narrative', letterSpacing: 0.5 }),
+    epilogue: type(28, 38, '700', { family: 'narrative', letterSpacing: 1 }),
+    choice: type(16, 24, '600'),
+    cost: type(14, 22, '400'),
+    note: type(13, 20, '400'),
   },
   effects: {
     cardBorderWidth: 1,
@@ -288,6 +315,13 @@ const MANGA: ThemeTokens = {
     caption: type(11, 17, '500'),
     label: type(10, 15, '800', { letterSpacing: 0.5 }),
     micro: type(9, 13, '800'),
+    story: type(17, 29, '500', { family: 'narrative' }),
+    speech: type(19, 30, '500', { family: 'narrative' }),
+    chapter: type(22, 32, '800', { family: 'narrative' }),
+    epilogue: type(28, 38, '800', { family: 'narrative' }),
+    choice: type(16, 24, '800'),
+    cost: type(14, 22, '500'),
+    note: type(13, 20, '500'),
   },
   effects: {
     cardBorderWidth: 3,
@@ -351,6 +385,13 @@ const SCIFI: ThemeTokens = {
     caption: type(11, 17, '400'),
     label: type(10, 15, '700', { letterSpacing: 1.5 }),
     micro: type(9, 13, '700', { family: 'numeric' }),
+    story: type(17, 29, '400'),
+    speech: type(19, 30, '400'),
+    chapter: type(22, 32, '700', { family: 'numeric', letterSpacing: 1 }),
+    epilogue: type(28, 38, '700', { family: 'numeric', letterSpacing: 1.5 }),
+    choice: type(16, 24, '600'),
+    cost: type(14, 22, '400'),
+    note: type(13, 20, '400'),
   },
   effects: {
     cardBorderWidth: 1,

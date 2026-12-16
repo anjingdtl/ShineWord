@@ -193,7 +193,16 @@ function buildApiProfile(input: SaveApiProfileInput, existing?: ApiProfile, isFi
 }
 
 async function prepareProfile(input: SaveApiProfileInput): Promise<{ profile: ApiProfile; collection: ApiProfileCollection }> {
-  const collection = await loadCollection();
+  let collection: ApiProfileCollection;
+  try {
+    collection = await loadCollection();
+  } catch (error) {
+    // Reading an unreadable profile still fails loudly; only an explicit fresh
+    // save (`id` absent/null) may replace a broken stored collection so the
+    // user is never locked out of recovery.
+    if (input.id) throw error;
+    collection = { activeId: null, profiles: [] };
+  }
   const existing = input.id
     ? collection.profiles.find(profile => profile.id === input.id)
     : input.id === null ? undefined

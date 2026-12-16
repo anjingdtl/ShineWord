@@ -153,6 +153,21 @@ function normalizeCanonCharacterLabel(value: string): string {
   return value.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
 }
 
+/**
+ * The committed contract's intent is what the player actually chose to do, so
+ * history can name a decision instead of numbering it. A malformed or absent
+ * contract simply yields no label; nothing about the turn changes.
+ */
+function committedLabel(actionContractJson: string | undefined): string | undefined {
+  if (!actionContractJson) return undefined;
+  try {
+    const intent = (JSON.parse(actionContractJson) as { intent?: unknown }).intent;
+    return typeof intent === 'string' && intent.trim() ? intent.trim().slice(0, 40) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function canonCharacterFactEvidenceKey(fact: StoredFact): string | null {
   if (fact.sources.length === 0) return null;
   const sources = fact.sources
@@ -2275,7 +2290,10 @@ export class CampaignSession {
       previous = this.projectCommittedScene(input.sourceTurnId, entry, narrative, input.state, input.campaignContent?.artifacts ?? []);
     }
     const resume = decision.recoveryOnly ? await this.pendingAdventure(options.campaignId, options.branchId) : null;
-    return { ...decision, story: decision.story, version, previous, resume };
+    // Row hints (price, dice, confirm) come from the SAME verified context as
+    // the decision, so a visible row never needs a second projection per tap.
+    const previews = decision.steps.map(step => previewDecision(input, decision.decisionPoint, step));
+    return { ...decision, story: decision.story, version, previous, resume, previews };
   }
 
   async explainTurn(campaignId: string, branchId: string, turnId: string): Promise<CommittedScene> {
@@ -2314,7 +2332,15 @@ export class CampaignSession {
       [branchId,decision.decisionPoint.stateVersion]);
     if (rows.length > decision.story.total) throw new Error('这局的行动记录需要核对。');
     const scenes: CommittedScene[] = [];
-    for (const row of rows) scenes.push(await this.explainTurn(campaignId,branchId,row.turn_id));
+    for (const row of rows) {
+      const scene = await this.explainTurn(campaignId, branchId, row.turn_id);
+      // History names each decision by the action the player actually
+      // committed, read from the frozen contract rather than from an index.
+      const contract = await this.deps.db.queryOne<{ action_contract_json: string }>(
+        'SELECT action_contract_json FROM turns WHERE branch_id=? AND turn_id=?', [branchId, row.turn_id]);
+      const label = committedLabel(contract?.action_contract_json);
+      scenes.push(label ? { ...scene, label } : scene);
+    }
     return scenes;
   }
 

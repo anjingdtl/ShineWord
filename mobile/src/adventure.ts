@@ -33,9 +33,12 @@ export async function lastAdventure() {
   const session = await createLocalSession();
   const pending = await loadPlayRecovery(coords.campaignId, coords.branchId);
   const local = await session.isAuthoredBranch(coords.branchId);
-  const decision = local ? await session.listDecision(coords) : null;
+  // One verified read gives the continue card what it needs to say where the
+  // player stopped: who they are, what just happened and what is still open.
+  const view = local && !pending ? await session.readAuthoredAdventure(coords).catch(() => null) : null;
   return { coords, local, version: row.state_version, title: row.title,
-    recover: !!pending && (pending.frozen || !!pending.unknownAttemptIds.length), story: decision?.story };
+    recover: !!pending && (pending.frozen || !!pending.unknownAttemptIds.length),
+    story: view?.story, previous: view?.previous ?? null };
 }
 
 export async function readAdventure(at: Coordinates) {

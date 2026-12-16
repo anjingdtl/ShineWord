@@ -25,6 +25,8 @@ import { WriterStyleScreen } from '../screens/WriterStyleScreen';
 import { ProjectHubScreen } from '../screens/ProjectHubScreen';
 import { WorldDetailScreen } from '../screens/WorldDetailScreen';
 import { OpeningScreen } from '../screens/OpeningScreen';
+import { SettingsSectionScreen } from '../screens/SettingsSectionScreen';
+import { AllProgressScreen } from '../screens/AllProgressScreen';
 import { AdventureRoute } from '../features/harbor/AdventureRoute';
 import { ThemeGalleryScreen } from '../screens/ThemeGalleryScreen';
 import { buildNavigationTheme } from './navigationTheme';
@@ -115,6 +117,8 @@ export function AppNavigator(): React.JSX.Element {
         <RootStack.Screen name="WorldDetail" component={WorldDetailScreen} />
         <RootStack.Screen name="Opening" component={OpeningScreen} />
         <RootStack.Screen name="Play" component={AdventureRoute} />
+        <RootStack.Screen name="SettingsSection" component={SettingsSectionScreen} />
+        <RootStack.Screen name="AllProgress" component={AllProgressScreen} />
         {/* Debug-only inspection harness (plan §6.5): never a release feature. */}
         {__DEV__ ? <RootStack.Screen name="ThemeGallery" component={ThemeGalleryRoute} /> : null}
       </RootStack.Navigator>

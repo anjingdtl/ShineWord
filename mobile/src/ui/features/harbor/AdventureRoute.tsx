@@ -13,7 +13,8 @@ import { HarborScreen } from './HarborScreen';
 // Route from the locked package before mounting the online controller. A
 // route param may select a branch but cannot enable authored execution.
 export function AdventureRoute() {
-  const at = useRoute<RouteProp<RootStackParamList,'Play'>>().params;
+  const route = useRoute<RouteProp<RootStackParamList,'Play'>>().params;
+  const at = { campaignId: route.campaignId, branchId: route.branchId };
   const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { profile } = useAppSession();
   const [checked, setChecked] = useState<{ branch: string; local: boolean }>();
@@ -30,10 +31,10 @@ export function AdventureRoute() {
     <StatusBanner tone={error ? 'error' : 'info'} message={error || '正在读档…'} />
     {!!error && <Button wrapLabel style={{minHeight:48}} label="回到冒险" onPress={() => nav.goBack()} />}
   </ScreenShell>;
-  if (checked.local) return <HarborScreen key={at.branchId} at={at} />;
+  if (checked.local) return <HarborScreen key={at.branchId} at={at} forked={route.forked} />;
   if (!profile) return <ScreenShell bottom>
     <StatusBanner tone="info" message="这份是联网战役。选择原来的模型后可继续，已保存的进度不受影响。" />
-    <Button wrapLabel style={{minHeight:48}} label="去我的设置" onPress={() => nav.popTo('Tabs',{ screen: 'Profile' })} />
+    <Button wrapLabel style={{minHeight:48}} label="去连接模型" onPress={() => nav.navigate('SettingsSection', { section: 'model', origin: 'play' })} />
     <Button wrapLabel style={{minHeight:48}} label="回到冒险" variant="secondary" onPress={() => nav.goBack()} />
   </ScreenShell>;
   return <PlayScreen />;

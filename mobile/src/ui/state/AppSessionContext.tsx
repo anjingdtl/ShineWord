@@ -18,6 +18,13 @@ export interface AppSessionValue {
   profile: ApiProfile | null;
   /** True while the stored profile is being read. */
   loading: boolean;
+  /**
+   * Why a stored profile could not be read. This is NOT an app-wide error: the
+   * offline story does not need a model, so a broken or absent configuration
+   * must never greet the player with a red banner on the adventure tab. Only
+   * the model connection page and the library gate read this.
+   */
+  profileError: string | null;
   /** Last surfaced error, rendered by the screen that owns the action. */
   error: string | null;
   setError: (value: string | null) => void;
@@ -29,7 +36,12 @@ export interface AppSessionValue {
 const AppSessionContext = createContext<AppSessionValue | null>(null);
 
 export function AppSessionProvider(props: { children: React.ReactNode }): React.JSX.Element {
-  const [profile, setProfile] = useState<ApiProfile | null>(null);
+  const [profile, setProfileState] = useState<ApiProfile | null>(null);
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const setProfile = useCallback((value: ApiProfile | null) => {
+    setProfileState(value);
+    if (value !== null) setProfileError(null);
+  }, []);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [databaseError, setDatabaseError] = useState<string | null>(null);
@@ -46,10 +58,12 @@ export function AppSessionProvider(props: { children: React.ReactNode }): React.
       const profileBeginMs = Date.now();
       try {
         const saved = await loadApiProfile();
-        if (!cancelled && saved) setProfile(saved);
+        if (!cancelled) { setProfile(saved); setProfileError(null); }
         recordStartupEvent('profile_loaded', { durationMs: Date.now() - profileBeginMs, found: saved !== null });
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+        // An unreadable profile is a configuration problem, not an app failure.
+        if (!cancelled) setProfileError(e instanceof Error ? e.message : String(e));
+        recordStartupEvent('profile_loaded', { durationMs: Date.now() - profileBeginMs, found: false });
       } finally {
         // A corrupt or absent model profile is not a reason to skip the DB gate.
         try { await getDatabaseRuntime(); }
@@ -63,8 +77,8 @@ export function AppSessionProvider(props: { children: React.ReactNode }): React.
   }, []);
 
   const value = useMemo<AppSessionValue>(
-    () => ({ profile, loading, error, setError, setProfile, databaseError, createFreshDatabase }),
-    [profile, loading, error, databaseError, createFreshDatabase],
+    () => ({ profile, profileError, loading, error, setError, setProfile, databaseError, createFreshDatabase }),
+    [profile, profileError, loading, error, setProfile, databaseError, createFreshDatabase],
   );
 
   return <AppSessionContext.Provider value={value}>{props.children}</AppSessionContext.Provider>;

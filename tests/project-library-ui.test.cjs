@@ -78,7 +78,7 @@ test('UI-closeout Library ellipsis -> actions -> confirmation -> deletion requir
     '../state/AppSessionContext': { useAppSession: () => ({ profile: {}, error: null, setError() {} }) },
     '../theme/ThemeContext': { useTheme: () => ({ theme }) }, '../components/typography': { typeStyle: () => ({}) },
   };
-  for (const component of ['Button', 'EmptyState', 'Header', 'ScreenShell', 'StatusBanner', 'TextField'])
+  for (const component of ['Button', 'Card', 'EmptyState', 'Header', 'ScreenShell', 'StatusBanner', 'TextField'])
     mocks[`../components/${component}`] = { [component]: component };
   for (const component of ['ProjectCard', 'ProjectActionsMenu', 'DeleteProjectDialog'])
     mocks[`../features/library/${component}`] = { [component]: component };

@@ -69,10 +69,14 @@ export function previewDecision(input: DecisionContext, decisionPoint: GuidanceD
 
 export interface DecisionStory {
   title: string;
+  /** One-line dilemma, short enough for a shelf card. */
+  hook: string;
   stage: string;
   objective: string;
   opening: string;
   pressure: string;
+  /** The one line a character is saying right now, when the content has one. */
+  line?: { speaker: string; text: string };
   role: string;
   end?: { title: string; description: string };
   clues: { title: string; description: string; key?: string }[];
@@ -81,7 +85,20 @@ export interface DecisionStory {
   changes: string[];
   promise?: string;
   remaining?: number;
-  epilogue?: { body: string; decision?: number }[];
+  /**
+   * Stable art key for the current moment, supplied by the content's own
+   * projection. The UI maps known keys to scenes and falls back to a neutral
+   * one, so a new story never needs a new screen.
+   */
+  scene?: string;
+  /**
+   * `kind` drives the ending layout: `promise` and `outcome` are the two
+   * causal lines the player reads first, `detail` stays in 完整经历.
+   * `label` names the decision in the player's own words so the review jump
+   * never has to guess from an index; `decision` is the committed state
+   * version that actually produced the line.
+   */
+  epilogue?: { body: string; decision?: number; label?: string; kind?: 'promise' | 'outcome' | 'detail' }[];
 }
 export function decisionStory(input: DecisionContext, view = ticketProjection(input)): DecisionStory | undefined {
   const { campaignContent, local, state, playerCard } = input;
@@ -97,7 +114,7 @@ export function decisionStory(input: DecisionContext, view = ticketProjection(in
     return clue ? [{ title: clue.definition.title, description: clue.definition.text }] : [];
   });
   const changes = describeChanges(state, artifacts, playerCard.actorId);
-  return { title: plan.publicPitch, stage: node?.title ?? end?.title ?? '渡口',
+  return { title: plan.publicPitch, hook: plan.longTermGoal, stage: node?.title ?? end?.title ?? '渡口',
     objective: node?.publicObjective ?? end?.publicDescription ?? '',
     opening: board?.summary ?? '', pressure: board?.pressure.description ?? '',
     role: playerCard.name, ...(end ? { end: { title: end.title, description: end.publicDescription } } : {}),
@@ -128,4 +145,7 @@ export interface CommittedScene {
   dice?: RollRecord;
   changes: string[];
   next?: string;
+  /** The action the player actually committed, in their own words. History
+   *  names a decision by this instead of by its index. */
+  label?: string;
 }

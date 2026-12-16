@@ -1,29 +1,39 @@
-/** Text-first play surface: story, at most three direct choices, and free input. */
+/**
+ * PlayScreen — the online story surface.
+ *
+ * Same reading order and same page shape as the offline story: header with
+ * 手记 / 更多, the story in the middle, and exactly one action area. The
+ * guidance card, the contextual chips and the composer used to be three
+ * separate regions that could each submit; they are one list now, and while a
+ * conflict is running that list switches to the conflict's own legal moves.
+ */
 import React, { useEffect, useState } from 'react';
-import { Alert, Keyboard, Text, View, useWindowDimensions } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Keyboard, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ScreenShell } from '../components/ScreenShell';
 import { StatusBanner } from '../components/StatusBanner';
 import { Button } from '../components/Button';
+import { SectionHeader } from '../components/SectionHeader';
+import { Card } from '../components/Card';
 import { TextField } from '../components/TextField';
 import { typeStyle } from '../components/typography';
-import { ActionChoices, type ActionChoice } from '../features/play/ActionChoices';
-import { GuidanceCard } from '../features/play/GuidanceCard';
 import { CampaignProgressCard, useCampaignProgress } from '../features/play/CampaignProgressCard';
-import { ActionComposer } from '../features/play/ActionComposer';
 import { NarrativeFeed } from '../features/play/NarrativeFeed';
 import { PlayHeader } from '../features/play/PlayHeader';
+import { PlayActionArea } from '../features/play/PlayActionArea';
 import { GameInfoPanel } from '../features/play/panels/GameInfoPanel';
-import { GameMenu } from '../features/play/panels/GameMenu';
 import { PlayPanel } from '../features/play/panels/PlayPanel';
+import { StoryHeader } from '../features/story/StoryHeader';
 import { useContextualActions } from '../features/play/hooks/useContextualActions';
 import { usePlayController } from '../features/play/hooks/usePlayController';
 import { recordStartupEvent } from '../../../../src/application/observability/startupTrace';
 import { ThemeScope, useTheme } from '../theme/ThemeContext';
+import { THEMES } from '../theme/tokens';
 import type { RootStackParamList } from '../navigation/types';
 import { canSubmitCampaignAction } from '../../../../src/application/campaign/actionAvailability';
+import type { ActionChoice } from '../features/play/types';
 
 type InfoTab = 'character' | 'party' | 'quests' | 'items' | 'knowledge';
 
@@ -38,30 +48,29 @@ export function PlayScreen(): React.JSX.Element {
 }
 
 function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController> }): React.JSX.Element {
-  const { theme } = useTheme();
+  const { theme, themeIdForWorld } = useTheme();
+  const insets = useSafeAreaInsets();
   const { fontScale, height } = useWindowDimensions();
-  // Large text and short windows need choices to scroll with the story,
+  // Large text and short windows need the action area to scroll with the story,
   // otherwise fixed controls can leave less than one readable story line.
   const scrollChoices = fontScale >= 1.8 || height < 600;
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const controller = props.controller;
   const {
-    campaignId, branchId, projection: view, turns, intent, setIntent, busy, error, notice,
-    encounter, sceneEncounterOptions, submit, trainSkill, partyCall, encounterCall,
+    campaignId, branchId, projection: view, turns, intent, setIntent, busy, error, notice, encounter,
+    sceneEncounterOptions, submit, partyCall, encounterCall,
   } = controller;
   const [infoOpen, setInfoOpen] = useState(false);
   const [infoTab, setInfoTab] = useState<InfoTab>('character');
   const [targetPickerOpen, setTargetPickerOpen] = useState(false);
   const [scenePickerOpen, setScenePickerOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  // First-session guide (product ask #4): once per device, dismissed by
-  // "开始游玩" or implicitly after the first committed turn.
-  const [guideVisible, setGuideVisible] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [progressExpanded, setProgressExpanded] = useState(false);
   const [goalDraft, setGoalDraft] = useState<string | null>(null);
+  /** An unknown-outcome replan needs its own explicit authorisation, in place. */
+  const [approval, setApproval] = useState<{ fingerprint: string; message: string } | null>(null);
   const [keyboardVisible, setKeyboardVisible] = useState(Keyboard.isVisible());
   const campaignProgress = useCampaignProgress(campaignId, branchId, view?.stateVersion, notice);
-  const guideHidden = turns.length > 0;
   const closeProgress = (): void => {
     Keyboard.dismiss();
     setProgressExpanded(false);
@@ -73,15 +82,12 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
       try {
         const preview = await controller.previewReplanReplay();
         if (!preview.approvalFingerprint) throw new Error('无法核对这次主线规划的冻结材料和请求账本。');
-        const message = preview.alreadyApproved
-          ? '已存在与当前配置、存档和请求记录匹配的确认。继续会运行关联任务；如果该任务本身结果未知，不会自动再次发送。'
-          : `原规划结果未知，可能已经计费。当前状态与冻结材料仍匹配；确认会保留原记录并追加关联审计，最多再使用 ${preview.remainingPhysicalRequestBudget} 个计划内请求。只有确认后才会派发。`;
-        Alert.alert(preview.alreadyApproved ? '继续已批准的关联规划？' : '确认恢复未知主线规划？', message, [
-          { text: '取消', style: 'cancel' },
-          { text: preview.alreadyApproved ? '继续关联规划' : '确认并恢复', onPress: () => {
-            void controller.confirmReplanReplay(preview.approvalFingerprint!);
-          } },
-        ]);
+        setApproval({
+          fingerprint: preview.approvalFingerprint,
+          message: preview.alreadyApproved
+            ? '已存在与当前配置、存档和请求记录匹配的确认。继续会运行关联任务；如果该任务本身结果未知，不会自动再次发送。'
+            : `原规划结果未知，可能已经计费。当前状态与冻结材料仍匹配；确认会保留原记录并追加关联审计，最多再使用 ${preview.remainingPhysicalRequestBudget} 个计划内请求。只有确认后才会派发。`,
+        });
       } catch (error) {
         controller.setError(error instanceof Error ? error.message : String(error));
       }
@@ -95,9 +101,6 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
     return () => { shown.remove(); hidden.remove(); };
   }, []);
 
-  // K1 end marker: the play surface renders with at least one executable
-  // method candidate (contextual action or guidance step) for the loaded
-  // projection. The count lets the measurement judge the "≥2 methods" bar.
   const latestGuidance = controller.guidance;
   const choices = useContextualActions({
     projection: view,
@@ -113,19 +116,6 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
       recordStartupEvent('first_action_enabled', { actChoices: actChoiceCount, guidanceSteps: guidanceStepCount });
     }
   }, [view, busy, actChoiceCount, guidanceStepCount]);
-
-  useEffect(() => {
-    let cancelled = false;
-    void AsyncStorage.getItem('shineword.play.guide.v1').then(flag => {
-      if (!cancelled && flag === null) setGuideVisible(true);
-    }).catch(() => undefined);
-    return () => { cancelled = true; };
-  }, []);
-
-  const dismissGuide = (): void => {
-    setGuideVisible(false);
-    void AsyncStorage.setItem('shineword.play.guide.v1', 'seen').catch(() => undefined);
-  };
 
   const openInfo = (tab: InfoTab): void => {
     setInfoTab(tab);
@@ -193,6 +183,27 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
   const recovery = controller.recovery;
   const recoveryLocked = !!recovery && (recovery.frozen || recovery.unknownAttemptIds.length > 0);
   const campaignActionDisabled = !view || !canSubmitCampaignAction(view.campaignStatus);
+  const stale = !!latestGuidance && !!view && latestGuidance.decisionPoint.stateVersion !== view.stateVersion;
+  const worldTheme = THEMES[themeIdForWorld(view?.worldId ?? null)];
+  const control = { disabled: busy, wrapLabel: true, style: { minHeight: 48 } } as const;
+
+  const actionArea = (
+    <PlayActionArea
+      steps={latestGuidance?.steps ?? []}
+      allSteps={controller.decision?.steps ?? latestGuidance?.steps ?? []}
+      choices={choices}
+      stale={stale}
+      disabled={busy || recoveryLocked || !view || campaignActionDisabled}
+      busy={busy}
+      encounterActive={encounter?.status === 'active'}
+      intent={intent}
+      clarifyIntent={controller.clarifyIntent}
+      onChangeIntent={setIntent}
+      onSubmitIntent={() => void submit()}
+      onSubmitStep={controller.submitGuidanceStep}
+      onChoose={onChoose}
+    />
+  );
 
   return (
     <ScreenShell bottom>
@@ -200,7 +211,8 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
         title={view?.title ?? '故事'}
         clockSeconds={view?.clockSeconds ?? null}
         onBack={() => navigation.popTo('Tabs', { screen: 'Campaigns' })}
-        onMenu={() => setMenuOpen(true)}
+        onJournal={() => openInfo('character')}
+        onMore={() => setMoreOpen(true)}
         busy={busy}
       />
 
@@ -232,6 +244,32 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
             });
           }}
           onResumeUnknownReplan={confirmUnknownReplan} />
+        {approval ? (
+          <View style={{ gap: theme.space.sm }}>
+            <StatusBanner tone="warning" title="确认恢复未知主线规划？" message={approval.message} />
+            <View style={{ flexDirection: 'row', gap: theme.space.md }}>
+              <Button
+                label="取消"
+                variant="secondary"
+                wrapLabel
+                style={{ minHeight: 48, flex: 1 }}
+                testID="replan-approval-cancel"
+                onPress={() => setApproval(null)}
+              />
+              <Button
+                label="确认并恢复"
+                wrapLabel
+                style={{ minHeight: 48, flex: 1 }}
+                testID="replan-approval-confirm"
+                onPress={() => {
+                  const fingerprint = approval.fingerprint;
+                  setApproval(null);
+                  void controller.confirmReplanReplay(fingerprint);
+                }}
+              />
+            </View>
+          </View>
+        ) : null}
         {goalDraft !== null ? <View style={{ gap: theme.space.sm }}>
           <TextField label="这次想做什么" value={goalDraft} onChangeText={setGoalDraft} multiline disabled={busy} />
           <Button label="采用新目标并规划" disabled={busy || recoveryLocked || !goalDraft.trim()} onPress={() => void partyCall(async session => {
@@ -241,52 +279,51 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
           })} testID="campaign-adopt-goal" />
         </View> : null}
       </PlayPanel>
+
       <NarrativeFeed
         turns={turns}
         goal={view?.goal ?? ''}
         busy={busy}
-        guideVisible={guideVisible && !guideHidden}
-        onDismissGuide={dismissGuide}
-        footer={<>
-          {scrollChoices && !keyboardVisible ? <ActionChoices choices={choices} disabled={busy || recoveryLocked || !view}
-            actionDisabled={campaignActionDisabled} onChoose={onChoose} /> : null}
-          {controller.decision?.previousPlanGap ? <StatusBanner tone="info" title="旧计划还缺一步"
-            message={controller.decision.previousPlanGap} /> : null}
-          {latestGuidance && !campaignActionDisabled && (encounter?.status !== 'active' || encounter.currentActorIsPlayer) ? <GuidanceCard
-            embedded
-            guidance={latestGuidance}
-            publicSteps={controller.decision?.steps}
-            clarifyIntent={controller.clarifyIntent}
-            currentStateVersion={view?.stateVersion}
-            disabled={busy || recoveryLocked || campaignActionDisabled}
-            onSubmitStep={controller.submitGuidanceStep}
-            onPrefillIntent={value => controller.setIntent(value)}
-          /> : null}
-        </>}
+        footer={scrollChoices && !keyboardVisible ? actionArea : null}
       />
 
-      <View style={{ paddingHorizontal: theme.space.lg, gap: theme.space.xs }}>
-        {recoveryLocked ? <>
+      {recoveryLocked ? (
+        <View style={{ paddingHorizontal: theme.space.lg, gap: theme.space.sm }}>
           <StatusBanner tone="info" title="有一回合尚未完成" message={recovery.unknownAttemptIds.length
-            ? '上次云端生成结果未知，可能已经计费。重试会发送新的生成请求；已保存的行动与骰点将继续沿用。'
+            ? '上次云端生成结果未知，可能已经计费。再发一次可能再次计费；原行动和已记录的骰点会保留。'
             : '已保存原行动与检定结果，可继续完成这一回合。'} />
-          <Button label={recovery.unknownAttemptIds.length ? '确认重试这一回合' : '继续未完成的回合'}
-            onPress={() => void controller.recoverTurn()} disabled={busy || !recovery.intent} testID="play-recover-turn" />
-        </> : null}
-        {notice ? <StatusBanner tone="info" message={notice} /> : null}
-        {error ? <StatusBanner tone="error" title="操作未完成" message={error} /> : null}
-      </View>
+          <View style={{ flexDirection: 'row', gap: theme.space.md }}>
+            <Button
+              label="稍后再说"
+              variant="secondary"
+              wrapLabel
+              style={{ minHeight: 48, flex: 1 }}
+              testID="play-recover-later"
+              onPress={() => navigation.popTo('Tabs', { screen: 'Campaigns' })}
+            />
+            <Button
+              label={recovery.unknownAttemptIds.length ? '确认再发一次' : '继续这一回合'}
+              wrapLabel
+              style={{ minHeight: 48, flex: 1 }}
+              onPress={() => void controller.recoverTurn()}
+              disabled={busy || !recovery.intent}
+              testID="play-recover-turn"
+            />
+          </View>
+        </View>
+      ) : null}
+      {notice ? (
+        <View style={{ paddingHorizontal: theme.space.lg }}>
+          <StatusBanner tone="info" message={notice} />
+        </View>
+      ) : null}
+      {error ? (
+        <View style={{ paddingHorizontal: theme.space.lg }}>
+          <StatusBanner tone="error" title="操作未完成" message={error} />
+        </View>
+      ) : null}
 
-      {!scrollChoices && !keyboardVisible ? <ActionChoices choices={choices} disabled={busy || recoveryLocked || !view}
-        actionDisabled={campaignActionDisabled} onChoose={onChoose} /> : null}
-      <ActionComposer
-        value={intent}
-        onChangeText={setIntent}
-        onSubmit={() => void submit()}
-        busy={busy}
-        blocked={recoveryLocked || campaignActionDisabled}
-        encounterActive={encounter?.status === 'active'}
-      />
+      {!scrollChoices && !keyboardVisible && !recoveryLocked ? actionArea : null}
 
       <PlayPanel
         visible={targetPickerOpen}
@@ -348,19 +385,69 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
         onClose={() => setInfoOpen(false)}
       />
 
-      <GameMenu
-        controller={controller}
-        visible={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onOpenInfo={() => {
-          setMenuOpen(false);
-          openInfo('character');
-        }}
-        onExit={() => {
-          setMenuOpen(false);
-          navigation.popTo('Tabs', { screen: 'Campaigns' });
-        }}
-      />
+      {moreOpen ? (
+        <View style={[styles.overlay, { backgroundColor: theme.bg.base, top: insets.top }]}>
+          <StoryHeader
+            location="更多"
+            onBack={() => setMoreOpen(false)}
+            onJournal={() => setMoreOpen(false)}
+            onMore={() => setMoreOpen(false)}
+            hideActions
+          />
+          <ScrollView contentContainerStyle={{ padding: theme.space.lg, gap: theme.space.md }}>
+            <Card>
+              <SectionHeader title="休息与存档" subtitle="休息会推进世界时间" />
+              <View style={{ gap: theme.space.sm, marginTop: theme.space.sm }}>
+                <Button {...control} variant="secondary" label="短休" onPress={() => controller.rest('short')} testID="menu-short-rest" />
+                <Button {...control} variant="secondary" label="长休" onPress={() => controller.rest('long')} testID="menu-long-rest" />
+                <Button {...control} variant="secondary" label={busy ? '处理中…' : '导出存档'} onPress={controller.exportSave} testID="menu-export-save" />
+              </View>
+            </Card>
+
+            <Card>
+              <SectionHeader title="回退" subtitle="创建新分支，不覆盖当前历史" />
+              <Text style={[typeStyle(theme, theme.type.cost), { color: theme.onRaised.secondary, marginTop: theme.space.xs }]}>
+                回退会从上一状态版本「新建一条分支」，当前分支与其历史完整保留，可随时切回。
+              </Text>
+              <Button
+                {...control}
+                variant="secondary"
+                label={busy ? '回退中…' : `回退到上一状态（v${(view?.stateVersion ?? 1) - 1}）`}
+                onPress={controller.rewind}
+                disabled={busy || (view?.stateVersion ?? 0) <= 0}
+                testID="menu-rewind"
+              />
+            </Card>
+
+            <Card>
+              <SectionHeader title="战役信息" subtitle={view?.title ?? '加载中'} />
+              <Text style={[typeStyle(theme, theme.type.cost), { color: theme.onRaised.primary }]}>
+                {`状态版本：v${view?.stateVersion ?? '–'} · 世界包：r${view?.packageRevision ?? '–'}`}
+              </Text>
+              <Text style={[typeStyle(theme, theme.type.cost), { color: theme.onRaised.primary }]}>
+                {`主题：${worldTheme.label}`}
+              </Text>
+              <Text style={[typeStyle(theme, theme.type.note), { color: theme.onRaised.secondary }]}>
+                {`分支编号：${branchId}`}
+              </Text>
+              {view?.goal ? (
+                <Text style={[typeStyle(theme, theme.type.cost), { color: theme.onRaised.secondary }]}>
+                  {`主目标：${view.goal}`}
+                </Text>
+              ) : null}
+            </Card>
+
+            <Button {...control} block variant="secondary" label="回到冒险" testID="menu-exit" onPress={() => {
+              setMoreOpen(false);
+              navigation.popTo('Tabs', { screen: 'Campaigns' });
+            }} />
+          </ScrollView>
+        </View>
+      ) : null}
     </ScreenShell>
   );
 }
+
+const styles = StyleSheet.create({
+  overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+});
