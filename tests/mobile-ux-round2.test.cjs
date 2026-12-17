@@ -693,5 +693,160 @@ test('U04 the online editor survives the keyboard in both turn kinds and both la
   assert.equal(submitted, 1);
   assert.ok(ids().includes('guidance-step-g-inspect'), 'the suggestions are back after submitting');
   assert.equal(ids().includes('play-composer'), false, 'the editor closes when the turn is submitted');
+
+  // R2-4 & R2-3: PlayActionArea always scrolls inside NarrativeFeed (so 360x720
+  // turns are never squeezed behind a fixed bottom pane), PlayHeader compacts
+  // while the keyboard is up, and play-composer sits immediately above submit
+  // with minLines=1 on keyboard show.
+  hookState.clear();
+  dims = { width: 360, height: 720, fontScale: 1 };
+  const initialNodes = render();
+  const feed = initialNodes.find(node => node.type === 'NarrativeFeed');
+  assert.ok(feed && feed.props.footer, 'NarrativeFeed owns PlayActionArea even on 360x720 @1.0');
+  assert.equal(feed.props.pinEnd, false, 'normal reading does not force scrollToEnd past the latest turn');
+  const writeBtn = initialNodes.find(node => node.props.testID === 'play-write');
+  writeBtn.props.onPress();
+  const editNodes = render();
+  assert.equal(editNodes.find(node => node.type === 'NarrativeFeed').props.pinEnd, true, 'writing pins editor into view');
+  assert.equal(editNodes.find(node => node.type === 'PlayHeader').props.compact, false, 'header stays full before keyboard opens');
+  const composerIdx = editNodes.findIndex(node => node.props.testID === 'play-composer');
+  const submitIdx = editNodes.findIndex(node => node.props.testID === 'play-submit');
+  assert.ok(composerIdx >= 0 && submitIdx > composerIdx, 'composer precedes submit button');
+  assert.equal(editNodes[composerIdx].props.minLines, 2);
+  keyboardListeners.keyboardDidShow();
+  const kbNodes = render();
+  assert.equal(kbNodes.find(node => node.type === 'PlayHeader').props.compact, true, 'header compacts while keyboard is up');
+  assert.equal(kbNodes.find(node => node.props.testID === 'play-composer').props.minLines, 1, 'composer shrinks minLines while keyboard is up');
   Date.now = realNow;
+});
+
+// ---------------------------------------------------------------- R2-2
+test('R2-2 LibraryScreen keeps empty-state import buttons reachable when an error banner is shown', async () => {
+  hookState.clear();
+  loaded.clear();
+  const reactNavOrig = { useNavigation: () => navigation, useRoute: () => ({ params: {} }), useFocusEffect: fn => fn() };
+  stubs.set(path.join(UI, 'state/AppSessionContext.tsx'), {
+    useAppSession: () => ({ profile: { id: 'p1', name: 'mock', model: 'm', endpoint: 'http://127.0.0.1/v1', keyRef: 'k' }, profileError: null, error: 'stale global error', setError() {} }),
+  });
+  stubs.set(path.join(UI, 'components/EmptyState.tsx'), {
+    EmptyState: props => ({ type: 'EmptyState', props: { ...props, children: props.action } }),
+  });
+  stubs.set(path.join(UI, 'components/Header.tsx'), host('Header'));
+  stubs.set(path.join(UI, 'features/library/ProjectActionsMenu.tsx'), host('ProjectActionsMenu'));
+  stubs.set(path.join(UI, 'features/library/ProjectCard.tsx'), host('ProjectCard'));
+  stubs.set(path.join(UI, 'features/library/DeleteProjectDialog.tsx'), host('DeleteProjectDialog'));
+  stubs.set(path.join(ROOT, 'mobile/src/projectLibraryRefresh.ts'), {
+    createLibraryRefreshController: opts => ({
+      refreshFull: async () => { opts.onError(new Error('读取失败')); },
+      focus: async () => { opts.onError(new Error('读取失败')); },
+      blur: () => {},
+    }),
+    refreshLibraryFull: async () => [],
+  });
+  stubs.set(path.join(ROOT, 'mobile/src/buildTasks.ts'), { listOpenBuildTasks: async () => [] });
+  stubs.set(path.join(ROOT, 'mobile/src/buildWatchdog.ts'), { recoverBuildTasks: async () => {}, startOrResumeBuild: async () => {} });
+  stubs.set(path.join(ROOT, 'mobile/src/projectLibrary.ts'), {
+    refreshProjectBuildStatusFast: async () => [],
+    filterProjects: items => items,
+    getWorldTitle: async () => null,
+  });
+  stubs.set(path.join(ROOT, 'mobile/src/projectDeletion.ts'), {
+    deleteProjectNow: async () => {},
+    findActiveProjectRuns: async () => [],
+    stopAndDeleteProject: async () => {},
+  });
+  stubs.set(path.join(ROOT, 'mobile/src/sourceImport.ts'), { importNovelUnified: async () => ({}) });
+  stubs.set(path.join(ROOT, 'mobile/src/runtime.ts'), { importPortableWorldPackageFile: async () => ({}) });
+  stubs.set(path.join(ROOT, 'mobile/src/fileBridge.ts'), { pickNovelFile: async () => null, pickTextRef: async () => null });
+  stubs.set(path.join(ROOT, 'mobile/src/version.json'), { versionName: 'V1.3.1' });
+
+  // Inject RefreshControl into reactNative stub and useFocusEffect into @react-navigation/native.
+  reactNative.RefreshControl = 'RefreshControl';
+  const libraryPath = path.join(UI, 'screens/LibraryScreen.tsx');
+  const source = fs.readFileSync(libraryPath, 'utf8');
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+  }).outputText;
+  const inst = new Module(libraryPath, module);
+  inst.filename = libraryPath;
+  inst.paths = Module._nodeModulePaths(path.dirname(libraryPath));
+  inst.require = req => {
+    if (req === 'react') return React;
+    if (req === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
+    if (req === 'react-native') return reactNative;
+    if (req === '@react-navigation/native') return reactNavOrig;
+    if (req.endsWith('version.json')) return { versionName: 'V1.3.1' };
+    if (req.startsWith('.')) {
+      const target = resolve(path.dirname(libraryPath), req);
+      if (target) return load(target);
+    }
+    return {};
+  };
+  inst._compile(compiled, libraryPath);
+  const { LibraryScreen } = inst.exports;
+  const renderLib = () => collect(renderComponent(LibraryScreen, {}));
+  renderLib();
+  await flush();
+  const nodes = renderLib();
+  const ids = nodes.map(node => node.props.testID).filter(Boolean);
+  assert.ok(nodes.some(node => node.type === 'StatusBanner' && node.props.message === '读取失败'), 'local library error is shown');
+  assert.ok(!nodes.some(node => node.type === 'StatusBanner' && node.props.message === 'stale global error'), 'global session error does not leak into LibraryScreen');
+  assert.ok(ids.includes('library-import-novel'), 'import novel button stays visible even when an error banner is shown');
+  assert.ok(ids.includes('library-import-package'), 'import world package button stays visible even when an error banner is shown');
+  const banner = nodes.find(node => node.type === 'StatusBanner' && node.props.tone === 'error');
+  assert.ok(banner?.props.action, 'error banner provides a dismiss action');
+  banner.props.action.props.onPress();
+  const afterDismiss = renderLib();
+  assert.equal(afterDismiss.some(node => node.type === 'StatusBanner' && node.props.tone === 'error'), false, 'dismissing clears the error banner');
+});
+
+test('R2-2 AllProgressScreen translates missing-world save error into Chinese without polluting global session error', async () => {
+  hookState.clear();
+  loaded.clear();
+  let globalErrorWrites = 0;
+  stubs.set(path.join(UI, 'state/AppSessionContext.tsx'), {
+    useAppSession: () => ({ error: null, setError() { globalErrorWrites += 1; } }),
+  });
+  stubs.set(path.join(UI, 'components/Header.tsx'), host('Header'));
+  stubs.set(path.join(UI, 'features/campaigns/types.ts'), { mainBranchIdOf: id => `${id}-main` });
+  stubs.set(path.join(ROOT, 'mobile/src/runtime.ts'), {
+    createReadOnlySession: async () => ({ listCampaigns: async () => [], listBranches: async () => [], isAuthoredBranch: async () => false }),
+    importCampaignSave: async () => { throw new Error('Missing dependency: world w is not present on this device. Import the matching world package first.'); },
+  });
+  stubs.set(path.join(ROOT, 'mobile/src/fileBridge.ts'), { pickNovelFile: async () => ({ uri: 'u', name: 'replay.json', bytes: new Uint8Array([123, 125]) }) });
+  stubs.set(path.join(ROOT, 'mobile/src/textDecode.ts'), { decodeUtf8: () => '{}' });
+
+  const allProgressPath = path.join(UI, 'screens/AllProgressScreen.tsx');
+  const source = fs.readFileSync(allProgressPath, 'utf8');
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, esModuleInterop: true },
+  }).outputText;
+  const inst = new Module(allProgressPath, module);
+  inst.filename = allProgressPath;
+  inst.paths = Module._nodeModulePaths(path.dirname(allProgressPath));
+  inst.require = req => {
+    if (req === 'react') return React;
+    if (req === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
+    if (req === 'react-native') return reactNative;
+    if (req === '@react-navigation/native') return { useNavigation: () => navigation, useFocusEffect: fn => fn() };
+    if (req.startsWith('.')) {
+      const target = resolve(path.dirname(allProgressPath), req);
+      if (target) return load(target);
+    }
+    return {};
+  };
+  inst._compile(compiled, allProgressPath);
+  const { AllProgressScreen } = inst.exports;
+  const renderProg = () => collect(renderComponent(AllProgressScreen, {}));
+  renderProg();
+  await flush();
+  const importBtn = renderProg().find(node => node.props.testID === 'campaign-import-save');
+  assert.ok(importBtn);
+  importBtn.props.onPress();
+  await flush();
+  const nodes = renderProg();
+  const errBanner = nodes.find(node => node.type === 'StatusBanner' && node.props.tone === 'error');
+  assert.ok(errBanner, 'missing-world error is shown locally');
+  assert.ok(errBanner.props.message.includes('书库 → 导入世界包（不需要模型）'), `expected Chinese guidance, got: ${errBanner.props.message}`);
+  assert.equal(globalErrorWrites, 0, 'AllProgressScreen must not write to global AppSessionContext error');
 });

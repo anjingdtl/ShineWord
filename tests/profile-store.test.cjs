@@ -447,3 +447,61 @@ test('U01 a failed publish leaves no rotated or orphaned credential', async () =
   assert.equal((await api.listApiProfiles()).length, 1);
   assert.equal((await api.listApiProfiles())[0].reasoningTier, 'low');
 });
+
+test('R2-1 editing an existing profile to a different endpoint never reuses or overwrites the old credential slot', async () => {
+  const storage = memoryStorage();
+  const secrets = memorySecrets();
+  const api = loadProfileStore(storage);
+  const first = await api.saveConfiguredApiProfile(
+    { ...configuredInput, id: null, name: 'first', endpoint: 'https://first.invalid/v1' },
+    'key-first',
+    secrets,
+  );
+  // Same endpoint rename with empty key keeps its own credential slot.
+  const renamed = await api.saveConfiguredApiProfile(
+    { ...configuredInput, id: first.id, name: 'first-renamed', endpoint: 'https://first.invalid/v1' },
+    '',
+    secrets,
+  );
+  assert.equal(renamed.keyRef, first.keyRef);
+  assert.equal(secrets.values.get(first.keyRef), 'key-first');
+
+  // Changing endpoint with empty key is refused with zero writes.
+  const before = storage.data.get('shineword.api.profiles.v2');
+  await assert.rejects(api.saveConfiguredApiProfile(
+    { ...configuredInput, id: first.id, name: 'moved', endpoint: 'https://other.invalid/v1' },
+    '',
+    secrets,
+  ), /更换端点后不能沿用原密钥/);
+  assert.equal(storage.data.get('shineword.api.profiles.v2'), before);
+  assert.equal((await api.loadApiProfile()).endpoint, 'https://first.invalid/v1');
+  assert.equal(secrets.values.get(first.keyRef), 'key-first');
+  assert.equal(secrets.values.size, 1);
+
+  // Changing endpoint with a new key allocates a fresh slot and rolls back cleanly if publish fails.
+  const write = storage.setItem;
+  storage.setItem = async (key, value) => {
+    if (key === 'shineword.api.profiles.v2') throw new Error('injected write fault');
+    return write(key, value);
+  };
+  await assert.rejects(api.saveConfiguredApiProfile(
+    { ...configuredInput, id: first.id, name: 'moved', endpoint: 'https://other.invalid/v1' },
+    'key-other',
+    secrets,
+  ), /原有配置没有被改动/);
+  assert.equal(secrets.values.get(first.keyRef), 'key-first');
+  assert.equal(secrets.values.size, 1);
+
+  storage.setItem = write;
+  const moved = await api.saveConfiguredApiProfile(
+    { ...configuredInput, id: first.id, name: 'moved', endpoint: 'https://other.invalid/v1' },
+    'key-other',
+    secrets,
+  );
+  assert.equal(moved.id, first.id);
+  assert.equal(moved.endpoint, 'https://other.invalid/v1');
+  assert.notEqual(moved.keyRef, first.keyRef);
+  assert.equal(secrets.values.get(first.keyRef), 'key-first');
+  assert.equal(secrets.values.get(moved.keyRef), 'key-other');
+  assert.equal((await api.listApiProfiles()).length, 1);
+});

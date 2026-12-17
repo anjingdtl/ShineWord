@@ -39,11 +39,12 @@ import type { AppTabNavigation } from '../navigation/types';
 
 export function LibraryScreen(): React.JSX.Element {
   const { theme } = useTheme();
-  const { profile, profileError, error, setError } = useAppSession();
+  const { profile, profileError } = useAppSession();
   const navigation = useNavigation<AppTabNavigation>();
   const [projects, setProjects] = useState<ProjectStatusProjection[]>([]);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
   const [query, setQuery] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [importMessage, setImportMessage] = useState<string | null>(null);
@@ -62,9 +63,9 @@ export function LibraryScreen(): React.JSX.Element {
     full: () => profile ? refreshLibraryFull(profile) : Promise.resolve([]),
     fast: refreshProjectBuildStatusFast,
     getProjects: () => projectsRef.current,
-    apply: next => { projectsRef.current = next; setProjects(next); setProjectsLoaded(true); },
+    apply: next => { projectsRef.current = next; setProjects(next); setProjectsLoaded(true); setError(null); },
     onError: e => { setError(e instanceof Error ? e.message : String(e)); setProjectsLoaded(true); },
-  }), [profile, setError]);
+  }), [profile]);
   const refresh = refreshController.refreshFull;
 
   useFocusEffect(useCallback(() => {
@@ -225,7 +226,9 @@ export function LibraryScreen(): React.JSX.Element {
   }
 
   const hasProjects = projects.length > 0;
-  const empty = projectsLoaded && !hasProjects && !busy && !error;
+  // Keep empty-state import entries visible even when an error banner is shown:
+  // otherwise a failed read or import leaves the player with no button to act on.
+  const empty = projectsLoaded && !hasProjects && !busy;
 
   return (
     <ScreenShell>
@@ -235,7 +238,22 @@ export function LibraryScreen(): React.JSX.Element {
         style={styles.scroll}
         contentContainerStyle={{ padding: theme.space.lg, gap: theme.space.md }}>
         {notice ? <StatusBanner tone="success" message={notice} /> : null}
-        {error ? <StatusBanner tone="error" title="操作未完成" message={error} /> : null}
+        {error ? (
+          <StatusBanner
+            tone="error"
+            title="操作未完成"
+            message={error}
+            action={(
+              <Button
+                variant="secondary"
+                label="知道了"
+                testID="library-dismiss-error"
+                style={{ minHeight: 48 }}
+                onPress={() => setError(null)}
+              />
+            )}
+          />
+        ) : null}
         {importMessage ? <StatusBanner tone="info" message={importMessage} /> : null}
         {!projectsLoaded && !hasProjects ? <StatusBanner tone="info" message="正在读取项目…" /> : null}
 
@@ -318,6 +336,7 @@ export function LibraryScreen(): React.JSX.Element {
             />
             <Button {...control} block variant="secondary" testID="library-import-novel" label="导入小说 TXT" onPress={() => void chooseNovel()} />
             <Text style={note}>需要联网模型；准备故事时会向你选的服务发送所需内容，可能计费。</Text>
+            <Button {...control} block variant="secondary" testID="library-import-package" label="导入世界包（不需要模型）" onPress={() => void importWorldPackage()} />
           </>
         ) : null}
 

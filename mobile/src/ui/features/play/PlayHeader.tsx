@@ -47,6 +47,7 @@ export function PlayHeader(props: {
   onJournal: () => void;
   onMore: () => void;
   busy?: boolean;
+  compact?: boolean;
 }): React.JSX.Element {
   const { theme } = useTheme();
   const clock = props.clockSeconds === null ? null : formatWorldClock(theme.id, props.clockSeconds);
@@ -61,6 +62,7 @@ export function PlayHeader(props: {
       onMore={props.onMore}
       journalTestID="play-journal"
       moreTestID="play-menu"
+      compact={props.compact}
       meta={meta ? (
         <Text
           accessibilityLiveRegion="polite"

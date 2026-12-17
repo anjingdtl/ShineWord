@@ -22,8 +22,14 @@ import { StatusBanner } from '../components/StatusBanner';
 import { typeStyle } from '../components/typography';
 import { mainBranchIdOf, type CampaignBranchView, type CampaignListItemView } from '../features/campaigns/types';
 import { useTheme } from '../theme/ThemeContext';
-import { useAppSession } from '../state/AppSessionContext';
 import type { RootStackParamList } from '../navigation/types';
+
+function formatSaveImportError(detail: string): string {
+  if (/Missing dependency:\s*world\b.*not present/i.test(detail)) {
+    return '这份存档依赖的世界包尚未导入本机。请先到「书库 → 导入世界包（不需要模型）」导入对应世界包，再回来选择存档文件。';
+  }
+  return detail;
+}
 
 interface LineView {
   branch: CampaignBranchView;
@@ -34,9 +40,9 @@ interface LineView {
 
 export function AllProgressScreen(): React.JSX.Element {
   const { theme } = useTheme();
-  const { error, setError } = useAppSession();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [groups, setGroups] = useState<{ campaign: CampaignListItemView; lines: LineView[] }[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [diagnostics, setDiagnostics] = useState(false);
@@ -71,9 +77,12 @@ export function AllProgressScreen(): React.JSX.Element {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [setError]);
+  }, []);
 
-  useFocusEffect(useCallback(() => { void refresh(); }, [refresh]));
+  useFocusEffect(useCallback(() => {
+    setError(null);
+    void refresh();
+  }, [refresh]));
 
   async function importSave() {
     if (busy) return;
@@ -88,7 +97,7 @@ export function AllProgressScreen(): React.JSX.Element {
       await refresh();
       navigation.navigate('Play', { campaignId: restored.campaignId, branchId: `${restored.campaignId}-main` });
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(formatSaveImportError(e instanceof Error ? e.message : String(e)));
     } finally {
       setBusy(false);
     }
@@ -102,7 +111,22 @@ export function AllProgressScreen(): React.JSX.Element {
       <Header title="所有进度" onBack={() => navigation.goBack()} backLabel="‹ 返回" />
       <ScrollView contentContainerStyle={{ padding: theme.space.lg, gap: theme.space.md }}>
         {notice ? <StatusBanner tone="success" message={notice} /> : null}
-        {error ? <StatusBanner tone="error" title="操作未完成" message={error} /> : null}
+        {error ? (
+          <StatusBanner
+            tone="error"
+            title="操作未完成"
+            message={error}
+            action={(
+              <Button
+                variant="secondary"
+                label="知道了"
+                testID="all-progress-dismiss-error"
+                style={{ minHeight: 48 }}
+                onPress={() => setError(null)}
+              />
+            )}
+          />
+        ) : null}
 
         {groups.map(({ campaign, lines }) => (
           <Card key={campaign.campaignId}>

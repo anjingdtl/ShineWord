@@ -24,13 +24,23 @@ export function NarrativeFeed(props: {
   goal: string;
   /** True while a turn is being settled; shown without clearing the list. */
   busy: boolean;
+  header?: React.ReactNode;
   footer?: React.ReactNode;
+  /** When true (editing / keyboard up / busy), pin the bottom of the footer into view. */
+  pinEnd?: boolean;
+  /** Re-runs scroll-to-end after Android IME resize finishes when keyboard toggles. */
+  keyboardVisible?: boolean;
 }): React.JSX.Element {
   const { theme } = useTheme();
   const listRef = useRef<FlatList<TurnView>>(null);
   const nearBottom = useRef(true);
   const readerScrolling = useRef(false);
   const followTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const visibleTurns = props.turns.filter(turn => turn.text.trim() || turn.choice || turn.result);
+  const visibleCount = visibleTurns.length;
+  const pinEnd = !!props.pinEnd;
+  const keyboardVisible = !!props.keyboardVisible;
 
   const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
@@ -42,13 +52,33 @@ export function NarrativeFeed(props: {
     // Content-size/layout callbacks run after native measurement. Keyboard
     // resizing and newly inserted rows do not change the reader's intent.
     if (followTimer.current) clearTimeout(followTimer.current);
+    if (settleTimer.current) clearTimeout(settleTimer.current);
     followTimer.current = setTimeout(() => {
-      if (nearBottom.current && !readerScrolling.current) listRef.current?.scrollToEnd({ animated: false });
+      if (readerScrolling.current) return;
+      if (pinEnd) {
+        listRef.current?.scrollToEnd({ animated: false });
+        if (keyboardVisible) {
+          // Android's IME resize + EditText auto-focus can land after the first
+          // layout pass and stop right at the input field, leaving play-submit
+          // just below the viewport. A second pass pins both into view.
+          settleTimer.current = setTimeout(() => {
+            if (!readerScrolling.current) listRef.current?.scrollToEnd({ animated: false });
+          }, 220);
+        }
+        return;
+      }
+      if (!nearBottom.current || visibleCount === 0) return;
+      // Show the newly settled turn from its top so choice, dice and story stay
+      // fully readable above the action list instead of scrolling past them.
+      listRef.current?.scrollToIndex({ index: visibleCount - 1, animated: false, viewPosition: 0 });
     }, 100);
-  }, []);
+  }, [pinEnd, keyboardVisible, visibleCount]);
 
-  useEffect(() => { followLatest(); }, [props.turns.length, followLatest]);
-  useEffect(() => () => { if (followTimer.current) clearTimeout(followTimer.current); }, []);
+  useEffect(() => { followLatest(); }, [visibleCount, pinEnd, keyboardVisible, followLatest]);
+  useEffect(() => () => {
+    if (followTimer.current) clearTimeout(followTimer.current);
+    if (settleTimer.current) clearTimeout(settleTimer.current);
+  }, []);
 
   const endReaderScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     onScroll(event);
@@ -63,7 +93,7 @@ export function NarrativeFeed(props: {
       <FlatList
         ref={listRef}
         style={styles.list}
-        data={props.turns.filter(turn => turn.text.trim() || turn.choice || turn.result)}
+        data={visibleTurns}
         keyExtractor={item => item.turnId}
         onScroll={onScroll}
         onScrollBeginDrag={() => { readerScrolling.current = true; }}
@@ -72,9 +102,18 @@ export function NarrativeFeed(props: {
         onMomentumScrollEnd={endReaderScroll}
         onContentSizeChange={followLatest}
         onLayout={followLatest}
+        onScrollToIndexFailed={info => {
+          listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
+          setTimeout(() => {
+            if (!readerScrolling.current && info.index < visibleCount) {
+              listRef.current?.scrollToIndex({ index: info.index, animated: false, viewPosition: 0 });
+            }
+          }, 50);
+        }}
         scrollEventThrottle={64}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: theme.space.lg, gap: theme.space.md }}
+        ListHeaderComponent={props.header ? <View style={{ gap: theme.space.md }}>{props.header}</View> : null}
         ListEmptyComponent={
           <EmptyState
             title="故事还没开始"
@@ -87,7 +126,7 @@ export function NarrativeFeed(props: {
         }
         renderItem={({ item }) => <TurnCard turn={item} />}
         ListFooterComponent={
-          <>
+          <View style={{ gap: theme.space.md }}>
           {props.footer}
           {props.busy ? (
             <View style={{ paddingVertical: theme.space.sm }}>
@@ -100,7 +139,7 @@ export function NarrativeFeed(props: {
               </Text>
             </View>
           ) : null}
-          </>
+          </View>
         }
       />
     </View>

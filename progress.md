@@ -1,6 +1,19 @@
 # ShineWord 项目进度
 
-## 当前：移动端第二轮交互收尾（round2，2026-12-17，V1.3.1 最终封存）
+## 当前：V1.3.1 第二轮独立复验与 R2-1～R2-4 收口修复（2026-12-17）
+
+入口：[docs/reviews/mobile-ux-rebuild/10_INDEPENDENT_ACCEPTANCE_R2_20261217.md](docs/reviews/mobile-ux-rebuild/10_INDEPENDENT_ACCEPTANCE_R2_20261217.md)（精选脱敏证据：[evidence/independent-r2-20261217/](docs/reviews/mobile-ux-rebuild/evidence/independent-r2-20261217/)）。基于 `main@57743ca` 完成独立复验并直接修复复验中暴露的 4 项问题，历史 `round2/` 报告与证据保留未动。
+
+- **最终 Debug 包**：`dist/apk/debug/ShineWord-V1.3.1-debug.apk`，`110,621,747` 字节，SHA-256 `5F12CAFE6B4D85E109876EBB9745C19D414AB17A5C79C930B333EFD72AB1DDD4`，V1.3.1 / versionCode 1030100（六处一致）。
+- **本轮新增修复与实机复测（隔离 ShineQA）**：
+  - **R2-1 凭据跨端点隔离**：编辑已有配置改换 `endpoint` 时分配全新 `keyRef` 并拒绝空密钥，避免旧端点密钥跨端点复用（`profileStore.ts`，实机与 `profile-edit.cjs` 均验证通过）。
+  - **R2-2 错误隔离与书库入口**：`AllProgressScreen` / `LibraryScreen` / `CampaignsScreen` 改用页面局部错误并支持「知道了」关闭；缺世界存档报错改为中文指引；空书库报错不再隐藏导入入口，有项目时同步保留「导入世界包（不需要模型）」。
+  - **R2-4 联网叙事区挤压**：`PlayScreen` 全尺寸下将进度卡与操作区纳入 `NarrativeFeed` 随叙事滚动，新回合落盘后定位至最新 `TurnCard` 顶部；360×720 @1.0 初始空态与第 1/2 回合结果卡片（502 px）均完整可读。
+  - **R2-3 360×640 @2.0 键盘裁切**：键盘弹起时 `PlayHeader` / `StoryHeader` 收起第二行、计费说明置于输入框上方、`play-composer` 缩为 `minLines=1` 并在 IME 动画后二次对齐；360×720 @1.0 与 360×640 @2.0 实测输入框与提交键均完整位于键盘上方。
+- **门禁**：`verify:core` **1514 / 1514** 通过（新增 3 条 R2-1/R2-2 回归 + 扩展 U04/R2-3/R2-4 断言）；`verify:version` OK；mobile typecheck 退出码 0；`traceTicket` 457；`git diff --check` 0。
+- **仍阻断整体放行的既有项**：E1（模拟器 Debug 包 p95 895–1848 ms > 800 ms，真机/Release 未测）、A8（原生矢量美术未改造）、B11 小说准备阶段（BLOCKED，未调用付费模型）、F1–F4 真人试玩（NOT RUN，0/3 与 0/8），以及实体机、真实 TalkBack、声音/振感、其余三主题全路径等 NOT RUN 项。
+
+## 历史：移动端第二轮交互收尾（round2，2026-12-17，基线 V1.3.1）
 
 入口：[docs/reviews/mobile-ux-rebuild/round2/00_README.md](docs/reviews/mobile-ux-rebuild/round2/00_README.md)。基线 `main@95162be`（V1.3.0 独立验收 FAIL），本轮未提交、未推送，历史报告与证据保留。
 

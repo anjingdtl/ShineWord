@@ -300,7 +300,11 @@ function allocateId(reserved: Set<string>): string {
   throw unavailable('无法为新的连接分配独立的凭据引用，这次没有改动任何配置。');
 }
 
-function buildApiProfile(input: SaveApiProfileInput, existing: ApiProfile | undefined, reserved: Set<string>): ApiProfile {
+function buildApiProfile(
+  input: SaveApiProfileInput,
+  existing: ApiProfile | undefined,
+  reserved: Set<string>,
+): { profile: ApiProfile; endpointChanged: boolean } {
   const endpoint = input.endpoint.trim();
   const model = input.model.trim();
   if (!endpoint || !model) throw new Error('Endpoint and model are required.');
@@ -322,11 +326,17 @@ function buildApiProfile(input: SaveApiProfileInput, existing: ApiProfile | unde
       throw new Error(`${label}必须是大于 0 的整数，留空表示未知。`);
     }
   }
-  // A record that already exists keeps its own id and credential reference; a new
-  // record always gets a fresh pair, so it can never borrow or overwrite a slot
-  // another connection owns.
+  // A record that already exists keeps its own id and credential reference only
+  // while its endpoint stays the same. Changing the endpoint allocates a fresh
+  // credential slot so the previous provider's secret can never be reused or
+  // overwritten across endpoints.
+  const endpointChanged = existing !== undefined && endpoint !== existing.endpoint.trim();
   const id = existing?.id ?? allocateId(reserved);
-  const keyRef = existing?.keyRef ?? `llm.${id}`;
+  const keyRef = existing && !endpointChanged
+    ? existing.keyRef
+    : existing
+      ? `llm.${allocateId(reserved)}`
+      : `llm.${id}`;
   const profile: ApiProfile = {
     id,
     name: input.name?.trim() || (preset ? preset.label : model),
@@ -349,12 +359,12 @@ function buildApiProfile(input: SaveApiProfileInput, existing: ApiProfile | unde
   };
   if (input.contextWindowTokens !== undefined) profile.capabilities = { ...profile.capabilities, contextWindow: input.contextWindowTokens };
   if (input.maxOutputTokens !== undefined) profile.capabilities = { ...profile.capabilities, maxOutputTokens: input.maxOutputTokens };
-  return profile;
+  return { profile, endpointChanged };
 }
 
 async function prepareProfile(
   input: SaveApiProfileInput,
-): Promise<{ profile: ApiProfile; collection: ApiProfileCollection; damaged: DamagedCollection | null }> {
+): Promise<{ profile: ApiProfile; endpointChanged: boolean; collection: ApiProfileCollection; damaged: DamagedCollection | null }> {
   // An unavailable store throws here: a save never continues on an assumed empty collection.
   const { collection, damaged } = await readCollection();
   if (damaged && input.recoverDamaged !== true) throw damagedReplaceError(damaged);
@@ -363,7 +373,8 @@ async function prepareProfile(
     : input.id === null ? undefined
       : collection.profiles.find(profile => profile.endpoint === input.endpoint.trim() && profile.model === input.model.trim());
   if (input.id && !existing) throw new Error('这条 API 配置已不存在，请重新添加。');
-  return { collection, damaged, profile: buildApiProfile(input, existing, reservedReferences(collection, damaged)) };
+  const { profile, endpointChanged } = buildApiProfile(input, existing, reservedReferences(collection, damaged));
+  return { collection, damaged, profile, endpointChanged };
 }
 
 async function backUpDamaged(damaged: DamagedCollection): Promise<void> {
@@ -398,12 +409,17 @@ export async function saveConfiguredApiProfile(
   apiKey: string,
   secrets: SecretStore,
 ): Promise<ApiProfile> {
-  const { profile, collection, damaged } = await prepareProfile(input);
+  const { profile, endpointChanged, collection, damaged } = await prepareProfile(input);
   const trimmedKey = apiKey.trim();
-  const ownsRef = collection.profiles.some(item => item.keyRef === profile.keyRef);
+  const ownsRef = !endpointChanged && collection.profiles.some(item => item.keyRef === profile.keyRef);
   if (!trimmedKey && !ownsRef) {
-    // A new connection never inherits a credential, not even one left in its own slot.
-    throw new Error('请输入 API Key（将只写入系统 Keychain）。');
+    // A new connection — or an edited record pointed at a different endpoint —
+    // never inherits a credential, not even one left in its own slot.
+    throw new Error(
+      endpointChanged
+        ? '更换端点后不能沿用原密钥，请重新输入新端点的 API Key（将只写入系统 Keychain）。'
+        : '请输入 API Key（将只写入系统 Keychain）。',
+    );
   }
   let previous: string | null = null;
   let wrote = false;

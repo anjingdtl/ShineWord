@@ -15,23 +15,23 @@ import { Button } from '../components/Button';
 import { AdventureShelf } from '../features/harbor/AdventureShelf';
 import { lastAdventure } from '../../adventure';
 import { useTheme } from '../theme/ThemeContext';
-import { useAppSession } from '../state/AppSessionContext';
 import type { AppTabNavigation } from '../navigation/types';
 
 export function CampaignsScreen(): React.JSX.Element {
   const { theme } = useTheme();
-  const { error, setError } = useAppSession();
   const navigation = useNavigation<AppTabNavigation>();
   const [latest, setLatest] = useState<Awaited<ReturnType<typeof lastAdventure>>>();
+  const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       setLatest(await lastAdventure());
+      setError(null);
     } catch (e) {
       setLatest(null);
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [setError]);
+  }, []);
 
   // A fork created inside the play screen must show up as the resume target the
   // moment the tab is entered again.

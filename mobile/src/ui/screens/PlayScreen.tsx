@@ -8,7 +8,7 @@
  * conflict is running that list switches to the conflict's own legal moves.
  */
 import React, { useEffect, useState } from 'react';
-import { Keyboard, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -50,10 +50,6 @@ export function PlayScreen(): React.JSX.Element {
 function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController> }): React.JSX.Element {
   const { theme, themeIdForWorld } = useTheme();
   const insets = useSafeAreaInsets();
-  const { fontScale, height } = useWindowDimensions();
-  // Large text and short windows need the action area to scroll with the story,
-  // otherwise fixed controls can leave less than one readable story line.
-  const scrollChoices = fontScale >= 1.8 || height < 600;
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const controller = props.controller;
   const {
@@ -70,6 +66,7 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
   /** An unknown-outcome replan needs its own explicit authorisation, in place. */
   const [approval, setApproval] = useState<{ fingerprint: string; message: string } | null>(null);
   const [keyboardVisible, setKeyboardVisible] = useState(Keyboard.isVisible());
+  const [editing, setEditing] = useState(false);
   const campaignProgress = useCampaignProgress(campaignId, branchId, view?.stateVersion, notice);
   const closeProgress = (): void => {
     Keyboard.dismiss();
@@ -203,8 +200,29 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
       onSubmitIntent={() => void submit()}
       onSubmitStep={controller.submitGuidanceStep}
       onChoose={onChoose}
+      onEditingChange={setEditing}
     />
   );
+
+  // Scroll the progress card and action area with the story on every viewport
+  // size so settled turns and results are never crushed to a sliver (R2-4),
+  // while keeping PlayActionArea mounted in one stable slot across keyboard
+  // open/close transitions (U04 / R2-3).
+  const feedHeader = campaignProgress && !keyboardVisible ? (
+    <CampaignProgressCard
+      progress={campaignProgress}
+      expanded={false}
+      preparing={notice?.startsWith('后续主线准备中') ?? false}
+      onToggle={() => { Keyboard.dismiss(); setProgressExpanded(true); }} />
+  ) : null;
+
+  const feedFooter = !recoveryLocked ? (
+    <>
+      {notice && !keyboardVisible ? <StatusBanner tone="info" message={notice} /> : null}
+      {error ? <StatusBanner tone="error" title="操作未完成" message={error} /> : null}
+      {actionArea}
+    </>
+  ) : null;
 
   return (
     <ScreenShell bottom>
@@ -220,17 +238,9 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
         onJournal={() => openInfo('character')}
         onMore={() => setMoreOpen(true)}
         busy={busy}
+        compact={keyboardVisible}
       />
 
-      {campaignProgress && !keyboardVisible ? (
-        <View style={{ paddingHorizontal: theme.space.lg }}>
-          <CampaignProgressCard
-            progress={campaignProgress}
-            expanded={false}
-            preparing={notice?.startsWith('后续主线准备中') ?? false}
-            onToggle={() => { Keyboard.dismiss(); setProgressExpanded(true); }} />
-        </View>
-      ) : null}
       <PlayPanel visible={progressExpanded} title="战役主线" onClose={closeProgress}>
         <CampaignProgressCard progress={campaignProgress} expanded onToggle={closeProgress} busy={busy || recoveryLocked}
           preparing={notice?.startsWith('后续主线准备中') ?? false}
@@ -290,9 +300,12 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
         turns={turns}
         goal={view?.goal ?? ''}
         busy={busy}
-        // The editor stays mounted while the keyboard is up: unmounting it would
-        // drop the field, its focus and the words already typed.
-        footer={scrollChoices ? actionArea : null}
+        header={feedHeader}
+        // The editor stays mounted in one stable slot while the keyboard is up:
+        // unmounting it would drop the field, its focus and the words typed.
+        footer={feedFooter}
+        pinEnd={editing || keyboardVisible || busy}
+        keyboardVisible={keyboardVisible}
       />
 
       {recoveryLocked ? (
@@ -318,20 +331,10 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
               testID="play-recover-turn"
             />
           </View>
+          {notice ? <StatusBanner tone="info" message={notice} /> : null}
+          {error ? <StatusBanner tone="error" title="操作未完成" message={error} /> : null}
         </View>
       ) : null}
-      {notice ? (
-        <View style={{ paddingHorizontal: theme.space.lg }}>
-          <StatusBanner tone="info" message={notice} />
-        </View>
-      ) : null}
-      {error ? (
-        <View style={{ paddingHorizontal: theme.space.lg }}>
-          <StatusBanner tone="error" title="操作未完成" message={error} />
-        </View>
-      ) : null}
-
-      {!scrollChoices && !recoveryLocked ? actionArea : null}
 
       <PlayPanel
         visible={targetPickerOpen}

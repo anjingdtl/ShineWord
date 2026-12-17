@@ -41,12 +41,18 @@ export function PlayActionArea(props: {
   onSubmitIntent: () => void;
   onSubmitStep: (step: GuidanceStepView) => void;
   onChoose: (choice: ActionChoice) => void;
+  /** Optional hook so PlayScreen can pin the editor into view while writing. */
+  onEditingChange?: (editing: boolean) => void;
 }): React.JSX.Element {
   const { theme } = useTheme();
   const [open, setOpen] = useState<string>();
   const [all, showAll] = useState(false);
   const [blockedOpen, showBlocked] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditingState] = useState(false);
+  const setEditing = (next: boolean): void => {
+    setEditingState(next);
+    props.onEditingChange?.(next);
+  };
   useEffect(() => { setOpen(undefined); showAll(false); showBlocked(false); }, [props.steps]);
 
   const operational = props.choices.filter(
@@ -95,7 +101,7 @@ export function PlayActionArea(props: {
 
   if (props.encounterActive) {
     return (
-      <View style={{ paddingHorizontal: theme.space.lg, gap: theme.space.sm }}>
+      <View style={{ gap: theme.space.sm }}>
         {/* While the keyboard is up the list of legal moves steps aside so the
             field and its submit button stay above the keyboard on short screens. */}
         {!props.keyboardVisible ? (
@@ -135,15 +141,17 @@ export function PlayActionArea(props: {
 
   if (editing) {
     // While writing, the editor is the whole action area: the suggestions step
-    // aside so the field, the fee note and the submit button all fit above the
-    // keyboard on a short screen (U04). Submitting puts the suggestions back.
+    // aside and the composer sits immediately above the action row so pinning
+    // the bottom of the scroll view keeps BOTH the field and submit button
+    // above the keyboard even on 360x640 @2.0 (U04 / R2-3).
     return (
-      <View style={{ paddingHorizontal: theme.space.lg, gap: theme.space.sm }}>
+      <View style={{ gap: theme.space.sm }}>
+        <Text style={note}>联网故事，提交可能产生模型费用。提交后才会裁定结果。</Text>
         <TextField
           value={props.intent}
           onChangeText={props.onChangeIntent}
           multiline
-          minLines={2}
+          minLines={props.keyboardVisible ? 1 : 2}
           maxLength={MAX_LENGTH}
           disabled={props.disabled || props.busy}
           placeholder="你打算怎么做？"
@@ -151,7 +159,6 @@ export function PlayActionArea(props: {
           hint={props.intent.length > MAX_LENGTH - 80 ? `还可输入 ${MAX_LENGTH - props.intent.length} 字` : undefined}
           testID="play-composer"
         />
-        <Text style={note}>联网故事，提交可能产生模型费用。提交后才会裁定结果。</Text>
         <View style={{ flexDirection: 'row', gap: theme.space.md }}>
           <Button
             {...control}
@@ -173,7 +180,7 @@ export function PlayActionArea(props: {
   }
 
   return (
-    <View style={{ paddingHorizontal: theme.space.lg, gap: theme.space.sm }}>
+    <View style={{ gap: theme.space.sm }}>
       {props.stale ? (
         <Text style={note}>局面已经变化，下面只是当时的建议，只读。</Text>
       ) : null}

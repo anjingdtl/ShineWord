@@ -47,6 +47,8 @@ export function StoryHeader(props: {
   moreTestID?: string;
   /** Sub-pages reuse the bar but only offer the back arrow. */
   hideActions?: boolean;
+  /** Collapse the second stacked title row while the soft keyboard needs the height. */
+  compact?: boolean;
   /** A small line under the location, e.g. the world clock. */
   meta?: React.ReactNode;
 }): React.JSX.Element {
@@ -104,7 +106,7 @@ export function StoryHeader(props: {
           )}
         </View>
       </View>
-      {stacked ? title : null}
+      {stacked && !props.compact ? title : null}
     </View>
   );
 }

@@ -21,7 +21,8 @@
 | [../progress.md](../progress.md) | 轮次状态表（顶部为当前施工） |
 | [ANDROID_APK_BUILD.md](ANDROID_APK_BUILD.md)、[USER_GUIDE_IMPORT_BUILD.md](USER_GUIDE_IMPORT_BUILD.md) | 构建/导入操作参考 |
 | [reviews/phase9-5/](reviews/phase9-5/) | 阶段 9/9.5 的权威验收证据目录（含各 HANDOFF、L1 等价门、模块所有权）；其 PARTIAL 结论仍有效，未闭合项见各报告 |
-| [reviews/mobile-ux-rebuild/round2/](reviews/mobile-ux-rebuild/round2/) | 移动端第二轮 UI/UX 修复与验收（U01–U07 修前修后、A–F 逐项矩阵、12 格屏幕×字号、E1/E2 性能、剩余风险、真人试玩模板）；当前轮入口 |
+| [reviews/mobile-ux-rebuild/round2/](reviews/mobile-ux-rebuild/round2/) | 移动端第二轮 UI/UX 修复与验收（U01–U07 修前修后、A–F 逐项矩阵、12 格屏幕×字号、E1/E2 性能、剩余风险、真人试玩模板） |
+| [reviews/mobile-ux-rebuild/10_INDEPENDENT_ACCEPTANCE_R2_20261217.md](reviews/mobile-ux-rebuild/10_INDEPENDENT_ACCEPTANCE_R2_20261217.md) | V1.3.1 独立复验报告与 R2-1～R2-4 实机修复收口（当前最新验收入口） |
 
 ## 历史（各阶段施工方案与 agent 提示词——结论已被吸收或取代）
 
@@ -34,7 +35,7 @@
 | 目录 | 内容 |
 |---|---|
 | `reviews/convergence/` | 启动收束（当前轮） |
-| `reviews/mobile-ux-rebuild/` | 移动端 UI/UX 重构：首轮报告与独立验收（`07`/`08`）、第二轮收尾任务书（`09`）与交付（`round2/`） |
+| `reviews/mobile-ux-rebuild/` | 移动端 UI/UX 重构：首轮报告与独立验收（`07`/`08`）、第二轮收尾任务书（`09`）、交付（`round2/`）及独立复验与 R2-1～R2-4 修复（`10`） |
 | `reviews/phase9-5/` | 阶段 9.5 收口（权威，PARTIAL） |
 | `reviews/phase8/`、`reviews/phase7/` 等 | 更早阶段验收证据 |
 | `reviews/AVATAR_SYSTEM_BUILD_REVIEW.md` 等 | 单项系统验收 |
