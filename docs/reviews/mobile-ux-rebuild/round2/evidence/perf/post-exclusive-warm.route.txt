@@ -1,0 +1,45 @@
+step move-pledge : one tap
+step move-inspect : preview + confirm
+step move-petition : preview + confirm
+step move-appeal : one tap
+step move-private : preview + confirm
+campaign 1 : ended=True
+step move-pledge : one tap
+step move-inspect : preview + confirm
+step move-copy : preview + confirm
+step move-appeal : one tap
+step move-private : preview + confirm
+campaign 2 : ended=True
+step move-pledge : one tap
+step move-inspect : preview + confirm
+step move-petition : preview + confirm
+step move-appeal : one tap
+step move-private : NOT FOUND
+campaign 3 : ended=False
+step move-pledge : one tap
+step move-inspect : preview + confirm
+step move-petition : preview + confirm
+step move-appeal : one tap
+step move-private : preview + confirm
+campaign 4 : ended=True
+step move-pledge : one tap
+step move-inspect : preview + confirm
+step move-copy : preview + confirm
+step move-appeal : one tap
+step move-private : preview + confirm
+campaign 5 : ended=True
+step move-pledge : one tap
+step move-inspect : preview + confirm
+step move-petition : preview + confirm
+step move-appeal : one tap
+step move-private : preview + confirm
+campaign 6 : ended=True
+step move-pledge : one tap
+step move-inspect : preview + confirm
+step move-petition : preview + confirm
+step move-appeal : one tap
+step move-private : preview + confirm
+campaign 7 : ended=True
+step move-pledge : one tap
+left one campaign open for the continue samples
+continues requested=34 landed=34

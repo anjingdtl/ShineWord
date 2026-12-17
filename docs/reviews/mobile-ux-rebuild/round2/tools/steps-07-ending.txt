@@ -1,0 +1,8 @@
+# The preview had settled after the last dump; confirm again on a fresh tree.
+bounds harbor-confirm
+tap harbor-confirm
+sleep 6
+ids
+texts
+desc
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/16-ending.png

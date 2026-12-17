@@ -112,7 +112,9 @@ export function AllProgressScreen(): React.JSX.Element {
                 <View key={line.branch.branchId} style={{ gap: theme.space.xs }}>
                   <Text style={[typeStyle(theme, theme.type.choice), { color: theme.onRaised.primary }]}>
                     {line.summary
-                      ? `${line.summary.role} · ${line.isMain ? '主线' : `在${line.summary.stage}另选`} · ${line.summary.objective}`
+                      // The fork point is not proven here, so a branch is never named after
+                      // its current stage: that produced 「在密核补票另选 · 密核补票」.
+                      ? `${line.summary.role} · ${line.isMain ? '主线' : '另一条路线'} · ${line.summary.objective}`
                       : line.isMain ? '主线' : '另一条路线'}
                   </Text>
                   <Text style={note}>

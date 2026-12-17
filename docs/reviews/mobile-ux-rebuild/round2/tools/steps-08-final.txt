@@ -1,0 +1,16 @@
+# After reinstall: continue the open run and finish the last decision.
+sleep 1
+ids
+tap harbor-continue
+sleep 5
+ids
+tap move-private
+sleep 3
+bounds harbor-confirm
+bounds harbor-cancel
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/17-final-preview.png
+tap harbor-confirm
+sleep 7
+ids
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/18-ending.png

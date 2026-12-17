@@ -1,0 +1,24 @@
+# U05 on device: the review tab read after the last decision lists every step.
+ids
+tap harbor-continue
+sleep 5
+tap story-journal
+sleep 2
+tap journal-tabs.review
+sleep 3
+countid fork-at-
+swipe 360 1100 360 300 400
+sleep 1
+countid fork-at-
+swipe 360 1100 360 300 400
+sleep 1
+countid fork-at-
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/23-review-all-scrolled.png
+back
+sleep 1
+swipe 360 1000 360 400 400
+sleep 1
+tap quay-replay
+sleep 6
+ids
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/21-fresh-ticket.png

@@ -230,6 +230,39 @@ export function ProfileFormCard(props: {
           testID="profile-apikey"
         />
       </View>
+      {form.damaged ? (
+        <View style={{ marginTop: theme.space.lg, gap: theme.space.sm }} testID="profile-damaged">
+          <StatusBanner
+            tone="warning"
+            title="保存的模型配置读不出来"
+            message={form.damaged.unreadableText
+              ? '已保存的模型配置无法解析。离线故事不受影响。'
+              : `已保存的模型配置中有 ${form.damaged.unreadable} 条读不出来，其余 ${form.damaged.intact} 条完好。离线故事不受影响。`}
+          />
+          {form.recoverPending ? (
+            <>
+              <Text style={[typeStyle(theme, theme.type.caption), { color: theme.onRaised.secondary }]}>
+                继续保存会保留完好的配置，把读不出来的原文另存备份；新连接使用全新的密钥槽，不会借用或覆盖任何旧密钥。取消则不改动任何配置。
+              </Text>
+              <Button
+                label="保留完好配置并继续保存"
+                testID="profile-recover-confirm"
+                onPress={() => form.confirmRecovery(props.onSaved)}
+                disabled={form.busy}
+                block
+              />
+              <Button
+                label="先不保存"
+                variant="secondary"
+                testID="profile-recover-cancel"
+                onPress={form.cancelRecovery}
+                disabled={form.busy}
+                block
+              />
+            </>
+          ) : null}
+        </View>
+      ) : null}
       <View style={{ marginTop: theme.space.lg, gap: theme.space.sm }}>
         <Button
           label={form.busy ? '保存中…' : props.submitLabel}

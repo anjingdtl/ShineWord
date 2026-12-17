@@ -1,0 +1,7 @@
+# A fresh run on the first decision screen, for the screen x font matrix.
+tap harbor-new
+sleep 3
+ids
+tap role-clerk
+sleep 6
+ids

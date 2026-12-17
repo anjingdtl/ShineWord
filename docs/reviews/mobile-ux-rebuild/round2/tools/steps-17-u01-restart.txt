@@ -1,0 +1,28 @@
+# U01 on device: after a restart both profiles remain, and a second new endpoint overwrites neither.
+tapdesc 我的
+sleep 3
+tap settings-model
+sleep 3
+ids
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/48-u01-after-restart.png
+tap profile-add
+sleep 2
+tapscroll profile-endpoint
+text https://second.invalid/v1
+back
+sleep 1
+tapscroll profile-model
+text custom-model
+back
+sleep 1
+tapscroll profile-apikey
+text qa-placeholder-two
+back
+sleep 1
+tapdescscroll 保存并返回
+sleep 4
+ids
+tap settings-model
+sleep 3
+ids
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/49-u01-two-new-connections.png

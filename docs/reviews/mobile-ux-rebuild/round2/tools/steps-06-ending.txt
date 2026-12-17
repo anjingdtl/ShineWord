@@ -1,0 +1,14 @@
+# Standard line: appeal -> private re-issue -> ending.
+tap move-appeal
+sleep 4
+ids
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/15-depart.png
+tap move-private
+sleep 2
+ids
+tap harbor-confirm
+sleep 6
+ids
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/16-ending.png

@@ -1,0 +1,24 @@
+# U05 on the final build from the standard ending, then a fresh run for the U02/U03/U06 pass.
+tap quay-cause
+sleep 3
+countid fork-at-
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/53-u05-focused.png
+tap quay-entire
+sleep 2
+countid fork-at-
+swipe 360 1100 360 300 400
+sleep 1
+countid fork-at-
+swipe 360 1100 360 300 400
+sleep 1
+countid fork-at-
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/54-u05-all.png
+back
+sleep 2
+tap harbor-home
+sleep 3
+tap harbor-new
+sleep 3
+tap role-clerk
+sleep 6
+ids

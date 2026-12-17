@@ -1,0 +1,211 @@
+{
+  "profile": {
+    "skipped": true
+  },
+  "open": {
+    "found": true,
+    "texts": "手记 / 更多 / 青石巷的威胁（导入） / 子时五刻 / 战役主线 / 展开 / 弄清青石巷里发生了什么 / 最近进展：当前目标：弄清青石巷里发生了什么 / 后续内容准备失败，请在主线面板处理后再继续准备。 / ℹ 资料已就绪，可以继续已保留的原行动。 / 找林凡打听 / 看代价 / 对方不一定愿意多说 / 查看现场 / 看代价 / 花费时间 / 观察周围 / 看代价 / 花费少量时间 / 观察周围环境 / 更多办法 · 2 / 改改我的想法",
+    "composer": 0,
+    "submit": 0,
+    "mock": {
+      "lines": 0,
+      "kinds": {},
+      "roles": {},
+      "statuses": {}
+    }
+  },
+  "composer": {
+    "before": {
+      "composer": 1,
+      "submit": 1,
+      "keyboard": "false",
+      "composerBox": {
+        "found": true,
+        "top": 1054,
+        "bottom": 1154,
+        "visible": true
+      },
+      "submitBox": {
+        "found": true,
+        "top": 1290,
+        "bottom": 1388,
+        "visible": true
+      }
+    },
+    "keyboardUp": {
+      "composer": 1,
+      "submit": 1,
+      "keyboard": "true",
+      "composerBox": {
+        "found": true,
+        "top": 456,
+        "bottom": 556,
+        "visible": true
+      },
+      "submitBox": {
+        "found": true,
+        "top": 692,
+        "bottom": 790,
+        "visible": true
+      }
+    },
+    "typed": "手记 / 更多 / 青石巷的威胁（导入） / 子时五刻 / ℹ 资料已就绪，可以继续已保留的原行动。 / surveycheckalleysurvey / 联网故事，提交可能产生模型费用。提交后才会裁定结果。 / 先不写了 / 提交行动",
+    "keyboardDown": {
+      "composer": 1,
+      "submit": 1,
+      "keyboard": "false",
+      "typedKept": true,
+      "composerBox": {
+        "found": true,
+        "top": 958,
+        "bottom": 1058,
+        "visible": true
+      },
+      "submitBox": {
+        "found": true,
+        "top": 1194,
+        "bottom": 1292,
+        "visible": true
+      }
+    }
+  },
+  "turn": {
+    "before": "手记 / 更多 / 青石巷的威胁（导入） / 子时五刻 / 战役主线 / 展开 / 弄清青石巷里发生了什么 / 最近进展：当前目标：弄清青石巷里发生了什么 / 后续内容准备失败，请在主线面板处理后再继续准备。 / 故事还没开始 / 主目标：查明并解除青石巷的隐患&#10;写下你的第一个行动，开始这段旅程。 / ℹ 资料已就绪，可以继续已保留的原行动。 / surveycheckalleysurvey / 联网故事，提交可能产生模型费用。提交后才会裁定结果。 / 先不写了 / 提交行动",
+    "submitBox": {
+      "found": true,
+      "top": 1194,
+      "bottom": 1292,
+      "visible": true
+    },
+    "after": "手记 / 更多 / 青石巷的威胁（导入） / 子时五刻 / 战役主线 / 展开 / 弄清青石巷里发生了什么 / 最近进展：当前目标：弄清青石巷里发生了什么 / 后续内容准备失败，请在主线面板处理后再继续准备。 / 你的选择 / surveycheckalleysurvey / 行动结果 / 成功 / 耗时 10 分钟 / d6 / 3d6 取高 / 5 / 5 / 6 / 难度 4 · 余量 +2 / ◆ 成功 / 故事 / 你检查了现场，找到一些可供继续调查的线索。 / 找林凡打听 / 看代价 / 对方不一定愿意多说 / 查看现场 / 看代价 / 花费时间 / 观察周围 / 看代价 / 花费少量时间 / 观察周围环境 / 更多办法 · 2 / 自己写",
+    "mock": {
+      "lines": 2,
+      "kinds": {
+        "narrator": 1,
+        "planner": 1
+      },
+      "roles": {
+        "Narrator": 1,
+        "Planner": 1
+      },
+      "statuses": {
+        "200": 2
+      }
+    }
+  },
+  "restart": {
+    "texts": "冒险 / SHINE · 互动故事 / 上次停在这里 / 继续 · 青石巷的威胁（导入） / 已保存至第 1 步 / 另开一场冒险 / 所有进度与存档文件 / 冒险 / 书库 / 我的",
+    "mock": {
+      "lines": 2,
+      "kinds": {
+        "narrator": 1,
+        "planner": 1
+      },
+      "roles": {
+        "Narrator": 1,
+        "Planner": 1
+      },
+      "statuses": {
+        "200": 2
+      }
+    },
+    "reopened": true,
+    "reopenedTexts": "手记 / 更多 / 青石巷的威胁（导入） / 子时五刻 / 战役主线 / 展开 / 弄清青石巷里发生了什么 / 最近进展：当前目标：弄清青石巷里发生了什么 / 后续内容准备失败，请在主线面板处理后再继续准备。 / 你的选择 / surveycheckalleysurvey / 行动结果 / 成功 / 耗时 10 分钟 / d6 / 3d6 取高 / 5 / 5 / 6 / 难度 4 · 余量 +2 / ◆ 成功 / 故事 / 你检查了现场，找到一些可供继续调查的线索。 / 找林凡打听 / 看代价 / 对方不一定愿意多说 / 查看现场 / 看代价 / 花费时间 / 观察周围 / 看代价 / 花费少量时间 / 观察周围环境 / 更多办法 · 2 / 自己写",
+    "recoverBanner": {
+      "turn": 0,
+      "later": 0,
+      "composer": 0
+    },
+    "mockAfterOpen": {
+      "lines": 2,
+      "kinds": {
+        "narrator": 1,
+        "planner": 1
+      },
+      "roles": {
+        "Narrator": 1,
+        "Planner": 1
+      },
+      "statuses": {
+        "200": 2
+      }
+    }
+  },
+  "hold": {
+    "submitBox": {
+      "found": true,
+      "top": 1194,
+      "bottom": 1292,
+      "visible": true
+    },
+    "mockBefore": {
+      "lines": 2,
+      "kinds": {
+        "narrator": 1,
+        "planner": 1
+      },
+      "roles": {
+        "Narrator": 1,
+        "Planner": 1
+      },
+      "statuses": {
+        "200": 2
+      }
+    },
+    "heldTexts": "手记 / 更多 / 青石巷的威胁（导入） / 正在结算… / 战役主线 / 展开 / 弄清青石巷里发生了什么 / 最近进展：当前目标：弄清青石巷里发生了什么 / 后续内容准备失败，请在主线面板处理后再继续准备。 / ℹ 正在展开你的行动… / 找林凡打听 / 看代价 / 对方不一定愿意多说 / 查看现场 / 看代价 / 花费时间 / 观察周围 / 看代价 / 花费少量时间 / 观察周围环境 / 更多办法 · 2 / 自己写",
+    "mockWhileHeld": {
+      "lines": 4,
+      "kinds": {
+        "narrator": 2,
+        "planner": 2
+      },
+      "roles": {
+        "Narrator": 2,
+        "Planner": 2
+      },
+      "statuses": {
+        "200": 3,
+        "held": 1
+      }
+    },
+    "reopened": true,
+    "afterKillTexts": "手记 / 更多 / 青石巷的威胁（导入） / 子时五刻 / 战役主线 / 展开 / 弄清青石巷里发生了什么 / 最近进展：当前目标：弄清青石巷里发生了什么 / 后续内容准备失败，请在主线面板处理后再继续准备。 / 你的选择 / surveycheckalleysurvey / 行动结果 / 成功 / 耗时 10 分钟 / d6 / 3d6 取高 / 5 / 5 / 6 / 难度 4 · 余量 +2 / ◆ 成功 / 故事 / 你检查了现场，找到一些可供继续调查的线索。 / ℹ 有一回合尚未完成 / 上次云端生成结果未知，可能已经计费。再发一次可能再次计费；原行动和已记录的骰点会保留。 / 稍后再说 / 确认再发一次 / ℹ 资料已就绪，可以继续已保留的原行动。",
+    "afterKillBanner": {
+      "turn": 1,
+      "later": 1,
+      "composer": 0
+    },
+    "mockAfterKill": {
+      "lines": 5,
+      "kinds": {
+        "narrator": 3,
+        "planner": 2
+      },
+      "roles": {
+        "Narrator": 3,
+        "Planner": 2
+      },
+      "statuses": {
+        "200": 3,
+        "held": 1,
+        "": 1
+      }
+    },
+    "mockAfterWait": {
+      "lines": 5,
+      "kinds": {
+        "narrator": 3,
+        "planner": 2
+      },
+      "roles": {
+        "Narrator": 3,
+        "Planner": 2
+      },
+      "statuses": {
+        "200": 3,
+        "held": 1,
+        "": 1
+      }
+    }
+  }
+}

@@ -74,5 +74,6 @@ export function DiceResult({ dice }: { dice: Dice }): React.JSX.Element {
 const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   die: { width: 30, height: 30, alignItems: 'center', justifyContent: 'center' },
-  toggle: { alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center' },
+  // Measured 39×48 dp on a 360 dp phone before this floor; both sides now reach 48 dp.
+  toggle: { alignSelf: 'flex-start', minHeight: 48, minWidth: 48, paddingHorizontal: 12, justifyContent: 'center' },
 });

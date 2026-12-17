@@ -13,7 +13,7 @@
  * endpoint/key/model/reasoning compatibility before saving.
  */
 import { useEffect, useState } from 'react';
-import { listApiProfiles, MODEL_PRESETS, saveConfiguredApiProfile, selectApiProfile } from '../../../profileStore';
+import { inspectApiProfiles, MODEL_PRESETS, saveConfiguredApiProfile, selectApiProfile } from '../../../profileStore';
 import { normalizeReasoningTier, type ApiProfile, type ReasoningTier } from '../../../../../src/application/llm/types';
 import { KeychainSecretStore } from '../../../secureKeyStore';
 import { FetchHttpTransport } from '../../../fetchTransport';
@@ -50,7 +50,13 @@ export interface ProfileFormState {
   setReasoningParameterSupport: (value: 'automatic' | 'unsupported') => void;
   choosePreset: (presetId: string) => void;
   clearPreset: () => void;
+  /** A stored collection that could not be read completely; replacing it needs the player's decision. */
+  damaged: { intact: number; unreadable: number; unreadableText: boolean } | null;
+  /** True after a save was refused because the stored collection is damaged. */
+  recoverPending: boolean;
   submit: (onSaved: () => void) => void;
+  confirmRecovery: (onSaved: () => void) => void;
+  cancelRecovery: () => void;
   testConnection: () => void;
 }
 
@@ -84,11 +90,16 @@ export function useProfileForm(): ProfileFormState {
   const [notice, setNotice] = useState<string | null>(null);
   const [probeBusy, setProbeBusy] = useState(false);
   const [probeResult, setProbeResult] = useState<ConnectionProbeResult | null>(null);
+  const [damaged, setDamaged] = useState<ProfileFormState['damaged']>(null);
+  const [recoverPending, setRecoverPending] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    listApiProfiles().then(items => { if (!cancelled) setSavedProfiles(items); })
-      .catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : String(e)); });
+    inspectApiProfiles().then(status => {
+      if (cancelled) return;
+      setSavedProfiles(status.profiles);
+      setDamaged(status.damaged);
+    }).catch(e => { if (!cancelled) setError(e instanceof Error ? e.message : String(e)); });
     return () => { cancelled = true; };
   }, [profile]);
 
@@ -172,7 +183,11 @@ export function useProfileForm(): ProfileFormState {
     return parsed;
   }
 
-  function submit(onSaved: () => void) {
+  /** A damaged stored collection is never replaced as a side effect of saving. */
+  const damagedFailure = (e: unknown): boolean =>
+    e instanceof Error && e.name === 'ProfileStoreError' && (e as { kind?: string }).kind === 'damaged';
+
+  function runSave(onSaved: () => void, recoverDamaged: boolean) {
     setBusy(true);
     setError(null);
     setNotice(null);
@@ -188,19 +203,41 @@ export function useProfileForm(): ProfileFormState {
           contextWindowTokens: parseOptionalPositiveInteger(contextWindowTokens, '上下文窗口'),
           maxOutputTokens: parseOptionalPositiveInteger(maxOutputTokens, '最大输出 Token'),
           reasoningDialect: reasoningParameterSupport === 'unsupported' ? 'unsupported' : undefined,
+          ...(recoverDamaged ? { recoverDamaged: true } : {}),
         }, apiKey, new KeychainSecretStore());
         setApiKey('');
         setSelectedId(saved.id);
         setName(saved.name);
         setProfile(saved);
+        setDamaged(null);
+        setRecoverPending(false);
         setNotice('已保存。密钥只存放在系统 Keychain 中。');
         onSaved();
       } catch (e) {
+        if (damagedFailure(e)) {
+          // Nothing was written. Explain what a replacement means and wait for the decision.
+          const status = await inspectApiProfiles().catch(() => null);
+          setDamaged(status?.damaged ?? { intact: 0, unreadable: 0, unreadableText: true });
+          setRecoverPending(true);
+          return;
+        }
         setError(e instanceof Error ? e.message : String(e));
       } finally {
         setBusy(false);
       }
     })();
+  }
+
+  function submit(onSaved: () => void) {
+    runSave(onSaved, false);
+  }
+
+  function confirmRecovery(onSaved: () => void) {
+    runSave(onSaved, true);
+  }
+
+  function cancelRecovery() {
+    setRecoverPending(false);
   }
 
   /**
@@ -251,8 +288,8 @@ export function useProfileForm(): ProfileFormState {
   return {
     savedProfiles, selectedId, activeId: profile?.id ?? null, name, setName, selectSaved, addProfile,
     endpoint, model, apiKey, presetId, reasoningTier, contextWindowTokens, maxOutputTokens,
-    reasoningParameterSupport, busy, error, notice, probeBusy, probeResult,
+    reasoningParameterSupport, busy, error, notice, probeBusy, probeResult, damaged, recoverPending,
     setEndpoint, setModel: updateModel, setApiKey, setReasoningTier, setContextWindowTokens,
-    setMaxOutputTokens, setReasoningParameterSupport, choosePreset, clearPreset, submit, testConnection,
+    setMaxOutputTokens, setReasoningParameterSupport, choosePreset, clearPreset, submit, confirmRecovery, cancelRecovery, testConnection,
   };
 }

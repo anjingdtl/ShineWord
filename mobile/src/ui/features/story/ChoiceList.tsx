@@ -35,9 +35,11 @@ export function ChoiceRow(props: {
   const disabled = blocked || props.disabled === true;
   const spoken = blocked
     ? `${props.title}。暂不可做：${props.cost}`
-    : props.mode === 'preview'
-      ? `${props.title}。${props.cost}。${props.marker ?? '看风险'}。点按展开，尚未执行`
-      : `${props.title}。${props.cost}。点按即执行`;
+    : props.expanded
+      ? `${props.title}。${props.cost}。已展开，点按收起，尚未执行`
+      : props.mode === 'preview'
+        ? `${props.title}。${props.cost}。${props.marker ?? '看风险'}。点按展开，尚未执行`
+        : `${props.title}。${props.cost}。点按即执行`;
   return (
     <View>
       <View style={[styles.rule, { backgroundColor: t.border.color }]} />

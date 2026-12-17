@@ -33,6 +33,8 @@ export function PlayActionArea(props: {
   disabled: boolean;
   busy: boolean;
   encounterActive: boolean;
+  /** True while the soft keyboard is up: the legal-move list yields to the field. */
+  keyboardVisible: boolean;
   intent: string;
   clarifyIntent?: string | null;
   onChangeIntent: (value: string) => void;
@@ -94,20 +96,26 @@ export function PlayActionArea(props: {
   if (props.encounterActive) {
     return (
       <View style={{ paddingHorizontal: theme.space.lg, gap: theme.space.sm }}>
-        <Text style={[typeStyle(theme, theme.type.note), { color: theme.accentOnBase }]}>这一轮你能做的</Text>
-        {operational.map(choice => (
-          <ChoiceRow
-            key={choice.id}
-            testID={`story-choice-${choice.id}`}
-            title={choice.label}
-            cost=""
-            mode="direct"
-            disabled={props.disabled || props.busy}
-            onPress={() => props.onChoose(choice)}
-          />
-        ))}
-        {!operational.length ? (
-          <Text style={note}>现在没有可以直接点的操作，写下你的行动。</Text>
+        {/* While the keyboard is up the list of legal moves steps aside so the
+            field and its submit button stay above the keyboard on short screens. */}
+        {!props.keyboardVisible ? (
+          <>
+            <Text style={[typeStyle(theme, theme.type.note), { color: theme.accentOnBase }]}>这一轮你能做的</Text>
+            {operational.map(choice => (
+              <ChoiceRow
+                key={choice.id}
+                testID={`story-choice-${choice.id}`}
+                title={choice.label}
+                cost=""
+                mode="direct"
+                disabled={props.disabled || props.busy}
+                onPress={() => props.onChoose(choice)}
+              />
+            ))}
+            {!operational.length ? (
+              <Text style={note}>现在没有可以直接点的操作，写下你的行动。</Text>
+            ) : null}
+          </>
         ) : null}
         <TextField
           value={props.intent}
@@ -121,6 +129,45 @@ export function PlayActionArea(props: {
           testID="play-composer"
         />
         <Button {...control} block testID="play-submit" label={props.busy ? '进行中…' : '提交行动'} onPress={props.onSubmitIntent} />
+      </View>
+    );
+  }
+
+  if (editing) {
+    // While writing, the editor is the whole action area: the suggestions step
+    // aside so the field, the fee note and the submit button all fit above the
+    // keyboard on a short screen (U04). Submitting puts the suggestions back.
+    return (
+      <View style={{ paddingHorizontal: theme.space.lg, gap: theme.space.sm }}>
+        <TextField
+          value={props.intent}
+          onChangeText={props.onChangeIntent}
+          multiline
+          minLines={2}
+          maxLength={MAX_LENGTH}
+          disabled={props.disabled || props.busy}
+          placeholder="你打算怎么做？"
+          tone="base"
+          hint={props.intent.length > MAX_LENGTH - 80 ? `还可输入 ${MAX_LENGTH - props.intent.length} 字` : undefined}
+          testID="play-composer"
+        />
+        <Text style={note}>联网故事，提交可能产生模型费用。提交后才会裁定结果。</Text>
+        <View style={{ flexDirection: 'row', gap: theme.space.md }}>
+          <Button
+            {...control}
+            variant="secondary"
+            testID="play-composer-cancel"
+            label="先不写了"
+            onPress={() => { Keyboard.dismiss(); setEditing(false); }}
+          />
+          <Button
+            {...control}
+            testID="play-submit"
+            label={props.busy ? '进行中…' : '提交行动'}
+            onPress={() => { Keyboard.dismiss(); setEditing(false); props.onSubmitIntent(); }}
+            style={[control.style, { flex: 1 }]}
+          />
+        </View>
       </View>
     );
   }
@@ -148,61 +195,27 @@ export function PlayActionArea(props: {
         <Text style={note}>眼下没有可以直接点的行动。写下你想做的事，或打开手记看看。</Text>
       ) : null}
 
-      {editing ? (
-        <View style={{ gap: theme.space.sm }}>
-          <TextField
-            value={props.intent}
-            onChangeText={props.onChangeIntent}
-            multiline
-            minLines={2}
-            maxLength={MAX_LENGTH}
-            disabled={props.disabled || props.busy}
-            placeholder="你打算怎么做？"
-            tone="base"
-            hint={props.intent.length > MAX_LENGTH - 80 ? `还可输入 ${MAX_LENGTH - props.intent.length} 字` : undefined}
-            testID="play-composer"
-          />
-          <Text style={note}>联网故事，提交可能产生模型费用。提交后才会裁定结果。</Text>
-          <View style={{ flexDirection: 'row', gap: theme.space.md }}>
-            <Button
-              {...control}
-              variant="secondary"
-              testID="play-composer-cancel"
-              label="先不写了"
-              onPress={() => { Keyboard.dismiss(); setEditing(false); }}
-            />
-            <Button
-              {...control}
-              testID="play-submit"
-              label={props.busy ? '进行中…' : '提交行动'}
-              onPress={props.onSubmitIntent}
-              style={[control.style, { flex: 1 }]}
-            />
-          </View>
-        </View>
-      ) : (
-        <View style={{ flexDirection: 'row', gap: theme.space.md }}>
-          {others.length ? (
-            <Button
-              {...control}
-              variant="secondary"
-              selected={all}
-              testID="guidance-all"
-              label={all ? '收起其他办法' : `更多办法 · ${others.length}`}
-              onPress={() => showAll(!all)}
-              style={[control.style, { flex: 1 }]}
-            />
-          ) : null}
+      <View style={{ flexDirection: 'row', gap: theme.space.md }}>
+        {others.length ? (
           <Button
             {...control}
             variant="secondary"
-            testID="play-write"
-            label={props.intent ? '改改我的想法' : '自己写'}
-            onPress={() => setEditing(true)}
+            selected={all}
+            testID="guidance-all"
+            label={all ? '收起其他办法' : `更多办法 · ${others.length}`}
+            onPress={() => showAll(!all)}
             style={[control.style, { flex: 1 }]}
           />
-        </View>
-      )}
+        ) : null}
+        <Button
+          {...control}
+          variant="secondary"
+          testID="play-write"
+          label={props.intent ? '改改我的想法' : '自己写'}
+          onPress={() => { setOpen(undefined); setEditing(true); }}
+          style={[control.style, { flex: 1 }]}
+        />
+      </View>
 
       {blocked.length ? (
         <>

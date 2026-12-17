@@ -1,0 +1,56 @@
+{
+  "label": "pilot-pre-cold",
+  "package": "1.3.0",
+  "versionCode": "1030000",
+  "warm": false,
+  "stressed": false,
+  "logicalProcessors": 16,
+  "hostLoadProcesses": 0,
+  "campaignsRequested": 1,
+  "continuesRequested": 3,
+  "commitsTapped": 6,
+  "traceEvents": 48,
+  "processRuns": 5,
+  "eventCounts": {
+    "app_boot_begin": 5,
+    "db_runtime_ready": 5,
+    "quay_commit": 6,
+    "quay_result": 6,
+    "quay_ready": 5,
+    "app_boot_end": 5,
+    "profile_loaded": 5,
+    "quay_shelf": 6,
+    "quay_open": 5
+  },
+  "openPairs": 5,
+  "continuePairs": 3,
+  "continuePairsNotPlayable": 0,
+  "commitToReadable": {
+    "n": 6,
+    "p50": 793.0,
+    "p95": 946.0,
+    "max": 946.0,
+    "min": 698.0
+  },
+  "continueToPlayable": {
+    "n": 3,
+    "p50": 383.0,
+    "p95": 398.0,
+    "max": 398.0,
+    "min": 341.0
+  },
+  "commitSamples": [
+    841.0,
+    842.0,
+    793.0,
+    722.0,
+    946.0,
+    698.0
+  ],
+  "continueSamples": [
+    398.0,
+    383.0,
+    341.0
+  ],
+  "quayErrors": null
+}

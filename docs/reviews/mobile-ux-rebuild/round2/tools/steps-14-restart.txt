@@ -1,0 +1,7 @@
+# After a restart both connections must still be listed.
+tapdesc 我的
+sleep 3
+tap settings-model
+sleep 3
+ids
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/43-two-connections-after-restart.png

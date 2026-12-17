@@ -1,0 +1,10 @@
+# B11/B14/B15 device attempt, step 1: import the synthetic world package.
+tapdesc 书库
+sleep 3
+ids
+texts
+tap library-import-package
+sleep 6
+ids
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/b11/01-picker.png

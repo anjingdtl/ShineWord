@@ -1,6 +1,16 @@
 # ShineWord 项目进度
 
-## 当前：V1.2.1 可玩性重启与长程修复（2026-12-15）
+## 当前：移动端第二轮交互收尾（round2，2026-12-17，V1.3.1 最终封存）
+
+入口：[docs/reviews/mobile-ux-rebuild/round2/00_README.md](docs/reviews/mobile-ux-rebuild/round2/00_README.md)。基线 `main@95162be`（V1.3.0 独立验收 FAIL），本轮未提交、未推送，历史报告与证据保留。
+
+- **最终包**：`dist/apk/debug/ShineWord-V1.3.1-debug.apk`，110,619,755 字节，SHA-256 `8CA3C8AAD8763F798A3879384D97719366B61BCB83F70A1B6FEA850D8E3E9419`，V1.3.1 / versionCode 1030100（六处一致）。
+- **修复**：U01–U07 全部落地并补回归断言（`tests/profile-store.test.cjs` 21 项、`tests/mobile-ux-round2.test.cjs` 17 项，含自写候选偏移与联网编辑区两条设备延伸修复）。`verify:core` 1511/1511；`verify:version` OK；mobile typecheck 通过；`traceTicket` 终局 457；标准账房路线最终包复跑 `decisionTaps=8 confirmations=3 forcedDialogs=0 ended=True`（零新增强制遮罩）。
+- **设备实走（隔离 emulator-5556，未卸载/未清数据）**：12 格矩阵（默认主题，键盘/自写预览/返回/五页签均 12/12）；U05 逐屏清点 `fork-at-1…5`；B14 种子世界本地快速开局（向导 2 步 → 本地基线战役）；B15 回环假服务联网回合（planner + narrator 各 1 次 200、骰式 3d6 取高 5/5/6 成功、10 分钟、故事入档；强停重开逐字回放且零新请求；挂起 narrator 强停后出现「有一回合尚未完成 / 上次云端生成结果未知」恢复条，30 s 内零新请求，无自动重放）；B13 损坏配置恢复确认。全程未调用付费模型。
+- **性能**：E1/E2 修前修后各四条件采样完成（8/8 条件无失败，`notPlayable=0`，原始样本与 `summary.md` 在 `round2/evidence/perf/`）。**E2 修后 PASS**（p95 463–1053 ms，合并 768 ms）；**E1 修后 FAIL**（p95 895–1848 ms，合并 1399 ms；修前 935–3362 / 合并 2324 ms，环境为模拟器 swiftshader + Debug 包）。详 [round2/03_PERFORMANCE.md](docs/reviews/mobile-ux-rebuild/round2/03_PERFORMANCE.md)。
+- **未闭合 / 阻断放行**：E1（见性能报告）、F1–F4 真人试玩 NOT RUN（模板未采集）、B11 小说导入准备阶段 BLOCKED、A8 美术品质 FAIL、联网 PlayScreen 在「异常/提示横幅 + 3–4 行建议」时叙事区被固定操作区挤压（版面缺口，见 `round2/04_REMAINING_RISKS.md`）。实体机、真实 TalkBack、声音/振感、其余三主题 12 格、其余故障注入仍 NOT RUN。
+
+## 历史：V1.2.1 可玩性重启与长程修复（2026-12-15）
 
 - 长档继续用 save-10；完整导出使用等价的紧凑 JSON，不生成超过原读入上限的文件。
 - 离线冒险强停恢复共用原出件队列和到期租约；回合回读不二次加载同一计划。全量工程回归 1488 通过。SQLite 定点用例在结果不变时从 33 次读取降至 26 次；没有重测 Android 提交时延，不能据此认定已达到 800 ms。

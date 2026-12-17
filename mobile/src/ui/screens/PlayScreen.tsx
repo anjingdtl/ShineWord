@@ -196,9 +196,10 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
       disabled={busy || recoveryLocked || !view || campaignActionDisabled}
       busy={busy}
       encounterActive={encounter?.status === 'active'}
+      keyboardVisible={keyboardVisible}
       intent={intent}
       clarifyIntent={controller.clarifyIntent}
-      onChangeIntent={setIntent}
+      onChangeIntent={controller.onChangeIntent}
       onSubmitIntent={() => void submit()}
       onSubmitStep={controller.submitGuidanceStep}
       onChoose={onChoose}
@@ -210,7 +211,12 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
       <PlayHeader
         title={view?.title ?? '故事'}
         clockSeconds={view?.clockSeconds ?? null}
-        onBack={() => navigation.popTo('Tabs', { screen: 'Campaigns' })}
+        onBack={() => {
+          // Back returns to wherever the player came from; only the explicit
+          // 「回到冒险」 in 更多 goes to the adventure home.
+          if (navigation.canGoBack()) navigation.goBack();
+          else navigation.popTo('Tabs', { screen: 'Campaigns' });
+        }}
         onJournal={() => openInfo('character')}
         onMore={() => setMoreOpen(true)}
         busy={busy}
@@ -284,7 +290,9 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
         turns={turns}
         goal={view?.goal ?? ''}
         busy={busy}
-        footer={scrollChoices && !keyboardVisible ? actionArea : null}
+        // The editor stays mounted while the keyboard is up: unmounting it would
+        // drop the field, its focus and the words already typed.
+        footer={scrollChoices ? actionArea : null}
       />
 
       {recoveryLocked ? (
@@ -323,7 +331,7 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
         </View>
       ) : null}
 
-      {!scrollChoices && !keyboardVisible && !recoveryLocked ? actionArea : null}
+      {!scrollChoices && !recoveryLocked ? actionArea : null}
 
       <PlayPanel
         visible={targetPickerOpen}

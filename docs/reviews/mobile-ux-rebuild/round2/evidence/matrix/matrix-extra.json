@@ -1,0 +1,1755 @@
+[
+  {
+    "dp": "360x640",
+    "font": "1.0",
+    "screenPx": 1280,
+    "journalTabs": 5,
+    "journalTabsVisible": 5,
+    "first": {
+      "question": {
+        "found": true,
+        "top": 638,
+        "bottom": 702,
+        "fullyVisible": true
+      },
+      "pledge": {
+        "found": true,
+        "top": 719,
+        "bottom": 919,
+        "fullyVisible": true
+      },
+      "reserve": {
+        "found": true,
+        "top": 936,
+        "bottom": 1136,
+        "fullyVisible": true
+      },
+      "phrase": {
+        "found": true,
+        "top": 1152,
+        "bottom": 1232,
+        "fullyVisible": true
+      },
+      "art": {
+        "found": true,
+        "top": 172,
+        "bottom": 300,
+        "fullyVisible": true
+      },
+      "hot": {
+        "controls": 6,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 40.0,
+        "minHeightId": "quay-phrase",
+        "undersized": [
+          {
+            "id": "quay-phrase",
+            "desc": "自己写",
+            "wDp": 328.0,
+            "hDp": 40.0
+          }
+        ]
+      }
+    },
+    "cabinet": {
+      "question": {
+        "found": true,
+        "top": 978,
+        "bottom": 1042,
+        "fullyVisible": true
+      },
+      "rows": 1,
+      "rowsFullyVisible": 1,
+      "firstRowId": "move-profession",
+      "secondRowId": null,
+      "secondRowFullyVisible": false,
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "write": {
+      "opened": true,
+      "keyboard": "true",
+      "words": {
+        "found": true,
+        "top": 538,
+        "bottom": 634,
+        "fullyVisible": true
+      },
+      "back": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "candidate": {
+      "rows": 2,
+      "rowsFullyVisible": 2,
+      "firstId": "move-testify",
+      "showsOwnWords": false,
+      "showsSingleAction": false,
+      "remaining": ""
+    },
+    "preview": {
+      "picked": true,
+      "confirm": {
+        "found": true,
+        "top": 719,
+        "bottom": 817,
+        "fullyVisible": true
+      },
+      "cancel": {
+        "found": true,
+        "top": 719,
+        "bottom": 821,
+        "fullyVisible": true
+      },
+      "remaining": "",
+      "hot": {
+        "controls": 8,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 4.0,
+        "minHeightId": "move-profession",
+        "undersized": [
+          {
+            "id": "move-profession",
+            "desc": "具结调底账。占一个号。一定能查出重号，但明早你得出庭说明，接不了早班差事。。先看代价。点按展开，尚未执行",
+            "wDp": 328.0,
+            "hDp": 4.0
+          }
+        ]
+      }
+    },
+    "remaining": {
+      "before": "还可办 2 件",
+      "afterCandidate": "",
+      "afterPreview": "",
+      "afterCancel": "",
+      "afterEditor": "",
+      "afterBack": ""
+    },
+    "editorClosed": true,
+    "backOnPreview": {
+      "expandedBefore": true,
+      "expandedAfter": false,
+      "stillOnStory": true
+    }
+  },
+  {
+    "dp": "360x640",
+    "font": "1.3",
+    "screenPx": 1280,
+    "journalTabs": 5,
+    "journalTabsVisible": 5,
+    "first": {
+      "question": {
+        "found": true,
+        "top": 776,
+        "bottom": 840,
+        "fullyVisible": true
+      },
+      "pledge": {
+        "found": true,
+        "top": 857,
+        "bottom": 1074,
+        "fullyVisible": true
+      },
+      "reserve": {
+        "found": true,
+        "top": 1091,
+        "bottom": 1232,
+        "fullyVisible": true
+      },
+      "phrase": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "art": {
+        "found": true,
+        "top": 180,
+        "bottom": 308,
+        "fullyVisible": true
+      },
+      "hot": {
+        "controls": 5,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "cabinet": {
+      "question": {
+        "found": true,
+        "top": 1118,
+        "bottom": 1182,
+        "fullyVisible": true
+      },
+      "rows": 1,
+      "rowsFullyVisible": 1,
+      "firstRowId": "move-profession",
+      "secondRowId": null,
+      "secondRowFullyVisible": false,
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 12.5,
+        "minHeightId": "move-profession",
+        "undersized": [
+          {
+            "id": "move-profession",
+            "desc": "具结调底账。占一个号。一定能查出重号，但明早你得出庭说明，接不了早班差事。。点按即执行",
+            "wDp": 328.0,
+            "hDp": 12.5
+          }
+        ]
+      }
+    },
+    "write": {
+      "opened": true,
+      "keyboard": "true",
+      "words": {
+        "found": true,
+        "top": 538,
+        "bottom": 634,
+        "fullyVisible": true
+      },
+      "back": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "candidate": {
+      "rows": 2,
+      "rowsFullyVisible": 2,
+      "firstId": "move-testify",
+      "showsOwnWords": false,
+      "showsSingleAction": false,
+      "remaining": ""
+    },
+    "preview": {
+      "picked": true,
+      "confirm": {
+        "found": true,
+        "top": 925,
+        "bottom": 1027,
+        "fullyVisible": true
+      },
+      "cancel": {
+        "found": true,
+        "top": 925,
+        "bottom": 1031,
+        "fullyVisible": true
+      },
+      "remaining": "",
+      "hot": {
+        "controls": 8,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 4.0,
+        "minHeightId": "move-profession",
+        "undersized": [
+          {
+            "id": "move-profession",
+            "desc": "具结调底账。占一个号。一定能查出重号，但明早你得出庭说明，接不了早班差事。。先看代价。点按展开，尚未执行",
+            "wDp": 328.0,
+            "hDp": 4.0
+          },
+          {
+            "id": "move-petition",
+            "desc": "请排队的人联署。占一个号。要让阿苇去印房递状，才能让全渡口的票都重查。。先看代价。点按展开，尚未执行",
+            "wDp": 328.0,
+            "hDp": 24.0
+          }
+        ]
+      }
+    },
+    "remaining": {
+      "before": "还可办 2 件",
+      "afterCandidate": "",
+      "afterPreview": "",
+      "afterCancel": "",
+      "afterEditor": "",
+      "afterBack": ""
+    },
+    "editorClosed": true,
+    "backOnPreview": {
+      "expandedBefore": true,
+      "expandedAfter": false,
+      "stillOnStory": true
+    }
+  },
+  {
+    "dp": "360x640",
+    "font": "2.0",
+    "screenPx": 1280,
+    "journalTabs": 5,
+    "journalTabsVisible": 5,
+    "first": {
+      "question": {
+        "found": true,
+        "top": 992,
+        "bottom": 1152,
+        "fullyVisible": true
+      },
+      "pledge": {
+        "found": true,
+        "top": 1169,
+        "bottom": 1232,
+        "fullyVisible": true
+      },
+      "reserve": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "phrase": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "art": {
+        "found": true,
+        "top": 200,
+        "bottom": 328,
+        "fullyVisible": true
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 31.5,
+        "minHeightId": "move-pledge",
+        "undersized": [
+          {
+            "id": "move-pledge",
+            "desc": "答应为阿苇保密。拿私印。查出重号再去印房，可秘密补票；当众交出她的证词就会失信。。点按即执行",
+            "wDp": 328.0,
+            "hDp": 31.5
+          }
+        ]
+      }
+    },
+    "cabinet": {
+      "question": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "rows": 0,
+      "rowsFullyVisible": 0,
+      "firstRowId": null,
+      "secondRowId": null,
+      "secondRowFullyVisible": false,
+      "hot": {
+        "controls": 3,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "write": {
+      "opened": true,
+      "keyboard": "true",
+      "words": {
+        "found": true,
+        "top": 538,
+        "bottom": 634,
+        "fullyVisible": true
+      },
+      "back": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "candidate": {
+      "rows": 1,
+      "rowsFullyVisible": 1,
+      "firstId": "move-petition",
+      "showsOwnWords": false,
+      "showsSingleAction": false,
+      "remaining": ""
+    },
+    "preview": {
+      "picked": true,
+      "confirm": {
+        "found": true,
+        "top": 915,
+        "bottom": 1036,
+        "fullyVisible": true
+      },
+      "cancel": {
+        "found": true,
+        "top": 915,
+        "bottom": 1040,
+        "fullyVisible": true
+      },
+      "remaining": "",
+      "hot": {
+        "controls": 5,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "remaining": {
+      "before": "还可办 2 件",
+      "afterCandidate": "",
+      "afterPreview": "",
+      "afterCancel": "",
+      "afterEditor": "",
+      "afterBack": ""
+    },
+    "editorClosed": true,
+    "backOnPreview": {
+      "expandedBefore": true,
+      "expandedAfter": false,
+      "stillOnStory": true
+    }
+  },
+  {
+    "dp": "360x720",
+    "font": "1.0",
+    "screenPx": 1440,
+    "journalTabs": 5,
+    "journalTabsVisible": 5,
+    "first": {
+      "question": {
+        "found": true,
+        "top": 718,
+        "bottom": 782,
+        "fullyVisible": true
+      },
+      "pledge": {
+        "found": true,
+        "top": 799,
+        "bottom": 999,
+        "fullyVisible": true
+      },
+      "reserve": {
+        "found": true,
+        "top": 1016,
+        "bottom": 1216,
+        "fullyVisible": true
+      },
+      "phrase": {
+        "found": true,
+        "top": 1232,
+        "bottom": 1334,
+        "fullyVisible": true
+      },
+      "art": {
+        "found": true,
+        "top": 172,
+        "bottom": 380,
+        "fullyVisible": true
+      },
+      "hot": {
+        "controls": 6,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "cabinet": {
+      "question": {
+        "found": true,
+        "top": 1012,
+        "bottom": 1076,
+        "fullyVisible": true
+      },
+      "rows": 2,
+      "rowsFullyVisible": 2,
+      "firstRowId": "move-profession",
+      "secondRowId": "move-inspect",
+      "secondRowFullyVisible": true,
+      "hot": {
+        "controls": 5,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 33.0,
+        "minHeightId": "move-inspect",
+        "undersized": [
+          {
+            "id": "move-inspect",
+            "desc": "查票根。占一个号。看清就能证明重号；看不清可凭回执补抄。被拒查就只能申诉，不能再查。。掷骰。点按展开，尚未执行",
+            "wDp": 328.0,
+            "hDp": 33.0
+          }
+        ]
+      }
+    },
+    "write": {
+      "opened": true,
+      "keyboard": "true",
+      "words": {
+        "found": true,
+        "top": 698,
+        "bottom": 794,
+        "fullyVisible": true
+      },
+      "back": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "candidate": {
+      "rows": 3,
+      "rowsFullyVisible": 3,
+      "firstId": "move-profession",
+      "showsOwnWords": false,
+      "showsSingleAction": false,
+      "remaining": ""
+    },
+    "preview": {
+      "picked": true,
+      "confirm": {
+        "found": true,
+        "top": 719,
+        "bottom": 817,
+        "fullyVisible": true
+      },
+      "cancel": {
+        "found": true,
+        "top": 719,
+        "bottom": 821,
+        "fullyVisible": true
+      },
+      "remaining": "",
+      "hot": {
+        "controls": 9,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 4.0,
+        "minHeightId": "move-inspect",
+        "undersized": [
+          {
+            "id": "move-inspect",
+            "desc": "查票根。占一个号。看清就能证明重号；看不清可凭回执补抄。被拒查就只能申诉，不能再查。。先看代价。点按展开，尚未执行",
+            "wDp": 328.0,
+            "hDp": 4.0
+          }
+        ]
+      }
+    },
+    "remaining": {
+      "before": "还可办 2 件",
+      "afterCandidate": "",
+      "afterPreview": "",
+      "afterCancel": "",
+      "afterEditor": "还可办 2 件",
+      "afterBack": "还可办 2 件"
+    },
+    "editorClosed": true,
+    "backOnPreview": {
+      "expandedBefore": true,
+      "expandedAfter": false,
+      "stillOnStory": true
+    }
+  },
+  {
+    "dp": "360x720",
+    "font": "1.3",
+    "screenPx": 1440,
+    "journalTabs": 5,
+    "journalTabsVisible": 5,
+    "first": {
+      "question": {
+        "found": true,
+        "top": 856,
+        "bottom": 920,
+        "fullyVisible": true
+      },
+      "pledge": {
+        "found": true,
+        "top": 937,
+        "bottom": 1154,
+        "fullyVisible": true
+      },
+      "reserve": {
+        "found": true,
+        "top": 1171,
+        "bottom": 1388,
+        "fullyVisible": true
+      },
+      "phrase": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "art": {
+        "found": true,
+        "top": 180,
+        "bottom": 388,
+        "fullyVisible": true
+      },
+      "hot": {
+        "controls": 5,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "cabinet": {
+      "question": {
+        "found": true,
+        "top": 1152,
+        "bottom": 1216,
+        "fullyVisible": true
+      },
+      "rows": 1,
+      "rowsFullyVisible": 1,
+      "firstRowId": "move-profession",
+      "secondRowId": null,
+      "secondRowFullyVisible": false,
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "write": {
+      "opened": true,
+      "keyboard": "true",
+      "words": {
+        "found": true,
+        "top": 698,
+        "bottom": 794,
+        "fullyVisible": true
+      },
+      "back": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "candidate": {
+      "rows": 2,
+      "rowsFullyVisible": 2,
+      "firstId": "move-testify",
+      "showsOwnWords": false,
+      "showsSingleAction": false,
+      "remaining": ""
+    },
+    "preview": {
+      "picked": true,
+      "confirm": {
+        "found": true,
+        "top": 592,
+        "bottom": 694,
+        "fullyVisible": true
+      },
+      "cancel": {
+        "found": true,
+        "top": 592,
+        "bottom": 698,
+        "fullyVisible": true
+      },
+      "remaining": "",
+      "hot": {
+        "controls": 7,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "remaining": {
+      "before": "还可办 2 件",
+      "afterCandidate": "",
+      "afterPreview": "",
+      "afterCancel": "",
+      "afterEditor": "",
+      "afterBack": ""
+    },
+    "editorClosed": true,
+    "backOnPreview": {
+      "expandedBefore": true,
+      "expandedAfter": false,
+      "stillOnStory": true
+    }
+  },
+  {
+    "dp": "360x720",
+    "font": "2.0",
+    "screenPx": 1440,
+    "journalTabs": 5,
+    "journalTabsVisible": 5,
+    "first": {
+      "question": {
+        "found": true,
+        "top": 992,
+        "bottom": 1152,
+        "fullyVisible": true
+      },
+      "pledge": {
+        "found": true,
+        "top": 1169,
+        "bottom": 1392,
+        "fullyVisible": true
+      },
+      "reserve": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "phrase": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "art": {
+        "found": true,
+        "top": 200,
+        "bottom": 328,
+        "fullyVisible": true
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "cabinet": {
+      "question": {
+        "found": true,
+        "top": 1324,
+        "bottom": 1392,
+        "fullyVisible": true
+      },
+      "rows": 0,
+      "rowsFullyVisible": 0,
+      "firstRowId": null,
+      "secondRowId": null,
+      "secondRowFullyVisible": false,
+      "hot": {
+        "controls": 3,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "write": {
+      "opened": true,
+      "keyboard": "true",
+      "words": {
+        "found": true,
+        "top": 698,
+        "bottom": 794,
+        "fullyVisible": true
+      },
+      "back": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "candidate": {
+      "rows": 1,
+      "rowsFullyVisible": 1,
+      "firstId": "move-petition",
+      "showsOwnWords": false,
+      "showsSingleAction": false,
+      "remaining": ""
+    },
+    "preview": {
+      "picked": true,
+      "confirm": {
+        "found": true,
+        "top": 1075,
+        "bottom": 1196,
+        "fullyVisible": true
+      },
+      "cancel": {
+        "found": true,
+        "top": 1075,
+        "bottom": 1200,
+        "fullyVisible": true
+      },
+      "remaining": "",
+      "hot": {
+        "controls": 6,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "remaining": {
+      "before": "还可办 2 件",
+      "afterCandidate": "",
+      "afterPreview": "",
+      "afterCancel": "",
+      "afterEditor": "",
+      "afterBack": ""
+    },
+    "editorClosed": true,
+    "backOnPreview": {
+      "expandedBefore": true,
+      "expandedAfter": false,
+      "stillOnStory": true
+    }
+  },
+  {
+    "dp": "390x844",
+    "font": "1.0",
+    "screenPx": 1688,
+    "journalTabs": 5,
+    "journalTabsVisible": 5,
+    "first": {
+      "question": {
+        "found": true,
+        "top": 718,
+        "bottom": 782,
+        "fullyVisible": true
+      },
+      "pledge": {
+        "found": true,
+        "top": 799,
+        "bottom": 999,
+        "fullyVisible": true
+      },
+      "reserve": {
+        "found": true,
+        "top": 1016,
+        "bottom": 1216,
+        "fullyVisible": true
+      },
+      "phrase": {
+        "found": true,
+        "top": 1232,
+        "bottom": 1334,
+        "fullyVisible": true
+      },
+      "art": {
+        "found": true,
+        "top": 172,
+        "bottom": 380,
+        "fullyVisible": true
+      },
+      "hot": {
+        "controls": 6,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "cabinet": {
+      "question": {
+        "found": true,
+        "top": 1032,
+        "bottom": 1096,
+        "fullyVisible": true
+      },
+      "rows": 3,
+      "rowsFullyVisible": 3,
+      "firstRowId": "move-profession",
+      "secondRowId": "move-inspect",
+      "secondRowFullyVisible": true,
+      "hot": {
+        "controls": 6,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 33.5,
+        "minHeightId": "move-testify",
+        "undersized": [
+          {
+            "id": "move-testify",
+            "desc": "取阿苇的具名证词。只取证，不公开。交到检票口才能补票，阿苇会停工候审。那样会违背你的承诺。。点按即执行",
+            "wDp": 358.0,
+            "hDp": 33.5
+          }
+        ]
+      }
+    },
+    "write": {
+      "opened": true,
+      "keyboard": "true",
+      "words": {
+        "found": true,
+        "top": 946,
+        "bottom": 1042,
+        "fullyVisible": true
+      },
+      "back": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "candidate": {
+      "rows": 4,
+      "rowsFullyVisible": 4,
+      "firstId": "move-inspect",
+      "showsOwnWords": false,
+      "showsSingleAction": false,
+      "remaining": ""
+    },
+    "preview": {
+      "picked": true,
+      "confirm": {
+        "found": true,
+        "top": 839,
+        "bottom": 937,
+        "fullyVisible": true
+      },
+      "cancel": {
+        "found": true,
+        "top": 839,
+        "bottom": 941,
+        "fullyVisible": true
+      },
+      "remaining": "",
+      "hot": {
+        "controls": 9,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 46.0,
+        "minHeightId": "move-petition",
+        "undersized": [
+          {
+            "id": "move-petition",
+            "desc": "请排队的人联署。占一个号。要让阿苇去印房递状，才能让全渡口的票都重查。。先看代价。点按展开，尚未执行",
+            "wDp": 358.0,
+            "hDp": 46.0
+          }
+        ]
+      }
+    },
+    "remaining": {
+      "before": "还可办 2 件",
+      "afterCandidate": "",
+      "afterPreview": "",
+      "afterCancel": "",
+      "afterEditor": "还可办 2 件",
+      "afterBack": "还可办 2 件"
+    },
+    "editorClosed": true,
+    "backOnPreview": {
+      "expandedBefore": true,
+      "expandedAfter": false,
+      "stillOnStory": true
+    }
+  },
+  {
+    "dp": "390x844",
+    "font": "1.3",
+    "screenPx": 1688,
+    "journalTabs": 5,
+    "journalTabsVisible": 5,
+    "first": {
+      "question": {
+        "found": true,
+        "top": 797,
+        "bottom": 861,
+        "fullyVisible": true
+      },
+      "pledge": {
+        "found": true,
+        "top": 878,
+        "bottom": 1095,
+        "fullyVisible": true
+      },
+      "reserve": {
+        "found": true,
+        "top": 1112,
+        "bottom": 1329,
+        "fullyVisible": true
+      },
+      "phrase": {
+        "found": true,
+        "top": 1345,
+        "bottom": 1451,
+        "fullyVisible": true
+      },
+      "art": {
+        "found": true,
+        "top": 180,
+        "bottom": 388,
+        "fullyVisible": true
+      },
+      "hot": {
+        "controls": 6,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "cabinet": {
+      "question": {
+        "found": true,
+        "top": 1054,
+        "bottom": 1118,
+        "fullyVisible": true
+      },
+      "rows": 2,
+      "rowsFullyVisible": 2,
+      "firstRowId": "move-profession",
+      "secondRowId": "move-inspect",
+      "secondRowFullyVisible": true,
+      "hot": {
+        "controls": 5,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "write": {
+      "opened": true,
+      "keyboard": "true",
+      "words": {
+        "found": true,
+        "top": 946,
+        "bottom": 1042,
+        "fullyVisible": true
+      },
+      "back": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "candidate": {
+      "rows": 3,
+      "rowsFullyVisible": 3,
+      "firstId": "move-profession",
+      "showsOwnWords": false,
+      "showsSingleAction": false,
+      "remaining": ""
+    },
+    "preview": {
+      "picked": true,
+      "confirm": {
+        "found": true,
+        "top": 875,
+        "bottom": 977,
+        "fullyVisible": true
+      },
+      "cancel": {
+        "found": true,
+        "top": 875,
+        "bottom": 981,
+        "fullyVisible": true
+      },
+      "remaining": "",
+      "hot": {
+        "controls": 9,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 4.0,
+        "minHeightId": "move-inspect",
+        "undersized": [
+          {
+            "id": "move-inspect",
+            "desc": "查票根。占一个号。看清就能证明重号；看不清可凭回执补抄。被拒查就只能申诉，不能再查。。先看代价。点按展开，尚未执行",
+            "wDp": 358.0,
+            "hDp": 4.0
+          }
+        ]
+      }
+    },
+    "remaining": {
+      "before": "还可办 2 件",
+      "afterCandidate": "",
+      "afterPreview": "",
+      "afterCancel": "",
+      "afterEditor": "还可办 2 件",
+      "afterBack": "还可办 2 件"
+    },
+    "editorClosed": true,
+    "backOnPreview": {
+      "expandedBefore": true,
+      "expandedAfter": false,
+      "stillOnStory": true
+    }
+  },
+  {
+    "dp": "390x844",
+    "font": "2.0",
+    "screenPx": 1688,
+    "journalTabs": 5,
+    "journalTabsVisible": 5,
+    "first": {
+      "question": {
+        "found": true,
+        "top": 992,
+        "bottom": 1152,
+        "fullyVisible": true
+      },
+      "pledge": {
+        "found": true,
+        "top": 1169,
+        "bottom": 1515,
+        "fullyVisible": true
+      },
+      "reserve": {
+        "found": true,
+        "top": 1532,
+        "bottom": 1640,
+        "fullyVisible": true
+      },
+      "phrase": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "art": {
+        "found": true,
+        "top": 200,
+        "bottom": 328,
+        "fullyVisible": true
+      },
+      "hot": {
+        "controls": 5,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "cabinet": {
+      "question": {
+        "found": true,
+        "top": 1248,
+        "bottom": 1408,
+        "fullyVisible": true
+      },
+      "rows": 1,
+      "rowsFullyVisible": 1,
+      "firstRowId": "move-profession",
+      "secondRowId": null,
+      "secondRowFullyVisible": false,
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "write": {
+      "opened": true,
+      "keyboard": "true",
+      "words": {
+        "found": true,
+        "top": 946,
+        "bottom": 1042,
+        "fullyVisible": true
+      },
+      "back": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "candidate": {
+      "rows": 2,
+      "rowsFullyVisible": 2,
+      "firstId": "move-testify",
+      "showsOwnWords": false,
+      "showsSingleAction": false,
+      "remaining": ""
+    },
+    "preview": {
+      "picked": true,
+      "confirm": {
+        "found": true,
+        "top": 1395,
+        "bottom": 1516,
+        "fullyVisible": true
+      },
+      "cancel": {
+        "found": true,
+        "top": 1395,
+        "bottom": 1520,
+        "fullyVisible": true
+      },
+      "remaining": "",
+      "hot": {
+        "controls": 7,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 4.0,
+        "minHeightId": "move-profession",
+        "undersized": [
+          {
+            "id": "move-profession",
+            "desc": "具结调底账。占一个号。一定能查出重号，但明早你得出庭说明，接不了早班差事。。先看代价。点按展开，尚未执行",
+            "wDp": 358.0,
+            "hDp": 4.0
+          }
+        ]
+      }
+    },
+    "remaining": {
+      "before": "还可办 2 件",
+      "afterCandidate": "",
+      "afterPreview": "",
+      "afterCancel": "",
+      "afterEditor": "",
+      "afterBack": ""
+    },
+    "editorClosed": true,
+    "backOnPreview": {
+      "expandedBefore": true,
+      "expandedAfter": false,
+      "stillOnStory": true
+    }
+  },
+  {
+    "dp": "412x915",
+    "font": "1.0",
+    "screenPx": 1830,
+    "journalTabs": 5,
+    "journalTabsVisible": 5,
+    "first": {
+      "question": {
+        "found": true,
+        "top": 718,
+        "bottom": 782,
+        "fullyVisible": true
+      },
+      "pledge": {
+        "found": true,
+        "top": 799,
+        "bottom": 999,
+        "fullyVisible": true
+      },
+      "reserve": {
+        "found": true,
+        "top": 1016,
+        "bottom": 1216,
+        "fullyVisible": true
+      },
+      "phrase": {
+        "found": true,
+        "top": 1232,
+        "bottom": 1334,
+        "fullyVisible": true
+      },
+      "art": {
+        "found": true,
+        "top": 172,
+        "bottom": 380,
+        "fullyVisible": true
+      },
+      "hot": {
+        "controls": 6,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "cabinet": {
+      "question": {
+        "found": true,
+        "top": 1032,
+        "bottom": 1096,
+        "fullyVisible": true
+      },
+      "rows": 3,
+      "rowsFullyVisible": 3,
+      "firstRowId": "move-profession",
+      "secondRowId": "move-inspect",
+      "secondRowFullyVisible": true,
+      "hot": {
+        "controls": 6,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "write": {
+      "opened": true,
+      "keyboard": "true",
+      "words": {
+        "found": true,
+        "top": 1022,
+        "bottom": 1118,
+        "fullyVisible": true
+      },
+      "back": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "candidate": {
+      "rows": 4,
+      "rowsFullyVisible": 4,
+      "firstId": "move-inspect",
+      "showsOwnWords": false,
+      "showsSingleAction": false,
+      "remaining": ""
+    },
+    "preview": {
+      "picked": true,
+      "confirm": {
+        "found": true,
+        "top": 839,
+        "bottom": 937,
+        "fullyVisible": true
+      },
+      "cancel": {
+        "found": true,
+        "top": 839,
+        "bottom": 941,
+        "fullyVisible": true
+      },
+      "remaining": "",
+      "hot": {
+        "controls": 9,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "remaining": {
+      "before": "还可办 2 件",
+      "afterCandidate": "",
+      "afterPreview": "",
+      "afterCancel": "",
+      "afterEditor": "还可办 2 件",
+      "afterBack": "还可办 2 件"
+    },
+    "editorClosed": true,
+    "backOnPreview": {
+      "expandedBefore": true,
+      "expandedAfter": false,
+      "stillOnStory": true
+    }
+  },
+  {
+    "dp": "412x915",
+    "font": "1.3",
+    "screenPx": 1830,
+    "journalTabs": 5,
+    "journalTabsVisible": 5,
+    "first": {
+      "question": {
+        "found": true,
+        "top": 737,
+        "bottom": 801,
+        "fullyVisible": true
+      },
+      "pledge": {
+        "found": true,
+        "top": 818,
+        "bottom": 1035,
+        "fullyVisible": true
+      },
+      "reserve": {
+        "found": true,
+        "top": 1052,
+        "bottom": 1269,
+        "fullyVisible": true
+      },
+      "phrase": {
+        "found": true,
+        "top": 1285,
+        "bottom": 1391,
+        "fullyVisible": true
+      },
+      "art": {
+        "found": true,
+        "top": 180,
+        "bottom": 388,
+        "fullyVisible": true
+      },
+      "hot": {
+        "controls": 6,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "cabinet": {
+      "question": {
+        "found": true,
+        "top": 1054,
+        "bottom": 1118,
+        "fullyVisible": true
+      },
+      "rows": 3,
+      "rowsFullyVisible": 3,
+      "firstRowId": "move-profession",
+      "secondRowId": "move-inspect",
+      "secondRowFullyVisible": true,
+      "hot": {
+        "controls": 6,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "write": {
+      "opened": true,
+      "keyboard": "true",
+      "words": {
+        "found": true,
+        "top": 1022,
+        "bottom": 1118,
+        "fullyVisible": true
+      },
+      "back": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "candidate": {
+      "rows": 4,
+      "rowsFullyVisible": 4,
+      "firstId": "move-inspect",
+      "showsOwnWords": false,
+      "showsSingleAction": false,
+      "remaining": ""
+    },
+    "preview": {
+      "picked": true,
+      "confirm": {
+        "found": true,
+        "top": 1007,
+        "bottom": 1109,
+        "fullyVisible": true
+      },
+      "cancel": {
+        "found": true,
+        "top": 1007,
+        "bottom": 1113,
+        "fullyVisible": true
+      },
+      "remaining": "",
+      "hot": {
+        "controls": 9,
+        "minWidthDp": 48.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 11.0,
+        "minHeightId": "move-petition",
+        "undersized": [
+          {
+            "id": "move-petition",
+            "desc": "请排队的人联署。占一个号。要让阿苇去印房递状，才能让全渡口的票都重查。。先看代价。点按展开，尚未执行",
+            "wDp": 380.0,
+            "hDp": 11.0
+          }
+        ]
+      }
+    },
+    "remaining": {
+      "before": "还可办 2 件",
+      "afterCandidate": "",
+      "afterPreview": "",
+      "afterCancel": "",
+      "afterEditor": "还可办 2 件",
+      "afterBack": "还可办 2 件"
+    },
+    "editorClosed": true,
+    "backOnPreview": {
+      "expandedBefore": true,
+      "expandedAfter": false,
+      "stillOnStory": true
+    }
+  },
+  {
+    "dp": "412x915",
+    "font": "2.0",
+    "screenPx": 1830,
+    "journalTabs": 5,
+    "journalTabsVisible": 5,
+    "first": {
+      "question": {
+        "found": true,
+        "top": 916,
+        "bottom": 1076,
+        "fullyVisible": true
+      },
+      "pledge": {
+        "found": true,
+        "top": 1093,
+        "bottom": 1439,
+        "fullyVisible": true
+      },
+      "reserve": {
+        "found": true,
+        "top": 1456,
+        "bottom": 1732,
+        "fullyVisible": true
+      },
+      "phrase": {
+        "found": true,
+        "top": 1748,
+        "bottom": 1782,
+        "fullyVisible": true
+      },
+      "art": {
+        "found": true,
+        "top": 200,
+        "bottom": 328,
+        "fullyVisible": true
+      },
+      "hot": {
+        "controls": 6,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 17.0,
+        "minHeightId": "quay-phrase",
+        "undersized": [
+          {
+            "id": "quay-phrase",
+            "desc": "自己写",
+            "wDp": 380.0,
+            "hDp": 17.0
+          }
+        ]
+      }
+    },
+    "cabinet": {
+      "question": {
+        "found": true,
+        "top": 1248,
+        "bottom": 1408,
+        "fullyVisible": true
+      },
+      "rows": 1,
+      "rowsFullyVisible": 1,
+      "firstRowId": "move-profession",
+      "secondRowId": null,
+      "secondRowFullyVisible": false,
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "write": {
+      "opened": true,
+      "keyboard": "true",
+      "words": {
+        "found": true,
+        "top": 1022,
+        "bottom": 1118,
+        "fullyVisible": true
+      },
+      "back": {
+        "found": false,
+        "top": null,
+        "bottom": null,
+        "fullyVisible": false
+      },
+      "hot": {
+        "controls": 4,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "candidate": {
+      "rows": 2,
+      "rowsFullyVisible": 2,
+      "firstId": "move-testify",
+      "showsOwnWords": false,
+      "showsSingleAction": false,
+      "remaining": ""
+    },
+    "preview": {
+      "picked": true,
+      "confirm": {
+        "found": true,
+        "top": 897,
+        "bottom": 1018,
+        "fullyVisible": true
+      },
+      "cancel": {
+        "found": true,
+        "top": 897,
+        "bottom": 1022,
+        "fullyVisible": true
+      },
+      "remaining": "",
+      "hot": {
+        "controls": 7,
+        "minWidthDp": 62.0,
+        "minWidthId": "story-journal",
+        "minHeightDp": 48.0,
+        "minHeightId": "harbor-home",
+        "undersized": []
+      }
+    },
+    "remaining": {
+      "before": "还可办 2 件",
+      "afterCandidate": "",
+      "afterPreview": "",
+      "afterCancel": "",
+      "afterEditor": "",
+      "afterBack": ""
+    },
+    "editorClosed": true,
+    "backOnPreview": {
+      "expandedBefore": true,
+      "expandedAfter": false,
+      "stillOnStory": true
+    }
+  }
+]

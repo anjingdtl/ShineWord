@@ -1,0 +1,8 @@
+# First screen after choosing the clerk identity (360x720 dp, font 1.0)
+ids
+bounds move-pledge
+bounds move-reserve
+bounds quay-phrase
+bounds quay-question
+bounds story-art
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/01-ticket.png

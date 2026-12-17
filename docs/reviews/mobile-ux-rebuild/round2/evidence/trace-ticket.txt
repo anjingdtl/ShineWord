@@ -1,0 +1,11 @@
+{"role":"clerk","terminal":50,"visited":85}
+{"role":"clerk","terminal":100,"visited":164}
+{"role":"clerk","terminal":150,"visited":249}
+{"role":"clerk","terminal":200,"visited":329}
+{"role":"clerk","count":345,"reached":[1,2,12,40,80,210],"endings":{"private":10,"public":40,"give":80,"alone":80},"terminal":210,"undiced":68,"calls":344,"forks":209,"rolls":36,"choices":{"prefixes":135,"byConsequentialCount":{"5":210}},"routeHash":"c09c9b9058b0f628710a6507afacdc90992b811af30146822e80a9df1710c507"}
+{"role":"pilot","terminal":50,"visited":85}
+{"role":"pilot","terminal":100,"visited":166}
+{"role":"pilot","terminal":150,"visited":251}
+{"role":"pilot","terminal":200,"visited":337}
+{"role":"pilot","count":412,"reached":[1,2,12,50,100,247],"endings":{"private":7,"public":40,"give":100,"alone":100},"terminal":247,"undiced":64,"calls":411,"forks":246,"rolls":48,"choices":{"prefixes":165,"byConsequentialCount":{"5":247}},"routeHash":"2b9dc466c30fa823a895ac1dd8de53ca3b6ef2fd9c46a1e1a0abfa30d3c2ff8a"}
+{"PASS":true,"undecided":180,"terminal":457,"undiced":132,"totals":{"private":17,"public":80,"give":180,"alone":180}}

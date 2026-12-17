@@ -33,6 +33,8 @@ export function SegmentedControl<T extends string>(props: {
   compact?: boolean;
   /** Horizontal scroll viewport instead of clipping on narrow screens. */
   scrollable?: boolean;
+  /** Wrap onto a second line instead of scrolling, so no segment is ever out of sight. */
+  wrap?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }): React.JSX.Element {
@@ -113,6 +115,14 @@ export function SegmentedControl<T extends string>(props: {
     props.style,
   ];
 
+  if (props.wrap) {
+    return (
+      <View style={[styles.row, styles.wrap, { gap: theme.space.xs }, chrome]}>
+        {segments}
+      </View>
+    );
+  }
+
   if (props.scrollable) {
     return (
       <View style={chrome}>
@@ -140,5 +150,6 @@ export function SegmentedControl<T extends string>(props: {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'stretch', alignSelf: 'stretch' },
+  wrap: { flexWrap: 'wrap' },
   segment: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
 });

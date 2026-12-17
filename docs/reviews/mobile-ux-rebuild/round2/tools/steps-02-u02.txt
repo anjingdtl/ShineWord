@@ -1,0 +1,17 @@
+# U02: an expanded row must not be committed by touching its title again.
+tap move-pledge
+sleep 4
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/02-counter.png
+tap move-inspect
+sleep 2
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/03-inspect-preview.png
+tap move-profession
+sleep 2
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/04-switched.png
+tap move-profession
+sleep 2
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/05-title-only.png

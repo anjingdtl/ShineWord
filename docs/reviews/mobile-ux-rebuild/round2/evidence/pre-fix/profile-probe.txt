@@ -1,0 +1,4 @@
+{"fault":"transientRead","empty":false,"before":2,"accepted":true,"after":1,"oldEndpointsPreserved":0,"reusedOriginalRef":true,"firstCredentialChanged":true,"networkRequests":0}
+{"fault":"transientRead","empty":true,"before":2,"accepted":true,"after":1,"oldEndpointsPreserved":0,"reusedOriginalRef":true,"firstCredentialChanged":false,"networkRequests":0}
+{"fault":"malformedRecord","empty":false,"before":2,"accepted":true,"after":1,"oldEndpointsPreserved":0,"reusedOriginalRef":true,"firstCredentialChanged":true,"networkRequests":0}
+{"fault":"malformedRecord","empty":true,"before":2,"accepted":true,"after":1,"oldEndpointsPreserved":0,"reusedOriginalRef":true,"firstCredentialChanged":false,"networkRequests":0}

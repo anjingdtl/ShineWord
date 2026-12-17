@@ -89,7 +89,9 @@ export function SettingsSectionScreen(): React.JSX.Element {
               <StatusBanner
                 tone="warning"
                 title="保存的模型配置读不出来"
-                message={`${profileError}。重新保存一次即可；离线故事不受影响。`}
+                // The stored error already says what is wrong and what a replacement needs;
+                // nothing here may promise that simply saving again is enough.
+                message={`${profileError.replace(/。$/, '')}。离线故事不受影响。`}
               />
             ) : null}
             <ProfileFormCard form={form} submitLabel="保存并返回" onSaved={() => nav.goBack()} />

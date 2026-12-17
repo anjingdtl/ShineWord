@@ -1,0 +1,28 @@
+-- R00-reopen
+-- R01-harbor-new
+harbor-new []
+-- R02-role-clerk
+role-clerk []
+-- R03-move-pledge
+move-pledge ['答应：不公开阿苇的名字', '还可办 2 件']
+-- R04-scroll
+-- R05-move-inspect
+move-inspect ['答应：不公开阿苇的名字', '还可办 2 件', '掷 2 枚 6 面骰，取最高。达到 4 点就成功。']
+-- R06-scroll
+-- R07-harbor-confirm
+harbor-confirm ['取最高 6 · 成功', '得到查验登记 · 得到重号证据', '还可办 1 件']
+after-roll ['move-testify']
+-- R08-scroll
+-- R09-move-petition
+move-petition ['取最高 6 · 成功', '得到查验登记 · 得到重号证据', '还可办 1 件']
+-- R10-scroll
+-- R11-harbor-confirm
+harbor-confirm ['得到排队者的联署']
+-- R12-move-appeal
+move-appeal []
+-- R13-move-private
+move-private []
+-- R14-scroll
+-- R15-harbor-confirm
+harbor-confirm ['密核补票']
+taps 8 confirms 3 end True

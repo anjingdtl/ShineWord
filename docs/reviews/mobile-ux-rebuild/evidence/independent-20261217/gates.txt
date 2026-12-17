@@ -1,0 +1,24 @@
+verify-core 0
+verify-version 0
+typecheck-mobile 0
+trace 0
+assembleDebug exit 0
+dist/apk/debug/ShineWord-V1.3.0-debug.apk sha256 5CA1AB875236B2836E46D521ED13163D7DAECD03A2E52FC0354998CBBA6EF88D bundle C47E931005100E6DBE507B3989DB37EB929E2781C5FFA90C39FC9613DEA15DFA
+mobile/android/app/build/outputs/apk/debug/app-debug.apk sha256 5CA1AB875236B2836E46D521ED13163D7DAECD03A2E52FC0354998CBBA6EF88D bundle C47E931005100E6DBE507B3989DB37EB929E2781C5FFA90C39FC9613DEA15DFA
+ℹ tests 1489
+ℹ suites 0
+ℹ pass 1489
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80227.396
+[verify:version] OK version=1.3.0 versionCode=1030000 (build 0)
+{"PASS":true,"undecided":180,"terminal":457,"undiced":132,"totals":{"private":17,"public":80,"give":180,"alone":180}}
+BUILD SUCCESSFUL in 33s
+254 actionable tasks: 8 executed, 246 up-to-date
+apksigner verify exit 0
+zipalign -c -P 16 4 exit 0
+package: name='com.shineword.app' versionCode='1030000' versionName='1.3.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'24'
+targetSdkVersion:'36'

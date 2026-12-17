@@ -127,7 +127,9 @@ test('new custom profiles require an explicit tier and keep unknown capabilities
   assert.equal(Object.hasOwn(profile, 'reasoningEffort'), false);
   assert.equal(profile.capabilities.contextWindow, undefined);
   assert.equal(profile.capabilities.maxOutputTokens, undefined);
-  assert.equal(profile.keyRef, 'llm.default');
+  // A new record never takes the legacy default slot: another connection may still own it.
+  assert.notEqual(profile.keyRef, 'llm.default');
+  assert.equal(profile.keyRef, `llm.${profile.id}`);
 
   const saved = JSON.parse(storage.data.get('shineword.api.profile.v1'));
   assert.equal(saved.reasoningTier, 'max');
@@ -258,16 +260,19 @@ test('configured save writes only keyRef to ordinary storage and allows saved ke
   const storage = memoryStorage();
   const { saveConfiguredApiProfile } = loadProfileStore(storage);
   let secret = null;
+  let ref = null;
   const secrets = {
-    async set(ref, value) { assert.equal(ref, 'llm.default'); secret = value; },
-    async get(ref) { assert.equal(ref, 'llm.default'); return secret; },
+    async set(next, value) { ref = next; secret = value; },
+    async get(next) { assert.equal(next, ref); return secret; },
   };
   await saveConfiguredApiProfile(configuredInput, ' private-key ', secrets);
   assert.equal(secret, 'private-key');
+  assert.notEqual(ref, 'llm.default');
   assert.equal(storage.data.get('shineword.api.profile.v1').includes('private-key'), false);
+  // Editing the same connection may reuse its own credential; nothing else may.
   const profile = await saveConfiguredApiProfile({ ...configuredInput, reasoningTier: 'max' }, '', secrets);
   assert.equal(profile.reasoningTier, 'max');
-  assert.equal(profile.keyRef, 'llm.default');
+  assert.equal(profile.keyRef, ref);
 });
 
 test('corrupted stored profile still fails on read but allows explicit fresh save recovery', async () => {
@@ -280,13 +285,165 @@ test('corrupted stored profile still fails on read but allows explicit fresh sav
     async get(ref) { return values.get(ref); },
   };
   const { loadApiProfile, saveConfiguredApiProfile } = loadProfileStore(storage);
+  const storedBefore = storage.data.get('shineword.api.profiles.v2');
   await assert.rejects(loadApiProfile(), /Stored API profile is invalid/);
-  const saved = await saveConfiguredApiProfile(
+  // Replacing a damaged collection is a decision, not a side effect: an unconfirmed
+  // save writes nothing at all — no record, no credential, no backup.
+  await assert.rejects(saveConfiguredApiProfile(
     { ...configuredInput, id: null, name: 'Recovered' },
+    'fresh-key',
+    secrets,
+  ), /这次没有改动任何配置/);
+  assert.equal(storage.data.get('shineword.api.profiles.v2'), storedBefore);
+  assert.equal(values.size, 0);
+  const saved = await saveConfiguredApiProfile(
+    { ...configuredInput, id: null, name: 'Recovered', recoverDamaged: true },
     'fresh-key',
     secrets,
   );
   assert.equal(saved.name, 'Recovered');
   assert.equal(values.get(saved.keyRef), 'fresh-key');
   assert.equal((await loadApiProfile()).id, saved.id);
+  // The unreadable text stays recoverable after the replacement.
+  const api = loadProfileStore(storage);
+  assert.equal(await api.loadDamagedBackup(), storedBefore);
+});
+
+const memorySecrets = () => {
+  const values = new Map();
+  return {
+    values,
+    async set(ref, value) { values.set(ref, value); },
+    async get(ref) { return values.get(ref) ?? null; },
+    async delete(ref) { values.delete(ref); },
+  };
+};
+
+test('U01 a transient read failure never becomes an empty-collection write', async () => {
+  const storage = memoryStorage();
+  const secrets = memorySecrets();
+  const api = loadProfileStore(storage);
+  const one = await api.saveConfiguredApiProfile({ ...configuredInput, id: null, name: 'one', endpoint: 'https://one.invalid/v1' }, 'key-one', secrets);
+  const two = await api.saveConfiguredApiProfile({ ...configuredInput, id: null, name: 'two', endpoint: 'https://two.invalid/v1' }, 'key-two', secrets);
+  const before = storage.data.get('shineword.api.profiles.v2');
+  const get = storage.getItem;
+  let failNext = true;
+  storage.getItem = async key => { if (failNext) { failNext = false; throw new Error('injected read fault'); } return get(key); };
+  for (const [key, recoverDamaged] of [['key-three', false], ['', false], ['key-three', true]]) {
+    failNext = true;
+    await assert.rejects(api.saveConfiguredApiProfile(
+      { ...configuredInput, id: null, name: 'three', endpoint: 'https://three.invalid/v1', recoverDamaged },
+      key,
+      secrets,
+    ), /这次没有改动任何配置/);
+  }
+  failNext = false;
+  assert.equal(storage.data.get('shineword.api.profiles.v2'), before);
+  assert.deepEqual((await api.listApiProfiles()).map(profile => profile.name).sort(), ['one', 'two']);
+  assert.equal(secrets.values.get(one.keyRef), 'key-one');
+  assert.equal(secrets.values.get(two.keyRef), 'key-two');
+  assert.equal(secrets.values.size, 2);
+});
+
+test('U01 a damaged record keeps every intact profile and never lends its credential slot', async () => {
+  const storage = memoryStorage();
+  const secrets = memorySecrets();
+  const api = loadProfileStore(storage);
+  const one = await api.saveConfiguredApiProfile({ ...configuredInput, id: null, name: 'one', endpoint: 'https://one.invalid/v1' }, 'key-one', secrets);
+  const two = await api.saveConfiguredApiProfile({ ...configuredInput, id: null, name: 'two', endpoint: 'https://two.invalid/v1' }, 'key-two', secrets);
+  const collection = JSON.parse(storage.data.get('shineword.api.profiles.v2'));
+  collection.profiles.push({ id: 'synthetic-malformed' });
+  const damagedRaw = JSON.stringify(collection);
+  storage.data.set('shineword.api.profiles.v2', damagedRaw);
+
+  await assert.rejects(api.listApiProfiles(), /Stored API profile is invalid/);
+  const status = await api.inspectApiProfiles();
+  assert.equal(status.profiles.length, 2);
+  assert.deepEqual(status.damaged, { intact: 2, unreadable: 1, unreadableText: false });
+
+  await assert.rejects(api.saveConfiguredApiProfile(
+    { ...configuredInput, id: null, name: 'three', endpoint: 'https://three.invalid/v1' },
+    'key-three',
+    secrets,
+  ), /这次没有改动任何配置/);
+  assert.equal(storage.data.get('shineword.api.profiles.v2'), damagedRaw);
+  assert.equal(secrets.values.size, 2);
+
+  const three = await api.saveConfiguredApiProfile(
+    { ...configuredInput, id: null, name: 'three', endpoint: 'https://three.invalid/v1', recoverDamaged: true },
+    'key-three',
+    secrets,
+  );
+  assert.deepEqual((await api.listApiProfiles()).map(profile => profile.name).sort(), ['one', 'three', 'two']);
+  assert.equal(await api.loadDamagedBackup(), damagedRaw);
+  assert.notEqual(three.keyRef, one.keyRef);
+  assert.notEqual(three.keyRef, two.keyRef);
+  assert.notEqual(three.keyRef, 'llm.synthetic-malformed');
+  assert.notEqual(three.keyRef, 'llm.default');
+  assert.equal(secrets.values.get(one.keyRef), 'key-one');
+  assert.equal(secrets.values.get(two.keyRef), 'key-two');
+  assert.equal(secrets.values.get(three.keyRef), 'key-three');
+  assert.equal((await api.loadApiProfile()).id, three.id);
+});
+
+test('U01 unreadable stored text is refused, then backed up before an explicit replacement', async () => {
+  const broken = '{"activeId": "x", "profiles": [';
+  const storage = memoryStorage({ 'shineword.api.profiles.v2': broken });
+  const secrets = memorySecrets();
+  const api = loadProfileStore(storage);
+  await assert.rejects(api.loadApiProfile(), /Stored API profile is invalid/);
+  await assert.rejects(api.saveConfiguredApiProfile({ ...configuredInput, id: null, name: 'fresh' }, 'key', secrets), /这次没有改动任何配置/);
+  assert.equal(storage.data.get('shineword.api.profiles.v2'), broken);
+  assert.equal(secrets.values.size, 0);
+  const saved = await api.saveConfiguredApiProfile({ ...configuredInput, id: null, name: 'fresh', recoverDamaged: true }, 'key', secrets);
+  assert.equal((await api.listApiProfiles()).length, 1);
+  assert.equal(await api.loadDamagedBackup(), broken);
+  assert.notEqual(saved.keyRef, 'llm.default');
+});
+
+test('U01 a new endpoint never borrows or overwrites another credential slot', async () => {
+  const storage = memoryStorage();
+  const secrets = memorySecrets();
+  secrets.values.set('llm.default', 'orphan-secret');
+  const api = loadProfileStore(storage);
+  const first = await api.saveConfiguredApiProfile({ ...configuredInput, id: null, name: 'first' }, 'key-first', secrets);
+  assert.notEqual(first.keyRef, 'llm.default');
+  assert.equal(first.id === 'default', false);
+  await assert.rejects(api.saveConfiguredApiProfile(
+    { ...configuredInput, id: null, name: 'second', endpoint: 'https://second.invalid/v1' }, '', secrets,
+  ), /请输入 API Key/);
+  const second = await api.saveConfiguredApiProfile(
+    { ...configuredInput, id: null, name: 'second', endpoint: 'https://second.invalid/v1' }, 'key-second', secrets,
+  );
+  assert.notEqual(second.keyRef, first.keyRef);
+  assert.equal(secrets.values.get('llm.default'), 'orphan-secret');
+  assert.equal(secrets.values.get(first.keyRef), 'key-first');
+  assert.equal(secrets.values.get(second.keyRef), 'key-second');
+  assert.equal(secrets.values.size, 3);
+});
+
+test('U01 a failed publish leaves no rotated or orphaned credential', async () => {
+  const storage = memoryStorage();
+  const secrets = memorySecrets();
+  const api = loadProfileStore(storage);
+  const first = await api.saveConfiguredApiProfile({ ...configuredInput, id: null, name: 'first' }, 'key-first', secrets);
+  const before = storage.data.get('shineword.api.profiles.v2');
+  const write = storage.setItem;
+  storage.setItem = async (key, value) => {
+    if (key === 'shineword.api.profiles.v2') throw new Error('injected write fault');
+    return write(key, value);
+  };
+  await assert.rejects(api.saveConfiguredApiProfile(
+    { ...configuredInput, id: null, name: 'second', endpoint: 'https://second.invalid/v1' }, 'key-second', secrets,
+  ), /原有配置没有被改动/);
+  assert.equal(secrets.values.size, 1);
+  assert.equal(storage.data.get('shineword.api.profiles.v2'), before);
+  await assert.rejects(api.saveConfiguredApiProfile(
+    { ...configuredInput, id: first.id, name: 'first', reasoningTier: 'max' }, 'key-rotated', secrets,
+  ), /原有配置没有被改动/);
+  assert.equal(secrets.values.get(first.keyRef), 'key-first');
+  assert.equal(secrets.values.size, 1);
+  storage.setItem = write;
+  assert.equal((await api.listApiProfiles()).length, 1);
+  assert.equal((await api.listApiProfiles())[0].reasoningTier, 'low');
 });

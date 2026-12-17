@@ -1,0 +1,10 @@
+# Continue the standard line toward an ending so the review tab can be checked.
+ids
+tap move-copy
+sleep 2
+ids
+tap harbor-confirm
+sleep 5
+ids
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/14-after-copy.png

@@ -54,11 +54,24 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   const { title: heading, read } = useReadingAnchor();
   const writing = useRef(false);
   const armedAt = useRef(0);
+  /** The version a preview was opened at; a confirm may never outlive it. */
+  const openedVersion = useRef(-1);
+  /** Only the newest history read may land; a slower earlier answer is dropped. */
+  const historyToken = useRef(0);
+  const rowBox = useRef(new Map<string, { y: number; height: number; offsetRef?: { current: number } }>());
+  /** Where the self-written editor block starts inside the column. */
+  const editY = useRef(0);
+  const columnY = useRef(0);
+  const viewport = useRef(0);
+  const scrollY = useRef(0);
   const started = useRef<number | undefined>(undefined);
   const announced = useRef(-1);
   const [page, setPage] = useState<Page>();
   const [open, setOpen] = useState<string>();
   const [openContext, setOpenContext] = useState<string>();
+  /** Whether the open preview came from typed words or from a pick in 手记. */
+  const [openKind, setOpenKind] = useState<'words' | 'pick'>('pick');
+  const [historyBusy, setHistoryBusy] = useState(false);
   const [sub, setSub] = useState<Sub>();
   const [scenes, setScenes] = useState<Scenes>();
   const [draft, setDraft] = useState('');
@@ -104,13 +117,27 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
     return () => cancelAnimationFrame(frame);
   }, [page, busy, cues, read]);
 
+  // The soft keyboard changes the window height, and the picture above the rows
+  // is sized from that height, so everything below it moves when the keyboard
+  // closes. A preview fitted while the keyboard was up was therefore measured
+  // against a layout that no longer exists, and its own confirm button ended up
+  // just below the fold. Fitting again whenever the window height moves keeps
+  // the open row and its confirm button in view.
+  useEffect(() => {
+    if (!open) return;
+    const frame = requestAnimationFrame(() => requestAnimationFrame(() => fit(open)));
+    return () => cancelAnimationFrame(frame);
+  }, [open, winH]);
+
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
       if (writing.current) return true;
       const now = live.current;
-      if (now.editing) { setEditing(false); return true; }
+      // Only the layer the player can actually see answers first: an overlay hides
+      // everything under it, so its own back must never reach the hidden preview.
+      if (now.sub) { setSub(undefined); if (now.open) reveal(now.open); return true; }
       if (now.open) { setOpen(undefined); setOpenContext(undefined); return true; }
-      if (now.sub) { setSub(undefined); return true; }
+      if (now.editing) { setEditing(false); return true; }
       return false;
     });
     return () => listener.remove();
@@ -156,6 +183,8 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       const next = await readAdventure(at);
       setOpen(undefined); setOpenContext(undefined); setSub(undefined);
       showAll(false); showBlocked(false); setEditing(false); setDraft(''); setForkNote(false);
+      // What the review tab cached belongs to the story before this decision.
+      setScenes(undefined);
       setPage(next);
     });
   }
@@ -185,13 +214,16 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
     return '看风险';
   }
 
-  function previewLines(move: MovePreview): PreviewLine[] {
+  function previewLines(move: MovePreview, step: Step, context?: string, kind: 'words' | 'pick' = 'pick'): PreviewLine[] {
     const lines: PreviewLine[] = [];
-    if (openContext) lines.push({ text: `你的原话：${openContext}` });
+    if (context) lines.push({ text: `${kind === 'words' ? '你的原话' : '你选的'}：${context}` });
     if (move.adjudication !== 'fixed') {
       lines.push({ text: move.price, tone: 'accent' });
       return lines;
     }
+    // A picked or self-written candidate names the one action it would run, so a
+    // similar-looking phrase can never stand in for an authorisation.
+    if (context) lines.push({ text: `将只做这一件：${step.title}`, tone: 'accent' });
     if (move.check) {
       lines.push({ text: `成功机会 ${Math.round(move.check.probability * 100)}%`, tone: 'accent' });
       lines.push({ text: `掷 ${move.check.diceCount} 枚 ${move.check.dieSides} 面骰，取最高。达到 ${move.check.difficulty} 点就成功。` });
@@ -203,7 +235,11 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       });
     }
     if (lastStep) lines.push({ text: '这是最后一次决定，做完故事就落幕。', tone: 'accent' });
-    if (openContext) lines.push({ text: '只做上面这一件。不同于你的想法，就再改一改。' });
+    if (context) {
+      lines.push({
+        text: kind === 'words' ? '只做上面这一件。不同于你的想法，就再改一改。' : '只会办这一件，不会连做别的。',
+      });
+    }
     return lines;
   }
 
@@ -213,27 +249,47 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
     return '就这么做';
   }
 
-  function choose(step: Step, context?: string) {
+  function choose(step: Step, context?: string, kind: 'words' | 'pick' = 'pick') {
     if (!page || writing.current) return;
     // Picking a candidate is a decision point: get the keyboard out of the way
     // so the preview and its own confirm button are both on screen.
     if (editing) Keyboard.dismiss();
     const move = byRef.get(step.candidateRef);
     if (!move) { setError('这一步现在还不能做，请重新读档。'); return; }
+    // The row that is already open only ever closes. An expanded row is never
+    // committed by touching its title again — not after switching to it from
+    // another row, and never from a self-written candidate.
+    if (open === step.candidateRef) { collapse(); return; }
     const needsPreview = !!context || move.confirm || move.adjudication !== 'fixed';
     // While one row is expanded, another row only moves the preview — even if
     // it would normally run on a single tap.
-    if (open && open !== step.candidateRef) {
+    if (open || needsPreview) {
       armedAt.current = Date.now();
-      setOpen(step.candidateRef); setOpenContext(context);
-      return;
-    }
-    if (needsPreview) {
-      armedAt.current = Date.now();
-      setOpen(step.candidateRef); setOpenContext(context);
+      openedVersion.current = page.version;
+      setOpen(step.candidateRef); setOpenContext(context); setOpenKind(kind);
+      reveal(step.candidateRef);
       return;
     }
     void commit(move);
+  }
+
+  /** Bring an expanded row and its own confirm button into view. */
+  function fit(candidateRef: string) {
+    const box = rowBox.current.get(candidateRef);
+    if (!box || !viewport.current) return;
+    // A row inside the editor block is laid out from that block, not from the
+    // column, so its own y has to be lifted by the block's offset.
+    const top = columnY.current + (box.offsetRef?.current ?? 0) + box.y;
+    const bottom = top + box.height;
+    if (bottom > scrollY.current + viewport.current - 24) {
+      ref.current?.scrollTo({ y: Math.max(0, bottom - viewport.current + 32), animated: true });
+    } else if (top < scrollY.current + 8) {
+      ref.current?.scrollTo({ y: Math.max(0, top - 16), animated: true });
+    }
+  }
+
+  function reveal(candidateRef: string) {
+    requestAnimationFrame(() => requestAnimationFrame(() => fit(candidateRef)));
   }
 
   function collapse() {
@@ -242,13 +298,25 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
 
   function openJournal(tab: JournalTab, focus?: number) {
     setSub({ kind: 'journal', tab, focus });
-    if (tab === 'review' && !scenes) void loadHistory();
+    // The cache is only as fresh as the last read, so the review tab always
+    // re-reads the committed history of this campaign and branch.
+    if (tab === 'review') void loadHistory();
   }
 
   function loadHistory() {
+    const token = ++historyToken.current;
+    setHistoryBusy(true);
     void guarded('翻开记录…', async () => {
       const session = await createLocalSession();
-      setScenes(await session.adventureHistory(at.campaignId, at.branchId));
+      const next = await session.adventureHistory(at.campaignId, at.branchId);
+      // A slower answer to an earlier read never overwrites a newer one.
+      if (token !== historyToken.current) return;
+      setScenes(next);
+    }).finally(() => {
+      // A visit made while a read was in flight is served by a fresh read, so the
+      // list can never be older than the story the player has already advanced.
+      if (token !== historyToken.current) { void loadHistory(); return; }
+      setHistoryBusy(false);
     });
   }
 
@@ -291,42 +359,68 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   const control = { disabled: !!busy, wrapLabel: true, style: { minHeight: 48 } };
   const scene = (story?.scene && KNOWN_SCENES.includes(story.scene as SceneId) ? story.scene : 'neutral') as SceneId;
   const compact = fontScale >= 1.6 || winH < 620;
-  const artHeight = compact ? 96 : story?.end ? 220 : Math.max(120, Math.min(168, Math.round(winH * 0.22)));
+  // The first screen has no result to read back, so the picture gives up height
+  // to keep both answers and the way to write your own on screen without scrolling.
+  const firstScreen = !previous && !story?.end && !page?.recoveryOnly;
+  // A short window or enlarged text gives the picture up sooner, so both answers
+  // and the way to write your own stay on the first screen without scrolling.
+  const artHeight = story?.end ? (compact ? 96 : 220)
+    : firstScreen ? (winH < 700 || fontScale >= 1.3 ? 64 : 104)
+      : compact ? 96
+        : Math.max(120, Math.min(168, Math.round(winH * 0.22)));
+  const columnGap = firstScreen || compact ? t.space.sm : t.space.md;
   const ideas = useMemo(
     () => (editing && story && page ? phraseIdeas(story, page.steps, draft) : null),
     [editing, story, page, draft],
   );
 
-  function row({ step, move }: { step: Step; move?: MovePreview }) {
-    const mode = modeFor({ step, move });
+  function row({ step, move, context, kind, offsetRef }: { step: Step; move?: MovePreview; context?: string; kind?: 'words' | 'pick'; offsetRef?: { current: number } }) {
+    // A candidate that came from words or from 手记 is always previewed first;
+    // only an ordinary row of the story may run on a single tap.
+    const mode = context ? 'preview' : modeFor({ step, move });
     const expanded = !!move && open === step.candidateRef;
     return (
-      <ChoiceRow
+      <View
         key={step.candidateRef}
-        testID={`move-${step.methodId}`}
-        title={step.title}
-        cost={step.availability === 'available' ? step.tradeoffs : step.blockers?.join('；') || '还需准备'}
-        mode={mode}
-        marker={move ? markerFor(move) : undefined}
-        expanded={expanded}
-        disabled={!!busy}
-        onPress={() => choose(step)}>
-        {move ? (
-          <InlinePreview
-            lines={previewLines(move)}
-            note="收起不会用掉机会。"
-            confirmLabel={confirmLabel(move)}
-            confirmTestID="harbor-confirm"
-            collapseTestID="harbor-cancel"
-            busy={!!busy}
-            onCollapse={collapse}
-            onConfirm={() => {
-              if (Date.now() - armedAt.current < ARM_MS) return;
-              void commit(move);
-            }}
-          />
-        ) : null}
-      </ChoiceRow>
+        onLayout={event => {
+          const box = event.nativeEvent.layout;
+          const before = rowBox.current.get(step.candidateRef);
+          rowBox.current.set(step.candidateRef, { ...box, offsetRef });
+          // A row grows when its risk opens, and only that layout knows where the
+          // confirm button really ends. Fitting here is what keeps it reachable.
+          if (open === step.candidateRef && before?.height !== box.height) fit(step.candidateRef);
+        }}>
+        <ChoiceRow
+          testID={`move-${step.methodId}`}
+          title={step.title}
+          cost={step.availability === 'available' ? step.tradeoffs : step.blockers?.join('；') || '还需准备'}
+          mode={mode}
+          marker={move ? (context ? '先看代价' : markerFor(move)) : undefined}
+          expanded={expanded}
+          disabled={!!busy}
+          onPress={() => choose(step, context, kind)}>
+          {move ? (
+            <InlinePreview
+              lines={previewLines(move, step, context, kind)}
+              note={context ? '改字会让这条预览失效。确认前不会花掉机会。' : '收起不会用掉机会。'}
+              confirmLabel={confirmLabel(move)}
+              confirmTestID="harbor-confirm"
+              collapseTestID="harbor-cancel"
+              busy={!!busy}
+              onCollapse={collapse}
+              onConfirm={() => {
+                if (Date.now() - armedAt.current < ARM_MS) return;
+                if (!page || openedVersion.current !== page.version) {
+                  collapse();
+                  setError('情况变了，请再看一次现在的办法。');
+                  return;
+                }
+                void commit(move);
+              }}
+            />
+          ) : null}
+        </ChoiceRow>
+      </View>
     );
   }
 
@@ -342,6 +436,13 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
 
   return (
     <ScreenShell bottom>
+      <View
+        style={{ flex: 1 }}
+        // An overlay owns the screen while it is open: nothing under it may be
+        // touched, and nothing under it may be reached by a screen reader.
+        pointerEvents={sub ? 'none' : 'auto'}
+        importantForAccessibility={sub ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={!!sub}>
       <StoryHeader
         location={story?.stage ?? '故事'}
         backTestID="harbor-home"
@@ -352,9 +453,14 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       <ScrollView
         ref={ref}
         keyboardShouldPersistTaps="handled"
+        onLayout={event => { viewport.current = event.nativeEvent.layout.height; }}
+        onScroll={event => { scrollY.current = event.nativeEvent.contentOffset.y; }}
+        scrollEventThrottle={32}
         contentContainerStyle={{ paddingBottom: t.space.xl, gap: t.space.md }}>
         <SceneArt scene={story?.end ? undefined : scene} height={artHeight} testID="story-art" />
-        <View style={{ paddingHorizontal: t.space.lg, gap: t.space.md }}>
+        <View
+          style={{ paddingHorizontal: t.space.lg, gap: columnGap }}
+          onLayout={event => { columnY.current = event.nativeEvent.layout.y; }}>
           {!page && !error ? <Text style={caption}>正在靠岸…</Text> : null}
           {forkNote ? (
             <StatusBanner tone="info" message="新路线已开始，原来的结局在「所有进度」里。" />
@@ -426,7 +532,10 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
                 {feedback ? <Text accessibilityLiveRegion="polite" style={caption}>{feedback}</Text> : null}
 
                 {editing ? (
-                  <View style={{ gap: t.space.md }}>
+                  <View
+                    style={{ gap: t.space.md }}
+                    testID="quay-editor-block"
+                    onLayout={event => { editY.current = event.nativeEvent.layout.y; }}>
                     {/* What the words would do sits above the field, so the
                         keyboard can never hide the only thing the player needs
                         to read while typing. */}
@@ -434,7 +543,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
                       <>
                         <Text style={note}>你的原话：{draft.trim()}</Text>
                         <Text style={note} accessibilityLiveRegion="polite">{ideas.note}</Text>
-                        {ideas.moves.map(step => row({ step, move: byRef.get(step.candidateRef) }))}
+                        {ideas.moves.map(step => row({ step, move: byRef.get(step.candidateRef), context: draft.trim(), kind: 'words', offsetRef: editY }))}
                       </>
                     ) : null}
                     <TextField
@@ -443,8 +552,9 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
                       label="你想怎么做？"
                       accessibilityLabel="你想怎么做"
                       inputStyle={{ minHeight: 48 }}
+                      autoFocus
                       value={draft}
-                      onChangeText={setDraft}
+                      onChangeText={value => { setDraft(value); if (open) collapse(); }}
                       placeholder="用自己的话说出你的打算…"
                       autoCorrect={false}
                       maxLength={240}
@@ -514,14 +624,22 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
           {error && !story ? <StatusBanner tone="error" message={error} /> : null}
         </View>
       </ScrollView>
+      </View>
 
       {sub?.kind === 'journal' && page ? (
-        <View style={[styles.overlay, { backgroundColor: t.bg.base, top: insets.top }]}>
+        <View
+          style={[styles.overlay, { backgroundColor: t.bg.base, top: insets.top }]}
+          accessibilityViewIsModal>
           <JournalView
             page={page}
             tab={sub.tab}
-            onTab={tab => setSub({ kind: 'journal', tab })}
-            onClose={() => setSub(undefined)}
+            onTab={tab => {
+              setSub({ kind: 'journal', tab });
+              // Every visit to the review tab re-reads this campaign and branch.
+              if (tab === 'review') void loadHistory();
+            }}
+            onClose={() => { setSub(undefined); if (open) reveal(open); }}
+            onShowAll={() => setSub({ kind: 'journal', tab: 'review' })}
             onPickMove={(step, context) => {
               setSub(undefined);
               choose(step, context);
@@ -530,6 +648,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
             canFork={!page.recoveryOnly && !busy}
             busy={!!busy}
             scenes={scenes}
+            loading={historyBusy}
             focusVersion={sub.focus}
             onLoadHistory={loadHistory}
           />
@@ -537,7 +656,9 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       ) : null}
 
       {sub?.kind === 'more' ? (
-        <View style={[styles.overlay, { backgroundColor: t.bg.base, top: insets.top }]}>
+        <View
+          style={[styles.overlay, { backgroundColor: t.bg.base, top: insets.top }]}
+          accessibilityViewIsModal>
           <StoryHeader
             location="更多"
             onBack={() => setSub(undefined)}

@@ -1,0 +1,23 @@
+{
+  "profile": {
+    "texts": "‹ 返回 / 模型连接 / ▲ 保存的模型配置读不出来 / Stored API profile is invalid. 已保存的模型配置中有 1 条读不出来，需要在模型连接页确认后才能替换。离线故事不受影响。 / 模型与密钥 / OpenAI 兼容端点；密钥只写入系统 Keychain / 添加 API 配置 / 配置名称 / 例如：主力模型、备用 API / DeepSeek V4.1 Flash（1M） / GLM-5.3-Flash（1M） / MiniMax M3.1 Flash（1M） / 模型端点 / https://api.example.com/v1 / 只请求你配置的端点；应用没有其他网络调用。"
+  },
+  "library": {
+    "reached": true,
+    "texts": "书库 / 把小说变成可以进入的世界 / 保存的模型配置读不出来 / 配置读不出来时无法读取书目，这不等于你一本书也没有。 / 设置模型 / 导入世界包（不需要模型） / 先玩离线故事 / 作者：ShineHe / Shine-TRPG V1.3.1 / 冒险 / 书库 / 我的",
+    "importPackage": true,
+    "importNovel": false
+  },
+  "worldPackage": {
+    "picker": "file",
+    "hub": false,
+    "texts": "‹ 返回 / Phase 9.5 synthetic QA world / 项目 · 可游玩 / 这个世界已经可以开始冒险 / 开始冒险 / 追加下一部书籍 / 构建任务 / 暂无进行中的任务 / 当前阶段已可游玩，后续资料会随探索逐步补齐。 / 项目概览 / 叙述风格 / 资料 / 三宝书 / 审查 / 世界包 / 项目管理 / 删除会连同这个项目的世界资料和存档一起移除，无法撤销。 / 删除这个项目…"
+  },
+  "novel": {
+    "entry": "hidden"
+  },
+  "save": {},
+  "opening": {
+    "libraryTexts": "书库 / 把小说变成可以进入的世界 / ✓ 已导入世界包「Phase 9.5 synthetic QA world」r1。包内不含小说原文，已校验并创建独立项目。 / 保存的模型配置读不出来 / 配置读不出来时无法读取书目，这不等于你一本书也没有。 / 设置模型 / 导入世界包（不需要模型） / 先玩离线故事 / 作者：ShineHe / Shine-TRPG V1.3.1 / 冒险 / 书库 / 我的"
+  }
+}

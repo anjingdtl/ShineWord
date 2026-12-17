@@ -1,0 +1,28 @@
+# U03: a self-written candidate must only open a preview.
+tap quay-phrase
+sleep 3
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/06-write-open.png
+text abc
+sleep 3
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/07-no-match.png
+tap move-profession
+sleep 2
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/08-candidate-preview.png
+# U06: the visible layer answers the system back first.
+ids
+tap story-journal
+sleep 3
+ids
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/09-journal-over-preview.png
+back
+sleep 2
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/10-after-one-back.png
+back
+sleep 2
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/11-after-two-back.png

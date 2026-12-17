@@ -9,7 +9,7 @@
  * (mobile-ux §03, §04「自己写、看现场、用凭据」).
  */
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { adventureObjects, evidenceIdeas } from '../../../../../src/application/campaign/adventureIdeas';
 import { useTheme } from '../../theme';
 import { typeStyle } from '../../components/typography';
@@ -33,15 +33,20 @@ export function JournalView(props: {
   tab: JournalTab;
   onTab: (tab: JournalTab) => void;
   onClose: () => void;
+  /** One tap drops the single-decision focus and shows the whole committed record. */
+  onShowAll: () => void;
   onPickMove: (step: Step, context: string) => void;
   onFork: (version: number) => void;
   canFork: boolean;
   busy: boolean;
   scenes?: Scenes;
+  /** A history read is in flight; the review tab shows nothing older than it. */
+  loading?: boolean;
   focusVersion?: number;
   onLoadHistory: () => void;
 }): React.JSX.Element {
   const { theme: t } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const { story, steps } = props.page;
   const [picked, setPicked] = useState<string[]>([]);
   const [where, setWhere] = useState('');
@@ -164,6 +169,9 @@ export function JournalView(props: {
       );
     }
     // 回看
+    if (props.loading) {
+      return <Text style={note} accessibilityLiveRegion="polite">正在翻开记录…</Text>;
+    }
     if (!props.scenes) {
       return (
         <View style={{ gap: t.space.md }}>
@@ -172,14 +180,14 @@ export function JournalView(props: {
         </View>
       );
     }
-    const rows = props.focusVersion
+    const rows = props.focusVersion != null
       ? props.scenes.filter(scene => scene.version === props.focusVersion)
       : props.scenes;
     return (
       <View style={{ gap: t.space.md }}>
         <Text style={note}>另开分支会保留原故事，不会改写已经掷出的骰点。</Text>
         {!!props.focusVersion && (
-          <Button {...control} variant="secondary" label="看完整记录" testID="quay-entire" onPress={props.onLoadHistory} />
+          <Button {...control} variant="secondary" label="看完整记录" testID="quay-entire" onPress={props.onShowAll} />
         )}
         {rows.map(entry => (
           <View key={entry.version} style={{ gap: t.space.sm }}>
@@ -219,7 +227,8 @@ export function JournalView(props: {
           options={TABS}
           value={props.tab}
           onChange={props.onTab}
-          scrollable
+          scrollable={fontScale < 1.3}
+          wrap={fontScale >= 1.3}
           testID="journal-tabs"
         />
       </View>

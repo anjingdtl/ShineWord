@@ -1,0 +1,446 @@
+[
+  {
+    "dp": "360x640",
+    "font": "1.0",
+    "screenPx": 1280,
+    "pledge": {
+      "found": true,
+      "top": 719,
+      "bottom": 919,
+      "fullyVisible": true
+    },
+    "reserve": {
+      "found": true,
+      "top": 936,
+      "bottom": 1136,
+      "fullyVisible": true
+    },
+    "phrase": {
+      "found": true,
+      "top": 1152,
+      "bottom": 1232,
+      "fullyVisible": true
+    },
+    "question": {
+      "found": true,
+      "top": 638,
+      "bottom": 702,
+      "fullyVisible": true
+    },
+    "art": {
+      "found": true,
+      "top": 172,
+      "bottom": 300,
+      "fullyVisible": true
+    },
+    "journalTabs": 5,
+    "journalTabsVisible": 5
+  },
+  {
+    "dp": "360x640",
+    "font": "1.3",
+    "screenPx": 1280,
+    "pledge": {
+      "found": false,
+      "top": null,
+      "bottom": null,
+      "fullyVisible": false
+    },
+    "reserve": {
+      "found": false,
+      "top": null,
+      "bottom": null,
+      "fullyVisible": false
+    },
+    "phrase": {
+      "found": false,
+      "top": null,
+      "bottom": null,
+      "fullyVisible": false
+    },
+    "question": {
+      "found": false,
+      "top": null,
+      "bottom": null,
+      "fullyVisible": false
+    },
+    "art": {
+      "found": false,
+      "top": null,
+      "bottom": null,
+      "fullyVisible": false
+    },
+    "journalTabs": 0,
+    "journalTabsVisible": 0
+  },
+  {
+    "dp": "360x640",
+    "font": "2.0",
+    "screenPx": 1280,
+    "pledge": {
+      "found": true,
+      "top": 1169,
+      "bottom": 1232,
+      "fullyVisible": true
+    },
+    "reserve": {
+      "found": false,
+      "top": null,
+      "bottom": null,
+      "fullyVisible": false
+    },
+    "phrase": {
+      "found": false,
+      "top": null,
+      "bottom": null,
+      "fullyVisible": false
+    },
+    "question": {
+      "found": true,
+      "top": 992,
+      "bottom": 1152,
+      "fullyVisible": true
+    },
+    "art": {
+      "found": true,
+      "top": 200,
+      "bottom": 328,
+      "fullyVisible": true
+    },
+    "journalTabs": 5,
+    "journalTabsVisible": 5
+  },
+  {
+    "dp": "360x720",
+    "font": "1.0",
+    "screenPx": 1440,
+    "pledge": {
+      "found": true,
+      "top": 799,
+      "bottom": 999,
+      "fullyVisible": true
+    },
+    "reserve": {
+      "found": true,
+      "top": 1016,
+      "bottom": 1216,
+      "fullyVisible": true
+    },
+    "phrase": {
+      "found": true,
+      "top": 1232,
+      "bottom": 1334,
+      "fullyVisible": true
+    },
+    "question": {
+      "found": true,
+      "top": 718,
+      "bottom": 782,
+      "fullyVisible": true
+    },
+    "art": {
+      "found": true,
+      "top": 172,
+      "bottom": 380,
+      "fullyVisible": true
+    },
+    "journalTabs": 5,
+    "journalTabsVisible": 5
+  },
+  {
+    "dp": "360x720",
+    "font": "1.3",
+    "screenPx": 1440,
+    "pledge": {
+      "found": true,
+      "top": 937,
+      "bottom": 1154,
+      "fullyVisible": true
+    },
+    "reserve": {
+      "found": true,
+      "top": 1171,
+      "bottom": 1388,
+      "fullyVisible": true
+    },
+    "phrase": {
+      "found": false,
+      "top": null,
+      "bottom": null,
+      "fullyVisible": false
+    },
+    "question": {
+      "found": true,
+      "top": 856,
+      "bottom": 920,
+      "fullyVisible": true
+    },
+    "art": {
+      "found": true,
+      "top": 180,
+      "bottom": 388,
+      "fullyVisible": true
+    },
+    "journalTabs": 5,
+    "journalTabsVisible": 5
+  },
+  {
+    "dp": "360x720",
+    "font": "2.0",
+    "screenPx": 1440,
+    "pledge": {
+      "found": true,
+      "top": 1169,
+      "bottom": 1392,
+      "fullyVisible": true
+    },
+    "reserve": {
+      "found": false,
+      "top": null,
+      "bottom": null,
+      "fullyVisible": false
+    },
+    "phrase": {
+      "found": false,
+      "top": null,
+      "bottom": null,
+      "fullyVisible": false
+    },
+    "question": {
+      "found": true,
+      "top": 992,
+      "bottom": 1152,
+      "fullyVisible": true
+    },
+    "art": {
+      "found": true,
+      "top": 200,
+      "bottom": 328,
+      "fullyVisible": true
+    },
+    "journalTabs": 5,
+    "journalTabsVisible": 5
+  },
+  {
+    "dp": "390x844",
+    "font": "1.0",
+    "screenPx": 1688,
+    "pledge": {
+      "found": true,
+      "top": 799,
+      "bottom": 999,
+      "fullyVisible": true
+    },
+    "reserve": {
+      "found": true,
+      "top": 1016,
+      "bottom": 1216,
+      "fullyVisible": true
+    },
+    "phrase": {
+      "found": true,
+      "top": 1232,
+      "bottom": 1334,
+      "fullyVisible": true
+    },
+    "question": {
+      "found": true,
+      "top": 718,
+      "bottom": 782,
+      "fullyVisible": true
+    },
+    "art": {
+      "found": true,
+      "top": 172,
+      "bottom": 380,
+      "fullyVisible": true
+    },
+    "journalTabs": 5,
+    "journalTabsVisible": 5
+  },
+  {
+    "dp": "390x844",
+    "font": "1.3",
+    "screenPx": 1688,
+    "pledge": {
+      "found": true,
+      "top": 878,
+      "bottom": 1095,
+      "fullyVisible": true
+    },
+    "reserve": {
+      "found": true,
+      "top": 1112,
+      "bottom": 1329,
+      "fullyVisible": true
+    },
+    "phrase": {
+      "found": true,
+      "top": 1345,
+      "bottom": 1451,
+      "fullyVisible": true
+    },
+    "question": {
+      "found": true,
+      "top": 797,
+      "bottom": 861,
+      "fullyVisible": true
+    },
+    "art": {
+      "found": true,
+      "top": 180,
+      "bottom": 388,
+      "fullyVisible": true
+    },
+    "journalTabs": 5,
+    "journalTabsVisible": 5
+  },
+  {
+    "dp": "390x844",
+    "font": "2.0",
+    "screenPx": 1688,
+    "pledge": {
+      "found": true,
+      "top": 1169,
+      "bottom": 1515,
+      "fullyVisible": true
+    },
+    "reserve": {
+      "found": true,
+      "top": 1532,
+      "bottom": 1640,
+      "fullyVisible": true
+    },
+    "phrase": {
+      "found": false,
+      "top": null,
+      "bottom": null,
+      "fullyVisible": false
+    },
+    "question": {
+      "found": true,
+      "top": 992,
+      "bottom": 1152,
+      "fullyVisible": true
+    },
+    "art": {
+      "found": true,
+      "top": 200,
+      "bottom": 328,
+      "fullyVisible": true
+    },
+    "journalTabs": 5,
+    "journalTabsVisible": 5
+  },
+  {
+    "dp": "412x915",
+    "font": "1.0",
+    "screenPx": 1830,
+    "pledge": {
+      "found": true,
+      "top": 799,
+      "bottom": 999,
+      "fullyVisible": true
+    },
+    "reserve": {
+      "found": true,
+      "top": 1016,
+      "bottom": 1216,
+      "fullyVisible": true
+    },
+    "phrase": {
+      "found": true,
+      "top": 1232,
+      "bottom": 1334,
+      "fullyVisible": true
+    },
+    "question": {
+      "found": true,
+      "top": 718,
+      "bottom": 782,
+      "fullyVisible": true
+    },
+    "art": {
+      "found": true,
+      "top": 172,
+      "bottom": 380,
+      "fullyVisible": true
+    },
+    "journalTabs": 5,
+    "journalTabsVisible": 5
+  },
+  {
+    "dp": "412x915",
+    "font": "1.3",
+    "screenPx": 1830,
+    "pledge": {
+      "found": true,
+      "top": 818,
+      "bottom": 1035,
+      "fullyVisible": true
+    },
+    "reserve": {
+      "found": true,
+      "top": 1052,
+      "bottom": 1269,
+      "fullyVisible": true
+    },
+    "phrase": {
+      "found": true,
+      "top": 1285,
+      "bottom": 1391,
+      "fullyVisible": true
+    },
+    "question": {
+      "found": true,
+      "top": 737,
+      "bottom": 801,
+      "fullyVisible": true
+    },
+    "art": {
+      "found": true,
+      "top": 180,
+      "bottom": 388,
+      "fullyVisible": true
+    },
+    "journalTabs": 5,
+    "journalTabsVisible": 5
+  },
+  {
+    "dp": "412x915",
+    "font": "2.0",
+    "screenPx": 1830,
+    "pledge": {
+      "found": true,
+      "top": 1093,
+      "bottom": 1439,
+      "fullyVisible": true
+    },
+    "reserve": {
+      "found": true,
+      "top": 1456,
+      "bottom": 1732,
+      "fullyVisible": true
+    },
+    "phrase": {
+      "found": true,
+      "top": 1748,
+      "bottom": 1782,
+      "fullyVisible": true
+    },
+    "question": {
+      "found": true,
+      "top": 916,
+      "bottom": 1076,
+      "fullyVisible": true
+    },
+    "art": {
+      "found": true,
+      "top": 200,
+      "bottom": 328,
+      "fullyVisible": true
+    },
+    "journalTabs": 5,
+    "journalTabsVisible": 5
+  }
+]

@@ -1,0 +1,23 @@
+# U01 on device: a damaged stored collection is replaced only by an explicit decision.
+tapdesc 我的
+sleep 3
+tap settings-model
+sleep 3
+ids
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/44-u01-damaged-page.png
+tapscroll profile-endpoint
+text https://example.invalid/v1
+back
+sleep 1
+tapscroll profile-model
+text custom-model
+back
+sleep 1
+tapscroll profile-apikey
+text qa-placeholder-one
+back
+sleep 1
+tapdescscroll 保存并返回
+sleep 3
+ids
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/45-u01-recovery-prompt.png

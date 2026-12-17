@@ -1,0 +1,15 @@
+# U01 on device: cancel writes nothing; the explicit confirmation keeps the intact profile.
+tapscroll profile-recover-cancel
+sleep 2
+ids
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/46-u01-recovery-cancelled.png
+tapdescscroll 保存并返回
+sleep 3
+ids
+tapscroll profile-recover-confirm
+sleep 4
+ids
+tap settings-model
+sleep 3
+ids
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/47-u01-recovered.png

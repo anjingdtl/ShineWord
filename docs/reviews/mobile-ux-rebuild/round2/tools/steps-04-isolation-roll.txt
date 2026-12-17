@@ -1,0 +1,26 @@
+# U06 isolation: a tap on the covered confirm button must not reach it.
+tap move-profession
+sleep 2
+tap story-journal
+sleep 3
+tap harbor-confirm
+sleep 3
+ids
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/12-tap-behind-overlay.png
+back
+sleep 2
+back
+sleep 2
+back
+sleep 2
+ids
+texts
+# U07: commit the dice row and measure the formula toggle.
+tap move-inspect
+sleep 2
+tap harbor-confirm
+sleep 4
+texts
+boundsdesc 看骰式
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/13-rolled.png

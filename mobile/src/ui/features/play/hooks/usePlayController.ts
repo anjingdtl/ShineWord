@@ -79,6 +79,8 @@ export interface PlayController {
   turns: TurnView[];
   intent: string;
   setIntent: (value: string) => void;
+  /** Typing rewrites the words, so any candidate bound to the previous text is dropped. */
+  onChangeIntent: (value: string) => void;
   busy: boolean;
   recovery: PlayRecovery | null;
   recoverTurn: () => Promise<void>;
@@ -126,6 +128,11 @@ export function usePlayController(): PlayController {
   const [clarify, setClarify] = useState<{ text: string; branch: string; version: number } | null>(null);
   const clarifyIntent = clarify && clarify.branch === branchId && clarify.version === projection?.stateVersion
     && clarify.text === intent.trim() ? clarify.text : null;
+  /** Rewriting the words unbinds whatever candidate the previous wording had matched. */
+  const onChangeIntent = (value: string): void => {
+    setIntent(value);
+    setClarify(null);
+  };
   const [busy, setBusy] = useState(false);
   const [recovery, setRecovery] = useState<PlayRecovery | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -842,6 +849,7 @@ export function usePlayController(): PlayController {
     clarifyIntent,
     intent,
     setIntent,
+    onChangeIntent,
     busy,
     recovery,
     recoverTurn,

@@ -1,0 +1,19 @@
+# U05: the anchor opens one decision; one tap on the full record shows every step.
+tap quay-cause
+sleep 3
+countid fork-at-
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/19-review-focused.png
+tap quay-entire
+sleep 2
+countid fork-at-
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/20-review-all.png
+back
+sleep 2
+# A fresh run on the first decision screen, for the screen x font matrix.
+tap quay-replay
+sleep 6
+ids
+texts
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/21-fresh-ticket.png

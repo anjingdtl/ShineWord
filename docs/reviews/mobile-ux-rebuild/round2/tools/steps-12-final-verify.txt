@@ -1,0 +1,39 @@
+# Final build: U02, U03 and U06 on a fresh run, from the first decision screen.
+sleep 3
+ids
+tap harbor-continue
+sleep 6
+ids
+tap move-pledge
+sleep 4
+tap move-inspect
+sleep 2
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/30-u02-inspect-preview.png
+tap move-profession
+sleep 2
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/31-u02-switched.png
+tap move-profession
+sleep 2
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/32-u02-title-only.png
+texts
+tap quay-phrase
+sleep 3
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/33-u03-write-open.png
+text abc
+sleep 3
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/34-u03-no-match.png
+tap move-profession
+sleep 2
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/35-u03-candidate-preview.png
+tap story-journal
+sleep 3
+tap harbor-confirm
+sleep 2
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/36-u06-tap-behind.png
+back
+sleep 2
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/37-u06-after-one-back.png
+back
+sleep 2
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/38-u06-after-two-back.png
+texts

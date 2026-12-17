@@ -1,0 +1,9 @@
+step move-pledge : one tap
+step move-inspect : preview + confirm
+step move-copy : preview + confirm
+step move-appeal : one tap
+step move-private : preview + confirm
+campaign 1 : ended=True
+step move-pledge : one tap
+left one campaign open for the continue samples
+continues requested=3 landed=3

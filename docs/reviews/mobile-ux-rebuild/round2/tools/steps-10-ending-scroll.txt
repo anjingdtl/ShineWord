@@ -1,0 +1,8 @@
+# Is the last button of the ending page reachable, and can the page scroll?
+bounds quay-replay
+bounds ending-art
+swipe 360 1000 360 400 400
+sleep 2
+bounds quay-replay
+bounds ending-art
+shot docs/reviews/mobile-ux-rebuild/round2/evidence/device/22-ending-scrolled.png
