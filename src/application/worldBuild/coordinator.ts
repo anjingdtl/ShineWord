@@ -51,6 +51,11 @@ import {
   TokenDensityCalibrator,
   DEFAULT_EXTRACTION_DENSITY,
 } from './analysisBatchPlanner';
+import {
+  createAgentWorkingMemory,
+  serializeWorkingMemory,
+  updateWorkingMemoryFromExtraction,
+} from './txtDocumentAgent';
 import { frozenConfigIdentity, reviveRunConfig, revivePlanState, type FrozenRunConfig, type RunPlanState } from './runConfig';
 import type { GroupExtractionResult, GroupSegmentInput, LlmGroupExtractor } from '../world/llmGroupExtractor';
 import { deriveSafetyMargin } from '../context/modelEnvelope';
@@ -774,6 +779,12 @@ export async function executeRun(deps: CoordinatorDeps, runId: string): Promise<
     }
   }
 
+  // Rolling compacted working memory for windowed multi-step extraction:
+  // initialized synchronously here so leaseTimer starts immediately without
+  // extra SQLite awaits ahead of the first heartbeat.
+  const agentWorkingMemory = createAgentWorkingMemory();
+  let agentMemorySeeded = false;
+
   // Worker count: profile-configured 1-4 (default 3), TPM-capped (§6).
   let windowedPromptTokens = 0;
   if (!resident) {
@@ -1250,12 +1261,32 @@ export async function executeRun(deps: CoordinatorDeps, runId: string): Promise<
           }));
           const checkpointId = `job-extract-request-${requestHash}`;
           const checkpoint = await deps.worldStore.getJob(run.worldId, checkpointId);
+          if (!agentMemorySeeded) {
+            agentMemorySeeded = true;
+            const persisted = await deps.worldStore.listEntities(run.worldId).catch(() => []);
+            if (persisted.length > 0) {
+              updateWorkingMemoryFromExtraction(
+                agentWorkingMemory,
+                {
+                  entities: persisted.map(entity => ({
+                    entityKey: entity.name,
+                    type: entity.type,
+                    name: entity.name,
+                    aliases: entity.aliases,
+                  })),
+                },
+                { label: '已入库实体' },
+              );
+            }
+          }
+          const agentMemorySummary = serializeWorkingMemory(agentWorkingMemory, 1_200) || undefined;
           const makeRequest = async (elastic?: ElasticReserve): Promise<GroupExtractionResult> =>
             deps.groupExtractor!.extract({
               unitId: unit.unitId, segments, worldId: run.worldId,
               ...(elastic ? { reserveTokensOverride: elastic.reserveTokensOverride, reasoningUsageFeedback: elastic.reasoningUsageFeedback } : {}),
               route: route ?? undefined,
               focusSummary: registrySummary,
+              agentMemorySummary,
             });
           const cached = checkpoint?.status === 'done' && checkpoint.contentHash === requestHash
             && checkpoint.extractorVersion === compatibility && checkpoint.resultJson
@@ -1276,6 +1307,14 @@ export async function executeRun(deps: CoordinatorDeps, runId: string): Promise<
           guard: { runId, unitId: unit.unitId, inputHash: unit.inputHash,
             sourceSnapshotHash: run.sourceSnapshotHash, fencingToken }, route, requestCheckpoint, partialChunkIds, renewLease: confirmLeaseAfterRequest,
         });
+        if (!resident) {
+          const titleLookup = new Map(chapters.map(ch => [mirrorSourceId(sourceOrdinal, ch.chapterId), ch.title]));
+          const coveredTitles = [...new Set(pendingChunks.map(ch => titleLookup.get(ch.chapterId) ?? ch.chapterId))];
+          const windowLabel = coveredTitles.length <= 2
+            ? coveredTitles.join(' / ')
+            : `${coveredTitles[0]}..${coveredTitles[coveredTitles.length - 1]}`;
+          updateWorkingMemoryFromExtraction(agentWorkingMemory, group, { label: windowLabel });
+        }
         const unitInputTokens = pendingChunks.reduce((sum, chunk) => sum + Math.ceil(chunk.charCount), 0);
         recordCalibrationSample(group, pendingChunks.length, unitInputTokens);
         completedGroups += 1;

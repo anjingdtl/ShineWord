@@ -13,6 +13,7 @@ import { normalizeReasoningTier, type ReasoningDialect, type ReasoningTier } fro
 import { reasoningDialectForModel, REASONING_POLICY_VERSION, resolveReasoningPolicy } from '../llm/reasoningPolicy';
 import type { LlmRequestKind } from '../llm/types';
 import { DEFAULT_OUTPUT_DEMANDS } from '../llm/requestDemands';
+import { resolveProfileCapabilitiesWithDefaults } from '../llm/modelCapabilityDefaults';
 import type { ModelBudget } from './groupPlanner';
 
 export const RUN_CONFIG_VERSION = 'run-config-2';
@@ -103,7 +104,8 @@ export function freezeRunConfig(
     contextWindowSource?: 'declared' | 'probed' | 'fallback';
   } = {},
 ): FrozenRunConfig {
-  const maxOutputTokens = profile.capabilities.maxOutputTokens;
+  const resolvedCaps = resolveProfileCapabilitiesWithDefaults(profile);
+  const maxOutputTokens = resolvedCaps.maxOutputTokens;
   if (typeof maxOutputTokens !== 'number' || !Number.isInteger(maxOutputTokens) || maxOutputTokens < 1) {
     throw new Error('World Build requires a declared positive model maxOutputTokens capability.');
   }

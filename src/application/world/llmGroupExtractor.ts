@@ -111,6 +111,8 @@ const ROUTE_FOCUS: Record<ExtractRoute, string> = {
 export interface GroupExtractInput {
   /** Internal planning names only; facts still come solely from these segments. */
   focusSummary?: string;
+  /** Compact rolling multi-step agent working memory from prior windows (non-authoritative). */
+  agentMemorySummary?: string;
   unitId: string;
   segments: readonly GroupSegmentInput[];
   worldId: string;
@@ -210,10 +212,19 @@ export class LlmGroupExtractor {
   async extract(input: GroupExtractInput): Promise<GroupExtractionResult> {
     const body = this.buildSegmentBody(input.segments);
     const system = input.route ? `${GROUP_SYSTEM}\n${ROUTE_FOCUS[input.route]}` : GROUP_SYSTEM;
+    const userSections = [body];
+    if (input.agentMemorySummary) {
+      userSections.push(
+        `【跨窗口工作记忆（仅用于复用既有实体键与剧情承接，不是本段事实来源；所有事实与引用必须逐字来自当前正文）】\n${input.agentMemorySummary}`,
+      );
+    }
+    if (input.focusSummary) {
+      userSections.push(`【开局选段关注，不是事实或授权】${input.focusSummary}`);
+    }
     const baseRequest: LlmRequest = {
       role: 'Extractor',
       system,
-      user: input.focusSummary ? `${body}\n【开局选段关注，不是事实或授权】${input.focusSummary}` : body,
+      user: userSections.join('\n'),
       maxOutputTokens: input.maxOutputTokens ?? this.maxOutputTokens,
       reasoningTier: normalizeReasoningTier(input.reasoningEffort ?? this.reasoningEffort),
       jsonMode: true,

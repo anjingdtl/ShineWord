@@ -115,19 +115,23 @@ export function StoryTheater({
           onPress={skip}
           style={{
             position: 'absolute',
-            top: 0,
-            left: 0,
-            bottom: 0,
-            right: 0,
+            right: 12,
+            bottom: 8,
             minHeight: 48,
-            justifyContent: 'flex-end',
-            alignItems: 'flex-end',
+            minWidth: 48,
+            paddingHorizontal: 14,
+            justifyContent: 'center',
+            alignItems: 'center',
+            backgroundColor: t.stage.hudBackdrop,
+            borderRadius: t.radius.pill,
+            borderWidth: 1,
+            borderColor: t.accentOnBase,
           }}
         >
           <Text
             style={[
               typeStyle(t, t.type.note),
-              { backgroundColor: t.stage.hudBackdrop, color: t.text.primary, padding: 8 },
+              { color: t.text.primary },
             ]}
           >
             轻点快进 »

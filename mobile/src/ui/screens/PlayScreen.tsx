@@ -30,7 +30,7 @@ import { TextField } from '../components/TextField';
 import { typeStyle } from '../components/typography';
 import { CampaignProgressCard, useCampaignProgress } from '../features/play/CampaignProgressCard';
 import { NarrativeFeed } from '../features/play/NarrativeFeed';
-import { PlayHeader } from '../features/play/PlayHeader';
+import { formatWorldClock, PlayHeader } from '../features/play/PlayHeader';
 import { PlayActionArea } from '../features/play/PlayActionArea';
 import { GameInfoPanel } from '../features/play/panels/GameInfoPanel';
 import { PlayPanel } from '../features/play/panels/PlayPanel';
@@ -111,6 +111,9 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
   const [targetPickerOpen, setTargetPickerOpen] = useState(false);
   const [scenePickerOpen, setScenePickerOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [moreAction, setMoreAction] = useState<'short' | 'long' | 'export' | 'rewind' | null>(null);
+  const [rewoundBranch, setRewoundBranch] = useState<{ branchId: string; stateVersion: number } | null>(null);
+  useEffect(() => { setRewoundBranch(null); }, [branchId]);
   const [progressExpanded, setProgressExpanded] = useState(false);
   const [goalDraft, setGoalDraft] = useState<string | null>(null);
   /** An unknown-outcome replan needs its own explicit authorisation, in place. */
@@ -493,12 +496,54 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
             hideActions
           />
           <ScrollView contentContainerStyle={{ padding: theme.space.lg, gap: theme.space.md }}>
+            {busy && !moreAction ? (
+              <View testID="more-turn-busy">
+                <StatusBanner tone="info" message="当前有行动正在结算，结算完成后可执行休息、导出或回退。" />
+              </View>
+            ) : null}
+            {notice ? (
+              <View testID="more-notice">
+                <StatusBanner tone="info" message={notice} />
+              </View>
+            ) : null}
+            {error ? (
+              <View testID="more-error">
+                <StatusBanner tone="error" title="操作未完成" message={error} />
+              </View>
+            ) : null}
             <Card>
               <SectionHeader title="休息与存档" subtitle="休息会推进世界时间" />
               <View style={{ gap: theme.space.sm, marginTop: theme.space.sm }}>
-                <Button {...control} variant="secondary" label="短休" onPress={() => controller.rest('short')} testID="menu-short-rest" />
-                <Button {...control} variant="secondary" label="长休" onPress={() => controller.rest('long')} testID="menu-long-rest" />
-                <Button {...control} variant="secondary" label={busy ? '处理中…' : '导出存档'} onPress={controller.exportSave} testID="menu-export-save" />
+                <Button
+                  {...control}
+                  variant="secondary"
+                  label={moreAction === 'short' ? '短休中…' : '短休'}
+                  onPress={() => {
+                    setMoreAction('short');
+                    void controller.rest('short').finally(() => setMoreAction(null));
+                  }}
+                  testID="menu-short-rest"
+                />
+                <Button
+                  {...control}
+                  variant="secondary"
+                  label={moreAction === 'long' ? '长休中…' : '长休'}
+                  onPress={() => {
+                    setMoreAction('long');
+                    void controller.rest('long').finally(() => setMoreAction(null));
+                  }}
+                  testID="menu-long-rest"
+                />
+                <Button
+                  {...control}
+                  variant="secondary"
+                  label={moreAction === 'export' ? '导出中…' : '导出存档'}
+                  onPress={() => {
+                    setMoreAction('export');
+                    void controller.exportSave().finally(() => setMoreAction(null));
+                  }}
+                  testID="menu-export-save"
+                />
               </View>
             </Card>
 
@@ -507,14 +552,40 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
               <Text style={[typeStyle(theme, theme.type.cost), { color: theme.onRaised.secondary, marginTop: theme.space.xs }]}>
                 回退会从上一状态版本「新建一条分支」，当前分支与其历史完整保留，可随时切回。
               </Text>
-              <Button
-                {...control}
-                variant="secondary"
-                label={busy ? '回退中…' : `回退到上一状态（v${(view?.stateVersion ?? 1) - 1}）`}
-                onPress={controller.rewind}
-                disabled={busy || (view?.stateVersion ?? 0) <= 0}
-                testID="menu-rewind"
-              />
+              <View style={{ gap: theme.space.sm, marginTop: theme.space.sm }}>
+                <Button
+                  {...control}
+                  variant="secondary"
+                  label={
+                    moreAction === 'rewind'
+                      ? '回退中…'
+                      : (view?.stateVersion ?? 0) > 0
+                        ? `回退到上一状态（v${(view?.stateVersion ?? 1) - 1}）`
+                        : '暂无可回退的历史版本'
+                  }
+                  onPress={() => {
+                    setMoreAction('rewind');
+                    void controller.rewind()
+                      .then(created => { if (created) setRewoundBranch(created); })
+                      .finally(() => setMoreAction(null));
+                  }}
+                  disabled={busy || (view?.stateVersion ?? 0) <= 0}
+                  testID="menu-rewind"
+                />
+                {rewoundBranch ? (
+                  <Button
+                    {...control}
+                    label={`切换到新分支（v${rewoundBranch.stateVersion}）`}
+                    onPress={() => {
+                      const target = rewoundBranch;
+                      setMoreOpen(false);
+                      setRewoundBranch(null);
+                      navigation.replace('Play', { campaignId, branchId: target.branchId });
+                    }}
+                    testID="menu-open-rewound-branch"
+                  />
+                ) : null}
+              </View>
             </Card>
 
             <Card>
@@ -522,6 +593,11 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
               <Text style={[typeStyle(theme, theme.type.cost), { color: theme.onRaised.primary }]}>
                 {`状态版本：v${view?.stateVersion ?? '–'} · 世界包：r${view?.packageRevision ?? '–'}`}
               </Text>
+              {view?.clockSeconds != null ? (
+                <Text style={[typeStyle(theme, theme.type.cost), { color: theme.onRaised.primary }]}>
+                  {`世界时间：${formatWorldClock(worldTheme.id, view.clockSeconds)}`}
+                </Text>
+              ) : null}
               <Text style={[typeStyle(theme, theme.type.cost), { color: theme.onRaised.primary }]}>
                 {`主题：${worldTheme.label}`}
               </Text>

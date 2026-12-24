@@ -2,17 +2,16 @@ import type { ApiProfile } from '../llm/types';
 import { normalizeReasoningTier } from '../llm/types';
 import { reasoningDialectForModel, REASONING_POLICY_VERSION, resolveReasoningPolicy } from '../llm/reasoningPolicy';
 import { DEFAULT_OUTPUT_DEMANDS } from '../llm/requestDemands';
+import { resolveProfileCapabilitiesWithDefaults } from '../llm/modelCapabilityDefaults';
 import type { ModelBudget } from './groupPlanner';
 
 export const DEFAULT_CONTENT_OUTPUT_TOKENS = 16_384;
 
 /** Resolve one frozen run's group-planning output and world-extract reserve. */
 export function modelBudgetFromProfile(profile: ApiProfile): ModelBudget {
-  const contextWindowTokens = profile.capabilities.contextWindow;
-  const capabilityMax = profile.capabilities.maxOutputTokens;
-  if (contextWindowTokens === undefined) {
-    throw new Error('Profile contextWindow is unknown (capability-source governance): declare it in the provider profile.');
-  }
+  const resolvedCaps = resolveProfileCapabilitiesWithDefaults(profile);
+  const contextWindowTokens = resolvedCaps.contextWindow;
+  const capabilityMax = resolvedCaps.maxOutputTokens;
   if (!Number.isInteger(contextWindowTokens) || contextWindowTokens < 1) {
     throw new Error('Profile contextWindow must be a positive integer.');
   }

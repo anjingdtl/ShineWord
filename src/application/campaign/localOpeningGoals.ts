@@ -45,7 +45,11 @@ export function localOpeningGoals(input: OpeningGoalSuggestionInput): string[] {
     ? fit(text => `查明${text}的来龙去脉`, '查明'.length, '的来龙去脉'.length, core)
     : '查明开局事件的来龙去脉';
   goals.push(investigate);
-  const character = (input.characterNames.find(name => name.trim().length > 0) ?? '').trim();
+  const selfName = (input.playerName ?? '').trim().toLowerCase();
+  const character = (input.characterNames.find(name => {
+    const clean = name.trim();
+    return clean.length > 0 && clean.toLowerCase() !== selfName;
+  }) ?? '').trim();
   const ally = character
     ? fit(text => `与${text}结盟，改善处境`, '与'.length, '结盟，改善处境'.length, character)
     : (input.locationName?.trim()

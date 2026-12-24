@@ -5,6 +5,7 @@ import { resolveModelCapabilities } from '../llm/capabilityResolver';
 import { planLlmRequest } from '../llm/requestBudgetKernel';
 import { DEFAULT_OUTPUT_DEMANDS } from '../llm/requestDemands';
 import { reasoningDialectForModel } from '../llm/reasoningPolicy';
+import { resolveProfileCapabilitiesWithDefaults } from '../llm/modelCapabilityDefaults';
 import { estimateTokens } from './groupPlanner';
 
 export interface WorldBuildRequestGovernance {
@@ -45,12 +46,13 @@ export interface GovernWorldBuildRequestInput {
  */
 export function governWorldBuildRequest(input: GovernWorldBuildRequestInput): LlmRequest {
   const { profile } = input.governance;
-  const contextWindowTokens = profile.capabilities.contextWindow;
-  const modelMaxOutputTokens = profile.capabilities.maxOutputTokens;
-  if (!Number.isInteger(contextWindowTokens) || (contextWindowTokens ?? 0) < 1) {
+  const resolvedCaps = resolveProfileCapabilitiesWithDefaults(profile);
+  const contextWindowTokens = resolvedCaps.contextWindow;
+  const modelMaxOutputTokens = resolvedCaps.maxOutputTokens;
+  if (!Number.isInteger(contextWindowTokens) || contextWindowTokens < 1) {
     throw new Error('World Build requires a known context window capability.');
   }
-  if (!Number.isInteger(modelMaxOutputTokens) || (modelMaxOutputTokens ?? 0) < 1) {
+  if (!Number.isInteger(modelMaxOutputTokens) || modelMaxOutputTokens < 1) {
     throw new Error('World Build requires a known model maxOutputTokens capability.');
   }
 

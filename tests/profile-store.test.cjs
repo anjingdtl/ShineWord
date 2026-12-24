@@ -26,6 +26,9 @@ function loadProfileStore(storage) {
     if (request.endsWith('/application/llm/profileMigration')) {
       return require('../dist/application/llm/profileMigration');
     }
+    if (request.endsWith('/application/llm/modelCapabilityDefaults')) {
+      return require('../dist/application/llm/modelCapabilityDefaults');
+    }
     return nativeRequire(request);
   };
   profileModule._compile(compiled, filename);
@@ -115,7 +118,7 @@ for (const tier of ['low', 'high', 'max']) {
   });
 }
 
-test('new custom profiles require an explicit tier and keep unknown capabilities absent', async () => {
+test('new custom profiles require an explicit tier and default to 1M context plus model-matched maxOutputTokens', async () => {
   const storage = memoryStorage();
   const { saveApiProfile } = loadProfileStore(storage);
   const profile = await saveApiProfile({
@@ -125,8 +128,8 @@ test('new custom profiles require an explicit tier and keep unknown capabilities
   });
   assert.equal(profile.reasoningTier, 'max');
   assert.equal(Object.hasOwn(profile, 'reasoningEffort'), false);
-  assert.equal(profile.capabilities.contextWindow, undefined);
-  assert.equal(profile.capabilities.maxOutputTokens, undefined);
+  assert.equal(profile.capabilities.contextWindow, 1_048_576);
+  assert.equal(profile.capabilities.maxOutputTokens, 65_536);
   // A new record never takes the legacy default slot: another connection may still own it.
   assert.notEqual(profile.keyRef, 'llm.default');
   assert.equal(profile.keyRef, `llm.${profile.id}`);
@@ -134,8 +137,19 @@ test('new custom profiles require an explicit tier and keep unknown capabilities
   const saved = JSON.parse(storage.data.get('shineword.api.profile.v1'));
   assert.equal(saved.reasoningTier, 'max');
   assert.equal(Object.hasOwn(saved, 'reasoningEffort'), false);
-  assert.equal(Object.hasOwn(saved.capabilities, 'contextWindow'), false);
-  assert.equal(Object.hasOwn(saved.capabilities, 'maxOutputTokens'), false);
+  assert.equal(saved.capabilities.contextWindow, 1_048_576);
+  assert.equal(saved.capabilities.maxOutputTokens, 65_536);
+
+  // DeepSeek custom/case-variant wire IDs inherit 1M context and 384K output automatically.
+  const deepseekCustom = await saveApiProfile({
+    id: null,
+    endpoint: 'https://api.minimaxi.com/v1',
+    model: 'DeepSeek-Flash',
+    reasoningTier: 'low',
+  });
+  assert.equal(deepseekCustom.capabilities.contextWindow, 1_048_576);
+  assert.equal(deepseekCustom.capabilities.maxOutputTokens, 393_216);
+  assert.equal(deepseekCustom.reasoningDialect, 'deepseek');
 });
 
 test('preset save keeps preset capabilities but the explicit user tier wins', async () => {

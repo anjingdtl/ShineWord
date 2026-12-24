@@ -18,6 +18,7 @@ import { MODEL_PRESETS, presetById } from '../../../profileStore';
 import type { ProfileFormState } from './useProfileForm';
 import { reasoningDialectForModel } from '../../../../../src/application/llm/reasoningPolicy';
 import { previewLlmRequestBudget } from '../../../../../src/application/llm/requestBudgetPreview';
+import { resolveDefaultCapabilitiesForModel } from '../../../../../src/application/llm/modelCapabilityDefaults';
 
 function parsePreviewInteger(value: string): number | undefined {
   const parsed = Number(value);
@@ -37,13 +38,20 @@ export function ProfileFormCard(props: {
   const { form } = props;
   const [advancedSettingsVisible, setAdvancedSettingsVisible] = useState(false);
   const preset = presetById(form.presetId ?? undefined);
+  const inferredDefaults = resolveDefaultCapabilitiesForModel(form.model);
+  const effectiveContextWindow = parsePreviewInteger(form.contextWindowTokens)
+    ?? preset?.profile.capabilities.contextWindow
+    ?? inferredDefaults.contextWindow;
+  const effectiveMaxOutput = parsePreviewInteger(form.maxOutputTokens)
+    ?? preset?.profile.capabilities.maxOutputTokens
+    ?? inferredDefaults.maxOutputTokens;
   const preview = previewLlmRequestBudget({
-    contextWindowTokens: parsePreviewInteger(form.contextWindowTokens) ?? preset?.profile.capabilities.contextWindow,
-    maxOutputTokens: parsePreviewInteger(form.maxOutputTokens) ?? preset?.profile.capabilities.maxOutputTokens,
+    contextWindowTokens: effectiveContextWindow,
+    maxOutputTokens: effectiveMaxOutput,
     model: form.model,
     providerDialect: form.reasoningParameterSupport === 'unsupported'
       ? 'unsupported'
-      : preset?.profile.reasoningDialect ?? reasoningDialectForModel(form.model),
+      : preset?.profile.reasoningDialect ?? inferredDefaults.reasoningDialect ?? reasoningDialectForModel(form.model),
     reasoningTier: form.reasoningTier,
     requestKind: 'planner',
   });
@@ -152,28 +160,26 @@ export function ProfileFormCard(props: {
         </Pressable>
         {advancedSettingsVisible ? (
           <View style={{ gap: theme.space.md }} testID="profile-advanced-settings">
-            {preset ? (
-              <Text style={[typeStyle(theme, theme.type.body), { color: theme.onRaised.secondary }]}>
-                {`预设能力：上下文 ${formatTokens(preset.profile.capabilities.contextWindow ?? 0)}，最大输出 ${formatTokens(preset.profile.capabilities.maxOutputTokens ?? 0)}。`}
-              </Text>
-            ) : null}
+            <Text style={[typeStyle(theme, theme.type.body), { color: theme.onRaised.secondary }]}>
+              {`${preset ? '预设能力' : '模型默认能力'}：上下文 ${formatTokens(preset?.profile.capabilities.contextWindow ?? inferredDefaults.contextWindow)}，最大输出 ${formatTokens(preset?.profile.capabilities.maxOutputTokens ?? inferredDefaults.maxOutputTokens)}。`}
+            </Text>
               <>
                 <TextField
                   label="上下文窗口（Token）"
                   value={form.contextWindowTokens}
                   onChangeText={form.setContextWindowTokens}
-                  placeholder="留空表示未知"
+                  placeholder={`默认 ${inferredDefaults.contextWindow}（1M）`}
                   keyboardType="number-pad"
-                  hint="填写当前端点支持的上下文上限；预设数值可以调整，未知时保持空白。"
+                  hint="默认 1M（1048576）；如当前端点限制不同可直接覆盖。"
                   testID="profile-context-window"
                 />
                 <TextField
                   label="最大输出 Token"
                   value={form.maxOutputTokens}
                   onChangeText={form.setMaxOutputTokens}
-                  placeholder="留空表示未知"
+                  placeholder={`默认 ${inferredDefaults.maxOutputTokens}`}
                   keyboardType="number-pad"
-                  hint="未知时不写入虚构上限；依赖精确预算的任务可能无法启动。"
+                  hint="默认按模型族匹配（如 DeepSeek 384K / MiniMax 512K / GLM 128K）；留空自动采用默认值。"
                   testID="profile-max-output"
                 />
               </>

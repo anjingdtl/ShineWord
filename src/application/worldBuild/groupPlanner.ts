@@ -13,6 +13,7 @@
  */
 import type { SourceChapter, SourceChunk } from '../../domain/world/types';
 import type { LegacyReasoningEffort, ReasoningDialect, ReasoningTier } from '../llm/types';
+import { DEFAULT_CONTEXT_WINDOW_TOKENS } from '../llm/modelCapabilityDefaults';
 
 /** @deprecated Compatibility alias for old frozen world-build records. */
 export type ReasoningEffort = LegacyReasoningEffort;
@@ -37,7 +38,7 @@ export interface ModelBudget {
 }
 
 export const DEFAULT_MODEL_BUDGET: ModelBudget = {
-  contextWindowTokens: 128_000,
+  contextWindowTokens: DEFAULT_CONTEXT_WINDOW_TOKENS,
   maxContentOutputTokens: 16_384,
   reasoningReserveTokens: 0,
   reasoningEffort: 'low',

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ApiProfile, ReasoningDialect, ReasoningTier, SecretStore } from '../../src/application/llm/types';
 import { normalizeStoredApiProfile } from '../../src/application/llm/profileMigration';
+import { resolveDefaultCapabilitiesForModel } from '../../src/application/llm/modelCapabilityDefaults';
 
 const PROFILE_KEY = 'shineword.api.profile.v1';
 const PROFILES_KEY = 'shineword.api.profiles.v2';
@@ -318,12 +319,13 @@ function buildApiProfile(
   }
 
   const preset = presetById(input.presetId);
+  const modelDefaults = resolveDefaultCapabilitiesForModel(model);
   for (const [label, value] of [
     ['上下文窗口', input.contextWindowTokens],
     ['最大输出 Token', input.maxOutputTokens],
   ] as const) {
     if (value !== undefined && (!Number.isInteger(value) || value < 1)) {
-      throw new Error(`${label}必须是大于 0 的整数，留空表示未知。`);
+      throw new Error(`${label}必须是大于 0 的整数，留空将使用模型默认值。`);
     }
   }
   // A record that already exists keeps its own id and credential reference only
@@ -344,15 +346,24 @@ function buildApiProfile(
     model,
     keyRef,
     ...(preset
-      ? preset.profile
+      ? {
+        ...preset.profile,
+        capabilities: {
+          ...preset.profile.capabilities,
+          contextWindow: preset.profile.capabilities.contextWindow ?? modelDefaults.contextWindow,
+          maxOutputTokens: preset.profile.capabilities.maxOutputTokens ?? modelDefaults.maxOutputTokens,
+        },
+      }
       : {
         capabilities: {
           supportsJson: true,
           supportsStreaming: false,
           reportsUsage: true,
-          ...(input.contextWindowTokens === undefined ? {} : { contextWindow: input.contextWindowTokens }),
-          ...(input.maxOutputTokens === undefined ? {} : { maxOutputTokens: input.maxOutputTokens }),
+          contextWindow: input.contextWindowTokens ?? modelDefaults.contextWindow,
+          maxOutputTokens: input.maxOutputTokens ?? modelDefaults.maxOutputTokens,
+          supportsPromptCache: modelDefaults.supportsPromptCache,
         },
+        reasoningDialect: modelDefaults.reasoningDialect,
       }),
     reasoningTier: input.reasoningTier,
     ...(input.reasoningDialect ? { reasoningDialect: input.reasoningDialect } : {}),

@@ -5,6 +5,7 @@ import { LlmRequestFailure, type ApiProfile, type LlmProvider } from '../llm/typ
 import { estimateTokens } from '../worldBuild/groupPlanner';
 import { governWorldBuildRequest, type WorldBuildRequestGovernance } from '../worldBuild/llmRequest';
 import { parseStructuredOutput } from '../llm/structuredOutput';
+import { resolveProfileCapabilitiesWithDefaults } from '../llm/modelCapabilityDefaults';
 
 export const OPENING_SURVEY_VERSION = 'opening-survey-10pct-2';
 export type OpeningSurveyCategory = 'character' | 'location' | 'event' | 'timeline' | 'relationship';
@@ -42,8 +43,8 @@ export class OpeningSurveyService {
     const snapshot = await this.deps.catalog.snapshot(input.worldId);
     const member = snapshot.members.find(m => m.sourceId === input.sourceId);
     if (!member) throw new Error('opening_source_missing');
-    const context = this.deps.profile.capabilities.contextWindow;
-    if (!Number.isSafeInteger(context) || context! < 1) throw new Error('survey_context_unknown');
+    const context = resolveProfileCapabilitiesWithDefaults(this.deps.profile).contextWindow;
+    if (!Number.isSafeInteger(context) || context < 1) throw new Error('survey_context_unknown');
     // Conservative one-token-per-code-point planning; the overall serialized
     // prompt also fits the 10% cap. A latency cap prevents 1M models reading 100k.
     const inputTokenLimit = Math.min(Math.floor(context! * 0.10), 16_000,

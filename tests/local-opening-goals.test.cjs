@@ -57,3 +57,22 @@ test('never returns duplicates and never exceeds two goals', () => {
   assert.ok(goals.length >= 1 && goals.length <= 2);
   assert.equal(new Set(goals).size, goals.length);
 });
+
+test('never suggests allying with the player character themselves', () => {
+  const withOther = localOpeningGoals({
+    ...input,
+    playerName: '卡特·兰尼斯',
+    characterNames: ['卡特·兰尼斯', '巴罗夫', '提尔'],
+  });
+  assert.equal(withOther.length, 2);
+  assert.equal(withOther[1], '与巴罗夫结盟，改善处境');
+  assert.ok(!withOther.some(goal => goal.includes('与卡特·兰尼斯结盟')));
+
+  const onlySelf = localOpeningGoals({
+    ...input,
+    playerName: '卡特·兰尼斯',
+    characterNames: ['卡特·兰尼斯'],
+    locationName: '北坡矿区',
+  });
+  assert.equal(onlySelf[1], '在北坡矿区站稳脚跟');
+});

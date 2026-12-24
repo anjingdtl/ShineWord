@@ -194,6 +194,9 @@ test('V2 stageBudget leaves room for dice on 360x640 and collapses at 2.0x font 
   assert.equal(exports.stageBudget(640, 1.0, true), 56);
   assert.equal(exports.stageBudget(640, 2.0, false), 68);
   assert.equal(exports.stageBudget(640, 2.0, true), 64);
+  // Tall modern screens leave generous narrative room above the dock.
+  assert.ok(exports.stageBudget(853, 1.0, false) <= 188);
+  assert.ok(exports.stageBudget(853, 1.0, false) >= 160);
 });
 
 test('V2 TurnCard sentence splitter handles single-paragraph buffered prose and manga GameInfoPanel uses base surface', () => {

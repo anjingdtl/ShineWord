@@ -111,7 +111,7 @@ export interface PlayController {
   attachNpcBoundaryGuidance: () => Promise<void>;
   submit: (intentOverride?: string) => Promise<void>;
   rest: (kind: 'short' | 'long') => Promise<void>;
-  rewind: () => Promise<void>;
+  rewind: () => Promise<{ branchId: string; stateVersion: number } | null>;
   exportSave: () => Promise<void>;
   trainSkill: (skillId: string) => Promise<void>;
   /** Party / recruitment actions that only need a session call. */
@@ -701,14 +701,15 @@ export function usePlayController(): PlayController {
     }
   }
 
-  async function rewind() {
-    if (pendingTurnBlocksAction()) return;
-    if (!projection || !profile) return;
+  async function rewind(): Promise<{ branchId: string; stateVersion: number } | null> {
+    if (pendingTurnBlocksAction()) return null;
+    if (!projection || !profile) return null;
     const target = projection.stateVersion - 1;
     if (target < 0) {
       setError('还没有可回退的历史版本。');
-      return;
+      return null;
     }
+    actionInFlight.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -721,11 +722,14 @@ export function usePlayController(): PlayController {
         newBranchId,
       });
       await releaseRewoundSegmentDemands(projection.worldId, campaignId, branchId);
-      setNotice(`已从版本 ${result.stateVersion} 创建分支 ${result.branchId}（回「战役」页可继续游玩该分支）`);
+      setNotice(`已从版本 v${result.stateVersion} 创建新分支 ${result.branchId}（当前分支历史已完整保留）`);
       await refresh();
+      return { branchId: result.branchId, stateVersion: result.stateVersion };
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      return null;
     } finally {
+      actionInFlight.current = false;
       setBusy(false);
     }
   }

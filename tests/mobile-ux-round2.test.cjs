@@ -536,7 +536,7 @@ test('U07 the first screen gives the picture up on short windows and enlarged te
     heights[`${height}/${fontScale}`] = h.render().find(node => node.props.testID === 'story-art').props.height;
   }
   dims = { width: 360, height: 720, fontScale: 1 };
-  assert.deepEqual(heights, { '720/1': 198, '640/1': 118, '720/1.3': 144, '720/2': 68 });
+  assert.deepEqual(heights, { '720/1': 151, '640/1': 118, '720/1.3': 144, '720/2': 68 });
 });
 
 test('U07 an opened risk scrolls its own confirm button into reach', async () => {

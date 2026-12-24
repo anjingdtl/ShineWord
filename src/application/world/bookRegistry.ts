@@ -17,7 +17,15 @@ import type { WorldStore } from '../ports/worldStore';
 import type { StoredEntity } from '../ports/worldStore';
 import { entityIdFor } from './extraction';
 import type { ReasoningEffort } from '../worldBuild/groupPlanner';
+import { estimateTokens } from '../worldBuild/groupPlanner';
 import { governWorldBuildRequest, type WorldBuildRequestGovernance } from '../worldBuild/llmRequest';
+import { resolveProfileCapabilitiesWithDefaults } from '../llm/modelCapabilityDefaults';
+import {
+  createAgentWorkingMemory,
+  serializeWorkingMemory,
+  splitSegmentBodyIntoWindows,
+  updateWorkingMemoryFromEntities,
+} from '../worldBuild/txtDocumentAgent';
 
 export const BOOK_REGISTRY_VERSION = 'book-registry-1';
 /** Pass 0 output stays a bounded inventory (plan §4.3: "输出 ≤8K"). */
@@ -91,6 +99,13 @@ export interface BuildBookRegistryInput {
   maxOutputTokens?: number;
   reasoningEffort?: ReasoningEffort;
   governance?: WorldBuildRequestGovernance;
+  /**
+   * Hard single-window input token ceiling. When `segmentBody` exceeds this
+   * limit, `buildBookRegistry` automatically switches to multi-step windowed
+   * registration with rolling compacted working memory so it can never
+   * overflow the model context window.
+   */
+  maxSingleWindowTokens?: number;
 }
 
 /**
@@ -139,44 +154,75 @@ export async function buildBookRegistry(input: BuildBookRegistryInput): Promise<
     return { entities, reused: true };
   }
 
-  const baseRequest: LlmRequest = {
-    role: 'WorldMapper',
-    system: REGISTRY_SYSTEM,
-    user: input.segmentBody,
-    maxOutputTokens: input.maxOutputTokens ?? REGISTRY_MAX_OUTPUT_TOKENS,
-    jsonMode: true,
-    reasoningEffort: input.reasoningEffort ?? REGISTRY_REASONING_EFFORT,
-  };
-  const request = input.governance
-    ? governWorldBuildRequest({
-      request: baseRequest,
-      requestKind: 'registry',
-      logicalRequestId: `world-registry:${input.governance.runId}:${input.worldId}:${input.contentHash}`,
-      governance: input.governance,
-    })
-    : baseRequest;
-  const response = await input.complete(request);
-  const raw = parseStructuredOutput<RawRegistry>(response.text, { label: 'BookRegistrar output' }).value;
-  const entities: RegistryEntity[] = [];
-  const seenKeys = new Set<string>();
-  for (const candidate of raw.entities ?? []) {
-    const key = asString(candidate.key);
-    const name = asString(candidate.name);
-    const type = asString(candidate.type);
-    if (!key || !name || !type) continue;
-    if (!ENTITY_TYPES.includes(type as (typeof ENTITY_TYPES)[number])) continue;
-    const dedupeKey = `${type}:${key}`;
-    if (seenKeys.has(dedupeKey)) continue;
-    seenKeys.add(dedupeKey);
-    entities.push({
-      entityKey: key,
-      type: type as RegistryEntity['type'],
-      name,
-      aliases: Array.isArray(candidate.aliases)
-        ? candidate.aliases.filter((alias): alias is string => typeof alias === 'string' && alias.trim().length > 0)
-        : [],
-    });
+  const resolvedContext = input.governance
+    ? resolveProfileCapabilitiesWithDefaults(input.governance.profile).contextWindow
+    : 1_048_576;
+  const singleWindowLimit = Math.max(
+    1_024,
+    input.maxSingleWindowTokens ?? Math.min(Math.floor(resolvedContext * 0.55), 180_000),
+  );
+  const bodyTokens = estimateTokens(input.segmentBody);
+  const windows = bodyTokens > singleWindowLimit
+    ? splitSegmentBodyIntoWindows(input.segmentBody, singleWindowLimit)
+    : [{ ord: 0, body: input.segmentBody, segmentCount: 1, estimatedTokens: bodyTokens }];
+
+  const memory = createAgentWorkingMemory();
+  let lastUsage: LlmResponse['usage'] | undefined;
+  for (const window of windows) {
+    const rollingMemory = windows.length > 1 ? serializeWorkingMemory(memory, 1_500) : '';
+    const userBody = rollingMemory
+      ? `【前序窗口已登记实体（请优先复用 key 并补充新别名，不要重复造新 key）】\n${rollingMemory}\n\n${window.body}`
+      : window.body;
+    const baseRequest: LlmRequest = {
+      role: 'WorldMapper',
+      system: REGISTRY_SYSTEM,
+      user: userBody,
+      maxOutputTokens: input.maxOutputTokens ?? REGISTRY_MAX_OUTPUT_TOKENS,
+      jsonMode: true,
+      reasoningEffort: input.reasoningEffort ?? REGISTRY_REASONING_EFFORT,
+    };
+    const logicalId = windows.length > 1
+      ? `world-registry:${input.governance?.runId ?? 'direct'}:${input.worldId}:${input.contentHash}:w${window.ord + 1}`
+      : `world-registry:${input.governance?.runId ?? 'direct'}:${input.worldId}:${input.contentHash}`;
+    const request = input.governance
+      ? governWorldBuildRequest({
+        request: baseRequest,
+        requestKind: 'registry',
+        logicalRequestId: logicalId,
+        governance: input.governance,
+      })
+      : baseRequest;
+    const response = await input.complete(request);
+    lastUsage = response.usage ?? lastUsage;
+    const raw = parseStructuredOutput<RawRegistry>(response.text, { label: 'BookRegistrar output' }).value;
+    const windowEntities: RegistryEntity[] = [];
+    const seenKeys = new Set<string>();
+    for (const candidate of raw.entities ?? []) {
+      const key = asString(candidate.key);
+      const name = asString(candidate.name);
+      const type = asString(candidate.type);
+      if (!key || !name || !type) continue;
+      if (!ENTITY_TYPES.includes(type as (typeof ENTITY_TYPES)[number])) continue;
+      const dedupeKey = `${type}:${key}`;
+      if (seenKeys.has(dedupeKey)) continue;
+      seenKeys.add(dedupeKey);
+      windowEntities.push({
+        entityKey: key,
+        type: type as RegistryEntity['type'],
+        name,
+        aliases: Array.isArray(candidate.aliases)
+          ? candidate.aliases.filter((alias): alias is string => typeof alias === 'string' && alias.trim().length > 0)
+          : [],
+      });
+    }
+    updateWorkingMemoryFromEntities(memory, windowEntities);
   }
+  const entities: RegistryEntity[] = [...memory.entities.values()].map(item => ({
+    entityKey: item.entityKey,
+    type: item.type,
+    name: item.name,
+    aliases: item.aliases,
+  }));
 
   // Entity seeds through the existing upsert - entityMerge logic unchanged.
   for (const entity of entities) {
@@ -200,7 +246,7 @@ export async function buildBookRegistry(input: BuildBookRegistryInput): Promise<
     contentHash: input.contentHash,
     extractorVersion: checkpointVersion,
     modelFingerprint: input.modelFingerprint,
-    usageJson: response.usage ? JSON.stringify(response.usage) : null,
+    usageJson: lastUsage ? JSON.stringify(lastUsage) : null,
     resultJson: registryResultJson(entities),
     error: null,
     createdAt: existing?.createdAt ?? input.createdAt,

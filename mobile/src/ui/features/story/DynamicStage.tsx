@@ -13,7 +13,7 @@ export function stageBudget(height: number, font: number, compact: boolean) {
   if (font >= 1.6) return compact ? 64 : 68;
   if (compact) return font >= 1.3 ? 60 : height >= 800 ? 58 : 56;
   if (font >= 1.3) return Math.round(Math.min(150, Math.max(132, height * 0.2)));
-  return Math.round(height < 700 ? Math.max(114, height * 0.185) : Math.min(255, height * 0.275));
+  return Math.round(height < 700 ? Math.max(114, height * 0.185) : Math.min(188, height * 0.21));
 }
 export function DynamicStage(p: {
   scene: SceneId;

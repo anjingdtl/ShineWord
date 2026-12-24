@@ -15,6 +15,10 @@
 import { useEffect, useState } from 'react';
 import { inspectApiProfiles, MODEL_PRESETS, saveConfiguredApiProfile, selectApiProfile } from '../../../profileStore';
 import { normalizeReasoningTier, type ApiProfile, type ReasoningTier } from '../../../../../src/application/llm/types';
+import {
+  findMatchingPresetCaseInsensitive,
+  resolveDefaultCapabilitiesForModel,
+} from '../../../../../src/application/llm/modelCapabilityDefaults';
 import { KeychainSecretStore } from '../../../secureKeyStore';
 import { FetchHttpTransport } from '../../../fetchTransport';
 import { probeConnection, type ConnectionProbeResult } from '../../../connectionProbe';
@@ -68,22 +72,22 @@ export function useProfileForm(): ProfileFormState {
   const [endpoint, setEndpoint] = useState(profile?.endpoint ?? '');
   const [model, setModel] = useState(profile?.model ?? '');
   const [apiKey, setApiKey] = useState('');
+  const initialDefaults = resolveDefaultCapabilitiesForModel(profile?.model);
   const [reasoningTier, setReasoningTier] = useState<ReasoningTier>(
     normalizeReasoningTier(profile?.reasoningTier ?? profile?.reasoningEffort),
   );
-  const [contextWindowTokens, setContextWindowTokens] = useState(
-    profile?.capabilities?.contextWindow?.toString() ?? '',
+  const [contextWindowTokens, setContextWindowTokensState] = useState(
+    (profile?.capabilities?.contextWindow ?? initialDefaults.contextWindow).toString(),
   );
-  const [maxOutputTokens, setMaxOutputTokens] = useState(
-    profile?.capabilities?.maxOutputTokens?.toString() ?? '',
+  const [maxOutputTokens, setMaxOutputTokensState] = useState(
+    (profile?.capabilities?.maxOutputTokens ?? initialDefaults.maxOutputTokens).toString(),
   );
+  const [manualCapabilities, setManualCapabilities] = useState(false);
   const [reasoningParameterSupport, setReasoningParameterSupport] = useState<'automatic' | 'unsupported'>(
     profile?.reasoningDialect === 'unsupported' ? 'unsupported' : 'automatic',
   );
   const [presetId, setPresetId] = useState<string | null>(
-    profile?.capabilities?.contextWindow === 1_048_576
-      ? MODEL_PRESETS.find(p => p.model === profile?.model)?.id ?? null
-      : null,
+    findMatchingPresetCaseInsensitive(MODEL_PRESETS, profile?.model)?.id ?? null,
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -103,18 +107,32 @@ export function useProfileForm(): ProfileFormState {
     return () => { cancelled = true; };
   }, [profile]);
 
+  function setContextWindowTokens(value: string): void {
+    setContextWindowTokensState(value);
+    setManualCapabilities(Boolean(value.trim() || maxOutputTokens.trim()));
+  }
+
+  function setMaxOutputTokens(value: string): void {
+    setMaxOutputTokensState(value);
+    setManualCapabilities(Boolean(contextWindowTokens.trim() || value.trim()));
+  }
+
   function fillProfile(saved: ApiProfile | null): void {
+    const defaults = resolveDefaultCapabilitiesForModel(saved?.model);
     setSelectedId(saved?.id ?? null);
     setName(saved?.name ?? '');
     setEndpoint(saved?.endpoint ?? '');
     setModel(saved?.model ?? '');
     setApiKey('');
     setReasoningTier(normalizeReasoningTier(saved?.reasoningTier));
-    setContextWindowTokens(saved?.capabilities.contextWindow?.toString() ?? '');
-    setMaxOutputTokens(saved?.capabilities.maxOutputTokens?.toString() ?? '');
+    setContextWindowTokensState((saved?.capabilities.contextWindow ?? defaults.contextWindow).toString());
+    setMaxOutputTokensState((saved?.capabilities.maxOutputTokens ?? defaults.maxOutputTokens).toString());
+    setManualCapabilities(false);
     setReasoningParameterSupport(saved?.reasoningDialect === 'unsupported' ? 'unsupported' : 'automatic');
-    setPresetId(MODEL_PRESETS.find(item => item.model === saved?.model
-      && item.profile.capabilities.contextWindow === saved?.capabilities.contextWindow)?.id ?? null);
+    const matchedPreset = findMatchingPresetCaseInsensitive(MODEL_PRESETS, saved?.model);
+    setPresetId(matchedPreset && matchedPreset.profile.capabilities.contextWindow === saved?.capabilities.contextWindow
+      ? matchedPreset.id
+      : null);
     setProbeResult(null);
     setError(null);
     setNotice(null);
@@ -138,38 +156,40 @@ export function useProfileForm(): ProfileFormState {
   function choosePreset(id: string): void {
     const preset = MODEL_PRESETS.find(item => item.id === id);
     if (!preset) return;
+    const defaults = resolveDefaultCapabilitiesForModel(preset.model);
     setPresetId(preset.id);
     setModel(preset.model);
-    setContextWindowTokens(preset.profile.capabilities.contextWindow?.toString() ?? '');
-    setMaxOutputTokens(preset.profile.capabilities.maxOutputTokens?.toString() ?? '');
+    setContextWindowTokensState((preset.profile.capabilities.contextWindow ?? defaults.contextWindow).toString());
+    setMaxOutputTokensState((preset.profile.capabilities.maxOutputTokens ?? defaults.maxOutputTokens).toString());
+    setManualCapabilities(false);
   }
 
   function clearPreset(): void {
+    const defaults = resolveDefaultCapabilitiesForModel(model);
     setPresetId(null);
-    setContextWindowTokens('');
-    setMaxOutputTokens('');
+    if (!manualCapabilities) {
+      setContextWindowTokensState(defaults.contextWindow.toString());
+      setMaxOutputTokensState(defaults.maxOutputTokens.toString());
+    }
   }
 
   function updateModel(value: string): void {
     setModel(value);
-    if (presetId) {
-      const preset = MODEL_PRESETS.find(item => item.id === presetId);
-      if (preset && value.trim() !== preset.model) {
-        setPresetId(null);
-        setContextWindowTokens('');
-        setMaxOutputTokens('');
+    const matched = findMatchingPresetCaseInsensitive(MODEL_PRESETS, value);
+    if (matched) {
+      setPresetId(matched.id);
+      if (!manualCapabilities) {
+        const defaults = resolveDefaultCapabilitiesForModel(matched.model);
+        setContextWindowTokensState((matched.profile.capabilities.contextWindow ?? defaults.contextWindow).toString());
+        setMaxOutputTokensState((matched.profile.capabilities.maxOutputTokens ?? defaults.maxOutputTokens).toString());
       }
       return;
     }
-    // Re-typing a preset's exact model name re-adopts that preset's declared
-    // capabilities — but never over values the user already declared, so a
-    // manual edit of the model field no longer silently leaves a capability-less
-    // profile that only fails later at world-build governance.
-    const exact = MODEL_PRESETS.find(item => item.model === value.trim());
-    if (exact && !contextWindowTokens.trim() && !maxOutputTokens.trim()) {
-      setPresetId(exact.id);
-      setContextWindowTokens(exact.profile.capabilities.contextWindow?.toString() ?? '');
-      setMaxOutputTokens(exact.profile.capabilities.maxOutputTokens?.toString() ?? '');
+    setPresetId(null);
+    if (!manualCapabilities) {
+      const defaults = resolveDefaultCapabilitiesForModel(value);
+      setContextWindowTokensState(defaults.contextWindow.toString());
+      setMaxOutputTokensState(defaults.maxOutputTokens.toString());
     }
   }
 
@@ -178,7 +198,7 @@ export function useProfileForm(): ProfileFormState {
     if (!trimmed) return undefined;
     const parsed = Number(trimmed);
     if (!Number.isSafeInteger(parsed) || parsed < 1) {
-      throw new Error(`${label}必须是大于 0 的整数，留空表示未知。`);
+      throw new Error(`${label}必须是大于 0 的整数，留空将使用模型默认值。`);
     }
     return parsed;
   }

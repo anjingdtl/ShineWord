@@ -37,15 +37,15 @@ export function ThumbActionDock({
   const ratio =
     editing && height < 540
       ? 0.69
-      : fontScale >= 1.6
-        ? 0.54
-        : fontScale >= 1.3
-          ? 0.48
-          : height < 700
-            ? 0.42
-            : height < 800
-              ? 0.46
-              : 0.44;
+      : editing
+        ? 0.44
+        : fontScale >= 1.6
+          ? 0.54
+          : fontScale >= 1.3
+            ? 0.48
+            : height < 700
+              ? 0.40
+              : 0.34;
   return (
     <View
       style={{
