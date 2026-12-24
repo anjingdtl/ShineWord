@@ -46,6 +46,7 @@ export function StoryHeader(props: {
   journalTestID?: string;
   moreTestID?: string;
   /** Sub-pages reuse the bar but only offer the back arrow. */
+  floating?: boolean;
   hideActions?: boolean;
   /** Collapse the second stacked title row while the soft keyboard needs the height. */
   compact?: boolean;
@@ -53,13 +54,13 @@ export function StoryHeader(props: {
   meta?: React.ReactNode;
 }): React.JSX.Element {
   const { theme: t } = useTheme();
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const stacked = playHeaderMode({ width, height, fontScale: PixelRatio.getFontScale() }) === 'stacked'
     && props.location.length > LONG_TITLE;
   const title = (
     <View style={stacked ? headerTitleContainerStyle(true) : styles.title}>
       <Text
-        numberOfLines={stacked ? 2 : 1}
+        numberOfLines={stacked || props.floating ? undefined : 1}
         style={[typeStyle(t, t.type.heading), { color: t.text.primary }]}>
         {props.location}
       </Text>
@@ -72,9 +73,9 @@ export function StoryHeader(props: {
         styles.bar,
         {
           paddingHorizontal: t.space.lg,
-          paddingTop: t.space.sm,
+          paddingTop: props.floating ? (fontScale >= 1.3 ? t.space.sm : t.space.xs) : t.space.sm,
           paddingBottom: t.space.xs,
-          backgroundColor: t.bg.base,
+          backgroundColor: props.floating ? t.stage.scrimTop : t.bg.base,
         },
       ]}>
       <View style={styles.row}>

@@ -28,8 +28,8 @@ export function ProfileScreen(): React.JSX.Element {
       detail: profileError ? '保存的配置读不出来，点进来重新设置'
         : profile ? `已保存 · ${profile.name} · ${profile.model}` : '还没连接模型',
     },
-    { section: 'appearance', title: '外观与头像', detail: '主题皮肤与头像' },
-    { section: 'reading', title: '阅读与声音', detail: '做完决定后如何提醒你' },
+    { section: 'appearance', title: '外观与头像', detail: '主题画廊、扫描线与头像' },
+    { section: 'reading', title: '阅读与声音', detail: '演出节奏、声音与轻振' },
     { section: 'about', title: '关于', detail: '版本与作者' },
   ];
   return (
@@ -37,9 +37,6 @@ export function ProfileScreen(): React.JSX.Element {
       <Header
         title="我的"
         subtitle="模型 · 外观 · 阅读 · 关于"
-        // Debug-only: the theme self-check gallery is reached by a long press
-        // and is not registered in release builds (plan §6.5).
-        onTitleLongPress={__DEV__ ? () => navigation.navigate('ThemeGallery') : undefined}
       />
       <ScrollView contentContainerStyle={{ padding: theme.space.lg, gap: theme.space.sm }}>
         {rows.map(row => (

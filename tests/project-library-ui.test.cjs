@@ -21,7 +21,7 @@ function load(relative, mocks) {
   loaded._compile(compiled, filename);
   return loaded.exports;
 }
-const theme = { bg: { sunken: '#000', raised: '#111' }, space: { xs: 2, sm: 4, md: 8, lg: 16 },
+const theme = { stage:{outline:'outline'},radius:{sm:4},effects:{},accent:{primary:'accent',secondary:'secondary'},bg: { sunken: '#000', raised: '#111' }, space: { xs: 2, sm: 4, md: 8, lg: 16 },
   type: { title: {}, caption: {}, small: {} }, onRaised: { primary: '#fff', secondary: '#aaa' },
   text: { primary: '#fff', muted: '#aaa' }, accentText: '#fff' };
 const native = { StyleSheet: { create: value => value }, View: 'View', Text: 'Text', ScrollView: 'ScrollView', Modal: 'Modal', RefreshControl: 'RefreshControl' };
@@ -29,7 +29,7 @@ const baseReact = { createElement: (type, props, ...children) => ({ type, props:
 const baseMocks = {
   react: baseReact, 'react-native': native,
   '../../components/Button': { Button: 'Button' }, '../../components/Card': { Card: 'Card' },
-  '../../components/typography': { typeStyle: () => ({}) }, '../../theme/ThemeContext': { useTheme: () => ({ theme }) },
+  '../../components/typography': { typeStyle: () => ({}) }, '../../theme/ThemeContext': { useTheme: () => ({ theme, themeForWorld:worldId=>({...theme,accent:{...theme.accent,primary:worldId}}) }) },
 };
 function nodes(tree) {
   return [tree, ...((tree?.children ?? (Array.isArray(tree) ? tree : [])).flatMap(nodes))].filter(node => node != null);
@@ -44,12 +44,13 @@ test('UI-closeout production ProjectCard reflects fast batch/status updates and 
   let menuCalls = 0;
   const props = { project: sample, onMenu: () => menuCalls++, onOpenProject() {}, onPrimary() {} };
   let tree = ProjectCard(props);
+  assert.ok(nodes(tree).some(n=>n.props?.style?.backgroundColor===sample.worldId),'spine uses the project world override');
   assert.ok(nodes(tree).some(n => n === 'LLM：0 / 8 批 · 后台继续构建世界资料'));
   nodes(tree).find(n => n.props?.testID === 'project-menu-w-a').props.onPress();
   assert.equal(menuCalls, 1, 'ellipsis requests an action menu');
   tree = ProjectCard({ ...props, project: { ...sample, buildStatus: 'paused', buildSummary: { dynamicRuns: 0, doneBatches: 1, totalBatches: 8 } } });
   assert.ok(nodes(tree).some(n => n === 'LLM：1 / 8 批'));
-  assert.ok(nodes(tree).some(n => n === '状态：已暂停'));
+  assert.ok(nodes(tree).some(n => n === '已暂停'));
 });
 
 test('UI-closeout Library ellipsis -> actions -> confirmation -> deletion requires all three steps', async () => {

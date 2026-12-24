@@ -1,3 +1,5 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {ThemeScope} from '../theme';
 /**
  * 开局向导 — full-screen stack page (plan §11).
  *
@@ -49,6 +51,12 @@ import { useAppSession } from '../state/AppSessionContext';
 import type { RootStackParamList } from '../navigation/types';
 
 export function OpeningScreen(): React.JSX.Element {
+  const {themeIdForWorld}=useTheme();
+  const {worldId}=useRoute<RouteProp<RootStackParamList,'Opening'>>().params;
+  return <ThemeScope themeId={themeIdForWorld(worldId)}><Dossier/></ThemeScope>;
+}
+function Dossier():React.JSX.Element {
+  const [avatar,selectAvatar]=useState(0);
   const { theme, themeId } = useTheme();
   const { profile } = useAppSession();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -403,6 +411,7 @@ export function OpeningScreen(): React.JSX.Element {
     try {
       const input = await collectPlanInput();
       const adopted = await startLocalCampaign(input);
+      if(kind==='original')await AsyncStorage.setItem('shineword.ui.portrait.'+adopted.campaignId,String(avatar)).catch(()=>undefined);
       navigation.replace('Play', { campaignId: adopted.campaignId, branchId: adopted.branchId });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -544,6 +553,7 @@ export function OpeningScreen(): React.JSX.Element {
         },
         companions: input.companions,
       });
+      if(kind==='original')await AsyncStorage.setItem('shineword.ui.portrait.'+adopted.campaignId,String(avatar)).catch(()=>undefined);
       navigation.replace('Play', { campaignId: adopted.campaignId, branchId: adopted.branchId });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -720,7 +730,7 @@ export function OpeningScreen(): React.JSX.Element {
             ) : null}
           </>
         ) : quickStep === 0 ? (
-          <QuickOpeningIdentity
+          <QuickOpeningIdentity avatar={avatar} selectAvatar={selectAvatar} anchor={quickAnchorLabel+" · "+locationLabel}
             setup={setup}
             kind={kind}
             onKindChange={nextKind => {
@@ -736,7 +746,7 @@ export function OpeningScreen(): React.JSX.Element {
             onAdvanced={switchToAdvancedWizard}
           />
         ) : (
-          <QuickOpeningConfirm
+          <QuickOpeningConfirm avatar={avatar}
             worldTitle={title}
             setup={setup}
             anchorLabel={quickAnchorLabel}

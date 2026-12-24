@@ -1,83 +1,92 @@
-/**
- * CombatantCard — one participant in the encounter HUD (plan §23).
- *
- * Shows only what the encounter view exposes (name, side, HP, zone, conditions)
- * and opens the matching character sheet on tap: party members use their card,
- * hostile/neutral actors use the safe public projection.
- */
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+import Animated, { FadeInUp, ZoomIn, SlideInLeft, BounceIn } from 'react-native-reanimated';
+import { Info, Crosshair, Compass, Scan, CircleDot } from 'lucide-react-native';
+import { useTheme } from '../../../theme';
+import { Portrait } from '../../story/StoryTheater';
+import { usePerformance } from '../../harbor/QuayResponse';
 import type { EncounterView } from '../../../../runtime';
-import { Bar } from '../../../components/Bar';
-import { typeStyle } from '../../../components/typography';
-import { useTheme } from '../../../theme/ThemeContext';
+type Actor = EncounterView['actors'][number];
 
-type EncounterActor = EncounterView['actors'][number];
-
-const SIDE_LABEL: Record<EncounterActor['side'], string> = {
-  party: '队',
-  hostile: '敌',
-  neutral: '中',
-};
-
-export function CombatantCard(props: {
-  actor: EncounterActor;
-  isCurrent: boolean;
-  onSelect: (actorId: string) => void;
-}): React.JSX.Element {
-  const { theme } = useTheme();
-  const { actor } = props;
-  const sideColor =
-    actor.side === 'party'
-      ? theme.semanticText.good
-      : actor.side === 'hostile'
-        ? theme.semanticText.bad
-        : theme.semanticText.info;
-
+export function CombatantCard({
+  actor,
+  locked,
+  onInfo,
+  onSelect,
+  lost,
+}: {
+  actor: Actor;
+  locked: boolean;
+  onInfo: () => void;
+  onSelect: () => void;
+  lost?: number;
+}) {
+  const { theme: t } = useTheme();
+  const { scale } = usePerformance();
+  const { reticleStyle, hitFx } = t.battle;
+  const Aim = { seal_ring: CircleDot, compass_ring: Compass, crosshair_bold: Crosshair, hud_bracket: Scan }[
+    reticleStyle
+  ];
+  const burst = { ink_splash: ZoomIn, spark_flash: BounceIn, impact_lines: FadeInUp, glitch_shift: SlideInLeft }[
+    hitFx
+  ];
+  const color = actor.side === 'hostile' ? t.semanticText.bad : t.semanticText.good;
+  const label =
+    actor.name +
+    ' · ' +
+    actor.hp +
+    '/' +
+    actor.maxHp +
+    (actor.conditions.includes('disabled') ? ' 失能' : actor.actedThisRound ? ' 已动' : '');
   return (
-    <Pressable
-      onPress={() => props.onSelect(actor.actorId)}
-      accessibilityRole="button"
-      accessibilityLabel={`${actor.name}，${SIDE_LABEL[actor.side]}方，气血 ${actor.hp}/${actor.maxHp}，位置 ${actor.zoneId}`}
-      testID={`combatant-${actor.actorId}`}
-      style={({ pressed }) => [
-        styles.card,
-        {
-          width: 132,
-          gap: theme.space.xs,
-          padding: theme.space.sm,
-          borderRadius: theme.radius.md,
-          borderWidth: props.isCurrent ? theme.border.hairline + 1 : theme.border.hairline,
-          borderColor: props.isCurrent ? theme.accent.primary : theme.border.color,
-          backgroundColor: theme.bg.raised,
-          opacity: pressed ? 0.85 : 1,
-        },
-      ]}>
-      <View style={[styles.row, { gap: theme.space.xs }]}>
-        <Text style={[typeStyle(theme, theme.type.micro), { color: sideColor }]}>
-          {SIDE_LABEL[actor.side]}
-        </Text>
-        <Text
-          numberOfLines={1}
-          style={[typeStyle(theme, theme.type.caption), { color: theme.onRaised.primary, flex: 1 }]}>
-          {actor.name}
-        </Text>
-        {props.isCurrent ? (
-          <Text style={[typeStyle(theme, theme.type.micro), { color: theme.accentText }]}>▶</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Pressable
+        testID={'pawn-' + actor.actorId}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ selected: locked }}
+        onLongPress={onInfo}
+        onPress={onSelect}
+        style={{ minHeight: 48, minWidth: 48, flex: 1, alignItems: 'center' }}
+      >
+        <Portrait name={actor.name} size={39} />
+        {locked ? (
+          <View pointerEvents="none" style={{ position: 'absolute', top: -4 }}>
+            <Aim color={t.accent.primary} size={48} strokeWidth={2.5} />
+          </View>
         ) : null}
-      </View>
-      <Bar ratio={actor.maxHp > 0 ? actor.hp / actor.maxHp : 0} valueText={`${actor.hp}/${actor.maxHp}`} />
-      <Text style={[typeStyle(theme, theme.type.micro), { color: theme.onRaised.secondary }]}>
-        {actor.zoneId}
-        {actor.actedThisRound ? ' · 已行动' : ''}
-        {actor.movedThisRound ? ' · 已移动' : ''}
-        {actor.conditions.includes('disabled') ? ' · ⛔失能' : ''}
-      </Text>
-    </Pressable>
+        <View style={{ height: 5, width: '95%', backgroundColor: t.bg.sunken }}>
+          <View
+            style={{
+              height: 5,
+              width: `${Math.max(0, Math.min(100, (100 * actor.hp) / Math.max(actor.maxHp, 1)))}%`,
+              backgroundColor: color,
+            }}
+          />
+        </View>
+        <Text style={{ fontSize: 13, lineHeight: 20, color: t.onRaised.primary, textAlign: 'center' }}>
+          {label}
+        </Text>
+      </Pressable>
+      <Pressable
+        onPress={onInfo}
+        accessibilityRole="button"
+        accessibilityLabel={'查看' + actor.name + '角色卡'}
+        style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Info size={20} color={t.accentText} />
+      </Pressable>
+      {lost ? (
+        <Animated.View
+          pointerEvents="none"
+          entering={scale ? burst.duration(180 * scale) : undefined}
+          style={{ position: 'absolute', top: 0, right: 5, backgroundColor: t.bg.raised, borderRadius: 8 }}
+        >
+          <Text style={{ fontFamily: t.font.numeric, fontSize: 22, fontWeight: '800', color: t.semanticText.bad }}>
+            −{lost}
+          </Text>
+        </Animated.View>
+      ) : null}
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {},
-  row: { flexDirection: 'row', alignItems: 'center' },
-});

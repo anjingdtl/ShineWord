@@ -149,3 +149,8 @@ export const PATTERN_SPECS: Readonly<Record<PatternOrnamentId, PatternSpec | nul
   // 六边形网格（原型 28x24 的扁六边形）
   hex: { width: 28, height: 24, kind: 'hex', tone: 'primary', opacity: 0.09, strokeWidth: 1 },
 };
+
+export const STAMP_PATHS = {
+  comic_burst: 'M0 42L11 33L4 8L29 16L40 0L53 13L72 1L77 18L98 14L90 36L100 52L86 63L97 89L70 80L58 100L48 85L26 96L23 78L2 86L11 58Z',
+  faceted_poly: 'M50 2L96 25V75L50 98L4 75V25Z',
+};

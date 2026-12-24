@@ -21,7 +21,7 @@ import { ProfileFormCard } from '../features/profile/ProfileFormCard';
 import { ThemeSkinCard } from '../features/profile/ThemeSkinCard';
 import { AvatarCard } from '../features/avatar';
 import { useProfileForm } from '../features/profile/useProfileForm';
-import { readResponse, setResponse } from '../features/harbor/QuayResponse';
+import { readResponse, setResponse, setRhythm, usePerformance } from '../features/harbor/QuayResponse';
 import { useTheme } from '../theme/ThemeContext';
 import { useAppSession } from '../state/AppSessionContext';
 import type { RootStackParamList } from '../navigation/types';
@@ -37,6 +37,7 @@ const TITLES: Record<SettingsSection, string> = {
 
 function ReadingSection(): React.JSX.Element {
   const { theme } = useTheme();
+  const {rhythm,reduced}=usePerformance();
   const [cues, setCues] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -46,7 +47,13 @@ function ReadingSection(): React.JSX.Element {
   }, []);
   return (
     <Card>
-      <SectionHeader title="阅读与声音" subtitle="决定做完后如何提醒你" />
+      <SectionHeader title="演出节奏" subtitle={reduced?'系统已开启减少动画，当前使用极速直出。':'轻点剧本区可跳过本次演出。'}/>
+      <View style={{gap:8,marginBottom:14}}>
+        {(['cinema','crisp','instant'] as const).map((value,i)=><Button key={value} block wrapLabel
+          testID={'rhythm-'+value} label={['电影演出','利落节奏','极速直出'][i]} selected={value===rhythm}
+          variant={value===rhythm?'primary':'secondary'}
+          onPress={()=>void setRhythm(value).catch(()=>setError('无法保存演出节奏。'))}/>)}
+      </View>
       <View style={{ gap: theme.space.md }}>
         <Button
           block
@@ -60,10 +67,10 @@ function ReadingSection(): React.JSX.Element {
           }}
         />
         <Text style={[typeStyle(theme, theme.type.small), { color: theme.onRaised.secondary }]}>
-          只在结果已经可以阅读之后提醒一次。回看、旋屏和刷新不会重复提醒。
+          点选、蓄力、落骰与受击时提供反馈。系统静音时不触发。
         </Text>
         <Text style={[typeStyle(theme, theme.type.small), { color: theme.onRaised.secondary }]}>
-          正文字号跟随系统「显示大小」。放大后故事页会改为单列滚动，图景收窄，行动和代价都不会被裁掉。
+          正文字号跟随系统「显示大小」。放大后可分别滚动正文和行动区。
         </Text>
         {error ? (
           <Text style={[typeStyle(theme, theme.type.small), { color: theme.semanticText.bad }]}>{error}</Text>
@@ -71,6 +78,12 @@ function ReadingSection(): React.JSX.Element {
       </View>
     </Card>
   );
+}
+
+function ScanPreference(){
+  const {scanlines,toggleScanlines}=useTheme();
+  return <Button variant="secondary" block wrapLabel label={scanlines?'梭 · 扫描线已开启':'梭 · 扫描线已关闭'}
+    testID="scan-toggle" onPress={()=>toggleScanlines(!scanlines)}/>;
 }
 
 export function SettingsSectionScreen(): React.JSX.Element {
@@ -99,7 +112,9 @@ export function SettingsSectionScreen(): React.JSX.Element {
         ) : null}
         {section === 'appearance' ? (
           <>
+            <Button block wrapLabel testID="open-gallery" label="主题画廊 · 预览骰盘和决策卡" onPress={()=>nav.navigate('ThemeGallery')}/>
             <ThemeSkinCard />
+            <ScanPreference/>
             <AvatarCard />
           </>
         ) : null}

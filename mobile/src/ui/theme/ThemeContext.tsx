@@ -36,6 +36,8 @@ export const WORLD_THEME_STORAGE_KEY = 'shineword.ui.worldTheme';
 export type WorldThemeMap = Record<string, ThemeId>;
 
 export interface ThemeContextValue {
+  scanlines:boolean;
+  toggleScanlines:(on:boolean)=>void;
   /** Resolved tokens for the active skin. Never null. */
   theme: ThemeTokens;
   /** Active skin id — inside a world ThemeScope this is the world override. */
@@ -60,7 +62,7 @@ const FALLBACK_VALUE: ThemeContextValue = {
   theme: THEMES[DEFAULT_THEME_ID],
   themeId: DEFAULT_THEME_ID,
   globalThemeId: DEFAULT_THEME_ID,
-  hydrated: false,
+  hydrated: false,scanlines:true,toggleScanlines:()=>undefined,
   setThemeId: () => undefined,
   worldThemeMap: {},
   setWorldThemeId: () => undefined,
@@ -98,6 +100,11 @@ export function ThemeProvider(props: {
   initialThemeId?: ThemeId;
 }): React.JSX.Element {
   const [themeId, setThemeIdState] = useState<ThemeId>(props.initialThemeId ?? DEFAULT_THEME_ID);
+  const [scanlines,setScanlines]=useState(true);
+  const toggleScanlines=useCallback((on:boolean)=>{
+    setScanlines(on);
+    void AsyncStorage.setItem('shineword.ui.scanlines',on?'on':'off').catch(()=>undefined);
+  },[]);
   const [worldThemeMap, setWorldThemeMap] = useState<WorldThemeMap>({});
   const [hydrated, setHydrated] = useState(props.initialThemeId !== undefined);
   // Guards: never write the default back over stored values before hydration.
@@ -108,11 +115,12 @@ export function ThemeProvider(props: {
     let cancelled = false;
     (async () => {
       try {
-        const [storedTheme, storedWorldMap] = await Promise.all([
+        const [storedTheme, storedWorldMap,scan] = await Promise.all([
           AsyncStorage.getItem(THEME_STORAGE_KEY),
-          AsyncStorage.getItem(WORLD_THEME_STORAGE_KEY),
+          AsyncStorage.getItem(WORLD_THEME_STORAGE_KEY),AsyncStorage.getItem('shineword.ui.scanlines'),
         ]);
         if (cancelled) return;
+        setScanlines(scan!=='off');
         const stored = parseThemeId(storedTheme ?? undefined);
         if (stored) setThemeIdState(stored);
         setWorldThemeMap(parseWorldThemeMap(storedWorldMap ?? undefined));
@@ -152,7 +160,7 @@ export function ThemeProvider(props: {
     const themeIdForWorld = (worldId?: string | null): ThemeId =>
       (worldId ? worldThemeMap[worldId] : undefined) ?? themeId;
     return {
-      theme: getTheme(themeId),
+      theme: getTheme(themeId),scanlines,toggleScanlines,
       themeId,
       globalThemeId: themeId,
       hydrated,
@@ -162,7 +170,7 @@ export function ThemeProvider(props: {
       themeIdForWorld,
       themeForWorld: (worldId?: string | null) => getTheme(themeIdForWorld(worldId)),
     };
-  }, [themeId, worldThemeMap, hydrated, setThemeId, setWorldThemeId]);
+  }, [themeId, worldThemeMap, hydrated, setThemeId, setWorldThemeId,scanlines,toggleScanlines]);
 
   return <ThemeContext.Provider value={value}>{props.children}</ThemeContext.Provider>;
 }

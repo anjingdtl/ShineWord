@@ -97,3 +97,19 @@ test('play recovery: approval rejects other branches, campaign, kind, stale vers
   await assert.rejects(acknowledgePlayReplay(ledger,'c','b',13,[world.attemptId]),/不属于/);
   db.close();
 });
+
+test('V2 rebuilding recovery views leaves every unknown physical attempt unapproved and sends nothing',async()=>{
+  const {db,adapter,ledger}=await setup();
+  try{
+    const ids=[];
+    for(const role of ['planner','narrator']){
+      const a=await ledger.beginAttempt({logicalRequestId:role+':b:turn-0014',requestKind:role,branchId:'b',stateVersion:13,modelProfileFingerprint:'fp'},1);
+      ids.push(a.attemptId);
+      await ledger.updateAttempt(a.attemptId,{status:'outcome_unknown'});
+    }
+    const before=db.prepare('SELECT total_changes() n').get().n;
+    for(let i=0;i<3;i++)assert.deepEqual(new Set((await loadPlayRecovery(adapter,'c','b')).unknownAttemptIds),new Set(ids));
+    assert.equal(db.prepare('SELECT total_changes() n').get().n,before);
+    assert.equal(db.prepare('SELECT count(*) n FROM llm_request_attempts WHERE replay_approved_at IS NOT NULL').get().n,0);
+  }finally{db.close();}
+});

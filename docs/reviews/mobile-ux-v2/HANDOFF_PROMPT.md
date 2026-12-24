@@ -1,0 +1,7 @@
+# 交给下一位 Agent 的提示词
+
+请叫我世恒哥。接手 Windows 本地仓库 `E:\AiWorkSpace\ShineWord` 的 V2 手游级 UI/UX 升级，沿用当前未提交工作区，继续完成工程、单测、Debug APK、设备取证和最终报告。先读根目录 AGENTS.md、docs/reviews/mobile-ux-v2/PROGRESS.md、本机原始需求 `C:\Users\anjin\.codex\attachments\cb2c85da-2572-44e0-a9c1-7c0a0c4793a0\已粘贴的文本.txt`，通读 docs/mobile-ux/V2_GAME_FEEL_PLAN.md，并对照 docs/ui-prototype/mobile-game-feel-prototype.html。执行 git status --short --branch、git rev-parse HEAD、git diff --stat，核对基线 6fea869 以及所有未跟踪源码、美术和文档。禁止 reset、clean、覆盖已有工作、卸载、清库或清存档。不要改版本号或 CHANGELOG，不提交、不推送、不开 PR。
+
+P0 至 P2 已有本地实现。最后核心测试 1523/1523，定向 45/45，traceTicket 457 条终局，版本与 mobile 类型检查通过。APK、基线备份、SHA-256、日志和首次失败修复均见进度文档。先复核现状，不要把这些历史结果当成终版验收。此前的 ShineQA 使用只读临时实例 emulator-5556，已停截图脚本并恢复显示设置，先查设备、前台页面、安装包哈希和已有证据。只可 adb install -r 同签名升级。test-logs/v2/ 中的截图和工具只在本机，原矩阵脚本会覆盖同名图，先保护证据。已采集 34/48 组，尚未逐图通过。优先补漫 390×844、412×915 的 2.0× 和梭全部 12 组，补齐终包离线五步、真实落骰与快进、手账凭据联动、因果另开路线与原记录保留、输入和返回、书库与创角、世界皮肤隔离、长篇回看及战盘实操。核查小屏骰盘首屏截断、2 倍字体控件可达、主题对比度、48 dp 热区、Reduce Motion、声振、性能与体积。当前 narrative_delta 来自已提交正文分句，要核实整段返回后的演出体验。已备合成世界包和本机 mock 工具，未导入或启动。不得调用真实付费模型、读取私人小说、泄露任何密钥或私人材料。
+
+严格保留 save-10、SQLite 101、ActionContract 主版本、llmLedger、Keychain-only、骰点先落库且复用、outcome_unknown 逐项人工授权、离线与联网控制器隔离、长标题堆叠和三步安全删除。按实际证据补缺修复，终版重跑 npm run verify:core、npm run verify:version、npm run typecheck --prefix mobile、npm run apk:debug、node tests/helpers/traceTicket.cjs 和定向测试。新构建单独记录哈希并重验设备，不混用旧截图。最后写 docs/reviews/mobile-ux-v2/FINAL_REPORT.md，列明变更、门禁、截图索引、APK 压缩及解压口径、PASS/FAIL/BLOCKED/NOT RUN、剩余风险和发布建议，展示 git diff --stat 与未跟踪清单。真机、真人、付费项未跑须如实标明。保留本地成果等我审核。

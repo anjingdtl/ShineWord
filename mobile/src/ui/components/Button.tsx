@@ -16,6 +16,9 @@ export type ButtonVariant = 'primary' | 'secondary' | 'chip';
 
 export interface ButtonProps {
   label: string;
+  onLongPress?: () => void;
+  onPressIn?: () => void;
+  onPressOut?: () => void;
   onPress?: () => void;
   variant?: ButtonVariant;
   disabled?: boolean;
@@ -49,7 +52,7 @@ export function Button(props: ButtonProps): React.JSX.Element {
   const accentFill = props.hot && theme.chip.hotBackground ? theme.chip.hotBackground : null;
 
   let backgroundColor = theme.bg.raised;
-  let borderColor = theme.border.color;
+  let borderColor = theme.stage.outline;
   let borderWidth = theme.effects.cardBorderWidth;
   let labelColor = theme.onRaised.primary;
   let radius = theme.radius.md;
@@ -87,6 +90,8 @@ export function Button(props: ButtonProps): React.JSX.Element {
 
   return (
     <Pressable
+      onLongPress={props.onLongPress} delayLongPress={450}
+      onPressIn={props.onPressIn} onPressOut={props.onPressOut}
       onPress={props.onPress}
       disabled={disabled}
       hitSlop={hitSlop}
@@ -97,6 +102,7 @@ export function Button(props: ButtonProps): React.JSX.Element {
       style={({ pressed }) => [
         props.block ? styles.block : styles.inline,
         props.wrapLabel ? { maxWidth: '100%' } : null,
+        { minWidth: theme.touch.min, minHeight: theme.touch.min },
         props.style,
         disabled ? styles.disabled : null,
         pressed && !disabled

@@ -11,12 +11,22 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Card } from '../../components/Card';
 import { typeStyle } from '../../components/typography';
 import { useTheme } from '../../theme/ThemeContext';
-import { RollStrip } from './RollStrip';
+import {DiceResult} from '../story/DiceResult';
+import Animated,{FadeIn} from 'react-native-reanimated';
+import {usePerformance} from '../harbor/QuayResponse';
 import type { TurnView } from '../../../runtime';
 
-export function TurnCard(props: { turn: TurnView }): React.JSX.Element {
+export function splitProseSentences(text: string): string[] {
+  const parts = text.match(/[^。！？\n]+[。！？\n]?|[。！？\n]/gu);
+  return parts && parts.length ? parts.map((s) => s.trimEnd()).filter(Boolean) : [text];
+}
+
+export function TurnCard(props: { turn: TurnView; fresh?: boolean; skip?: boolean }): React.JSX.Element {
   const { theme } = useTheme();
+  const {scale}=usePerformance();
   const { turn } = props;
+  const animateReveal = Boolean(props.fresh && !props.skip && scale > 0);
+  const paragraphs = turn.text.split(/\n+/).filter(Boolean);
   return (
     <View style={styles.wrapper}>
       <Card ornament={theme.ornament.corner !== 'hud'}>
@@ -31,6 +41,7 @@ export function TurnCard(props: { turn: TurnView }): React.JSX.Element {
               </Text>
             </View>
           ) : null}
+          {turn.roll?<DiceResult dice={turn.roll}/>:null}
           {turn.result ? (
             <View style={{ gap: theme.space.xs }}>
               <Text style={[typeStyle(theme, theme.type.micro), { color: theme.onRaised.secondary }]}>
@@ -44,7 +55,7 @@ export function TurnCard(props: { turn: TurnView }): React.JSX.Element {
                   {turn.resultDetails}
                 </Text>
               ) : null}
-              {turn.roll ? <RollStrip roll={turn.roll} /> : null}
+
             </View>
           ) : null}
           {turn.text ? (
@@ -54,9 +65,24 @@ export function TurnCard(props: { turn: TurnView }): React.JSX.Element {
               <Text style={[typeStyle(theme, theme.type.micro), { color: theme.onRaised.secondary }]}>
                 故事
               </Text>
-              <Text style={[typeStyle(theme, theme.type.body), { color: theme.onRaised.primary }]}>
-                {turn.text}
-              </Text>
+              {animateReveal
+                ? splitProseSentences(turn.text).map((line, index) => (
+                    <Animated.Text
+                      key={index}
+                      entering={FadeIn.delay(Math.min(10, index) * 70 * scale).duration(220 * scale)}
+                      style={[typeStyle(theme, theme.type.story), { color: theme.onRaised.primary }]}
+                    >
+                      {line}
+                    </Animated.Text>
+                  ))
+                : paragraphs.map((line, index) => (
+                    <Text
+                      key={index}
+                      style={[typeStyle(theme, theme.type.story), { color: theme.onRaised.primary }]}
+                    >
+                      {line}
+                    </Text>
+                  ))}
             </View>
           ) : null}
           {turn.resumed ? (

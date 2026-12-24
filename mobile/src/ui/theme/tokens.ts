@@ -34,7 +34,36 @@ const SERIF = Platform.select({ ios: 'Georgia', android: 'serif', default: 'seri
 const SANS = Platform.select({ ios: 'System', android: 'sans-serif', default: 'sans-serif' });
 const MONO = Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' });
 
-export interface ThemeTokens {
+export interface ThemeV2Extensions {
+  stage: {
+    particleKind: 'rain' | 'embers' | 'speed_dots' | 'data_motes';
+    particleColor: string;
+    particleOpacity: number; count: number; waiting: string; outline: string;
+    scrimTop: string;
+    scrimBottom: string;
+    /** 顶舞台底部角色铭牌玻璃底色 */
+    hudBackdrop: string;
+  };
+  dice: {
+    shape: 'carved_cube' | 'faceted_poly' | 'comic_block' | 'holo_counter';
+    stampKind: 'cinnabar_seal' | 'wax_seal' | 'comic_burst' | 'holo_frame';
+    /** 仅用于印章装饰标签，无障碍朗读仍统一播报标准中文结果 */
+    stampLabels: Record<'full_success' | 'success' | 'failure' | 'severe_failure', string>;
+    rollEasing: 'organic' | 'weighted' | 'snappy' | 'digital';
+  };
+  battle: {
+    zoneSurface: 'ink_map' | 'parchment_board' | 'comic_panel' | 'tac_grid';
+    reticleStyle: 'seal_ring' | 'compass_ring' | 'crosshair_bold' | 'hud_bracket';
+    hitFx: 'ink_splash' | 'spark_flash' | 'impact_lines' | 'glitch_shift';
+  };
+  audio: {
+    packId: 'ink' | 'fantasy' | 'manga' | 'scifi';
+    /** 振感力度倍率（0.75–1.15），供 ShineWordResponse 细调 */
+    hapticWeight: number;
+  };
+}
+
+export interface ThemeTokens extends ThemeV2Extensions {
   id: ThemeId;
   /** Short Chinese name, e.g. 墨. */
   name: string;
@@ -166,6 +195,19 @@ const TOUCH = { min: 48 };
  */
 const INK: ThemeTokens = {
   id: 'ink',
+  stage: {
+    particleKind: 'rain', particleColor: '#EFE6D0',
+    particleOpacity: 0.22, count: 28, scrimTop: '#12100CE8', scrimBottom: '#12100CF5',
+    hudBackdrop: '#12100CF2', outline: '#AC905F',
+    waiting: '墨迹未干，局势推演中…',
+  },
+  dice: {
+    shape: 'carved_cube', stampKind: 'cinnabar_seal',
+    rollEasing: 'organic',
+    stampLabels: { full_success: '大成', success: '成', failure: '败', severe_failure: '大败' },
+  },
+  battle: { zoneSurface: 'ink_map', reticleStyle: 'seal_ring', hitFx: 'ink_splash' },
+  audio: { packId: 'ink', hapticWeight: 1 },
   name: '墨',
   label: '中国古典 · 墨',
   tagline: '玄色卷轴 · 朱砂泥金',
@@ -223,6 +265,19 @@ const INK: ThemeTokens = {
 /** ② 欧洲奇幻风「烛」 — the "upgraded current look": midnight blue + candle gold. */
 const FANTASY: ThemeTokens = {
   id: 'fantasy',
+  stage: {
+    particleKind: 'embers', particleColor: '#D9A441',
+    particleOpacity: 0.32, count: 24, scrimTop: '#0A0E1AE8', scrimBottom: '#0A0E1AF5',
+    hudBackdrop: '#0A0E1AF2', outline: '#91B6D7',
+    waiting: '烛影摇曳，命运推演中…',
+  },
+  dice: {
+    shape: 'faceted_poly', stampKind: 'wax_seal',
+    rollEasing: 'weighted',
+    stampLabels: { full_success: '荣耀大成', success: '成功', failure: '失手', severe_failure: '厄运' },
+  },
+  battle: { zoneSurface: 'parchment_board', reticleStyle: 'compass_ring', hitFx: 'spark_flash' },
+  audio: { packId: 'fantasy', hapticWeight: 1.05 },
   name: '烛',
   label: '欧洲奇幻 · 烛',
   tagline: '午夜蓝 · 烛金钢蓝',
@@ -278,6 +333,19 @@ const FANTASY: ThemeTokens = {
 /** ③ 日本漫画风「漫」 — Neubrutalism: white panels, 3px black ink, hard offset. */
 const MANGA: ThemeTokens = {
   id: 'manga',
+  stage: {
+    particleKind: 'speed_dots', particleColor: '#FFFFFF',
+    particleOpacity: 0.25, count: 20, scrimTop: '#16161EE8', scrimBottom: '#16161EF5',
+    hudBackdrop: '#16161EF2', outline: '#111111',
+    waiting: '下一格正在落笔…',
+  },
+  dice: {
+    shape: 'comic_block', stampKind: 'comic_burst',
+    rollEasing: 'snappy',
+    stampLabels: { full_success: '大成功!!', success: '成功!', failure: '失手…', severe_failure: '大惨败!!' },
+  },
+  battle: { zoneSurface: 'comic_panel', reticleStyle: 'crosshair_bold', hitFx: 'impact_lines' },
+  audio: { packId: 'manga', hapticWeight: 1.15 },
   name: '漫',
   label: '日本漫画 · 漫',
   tagline: '网点纸 · 白漫画格',
@@ -339,6 +407,19 @@ const MANGA: ThemeTokens = {
 /** ④ 未来科技风「梭」 — cyberpunk HUD: near-black, cyan/magenta, mono numerics. */
 const SCIFI: ThemeTokens = {
   id: 'scifi',
+  stage: {
+    particleKind: 'data_motes', particleColor: '#35E0FF',
+    particleOpacity: 0.32, count: 22, scrimTop: '#05070DE8', scrimBottom: '#05070DF5',
+    hudBackdrop: '#05070DF2', outline: '#35E0FF',
+    waiting: '正在同步局势演算…',
+  },
+  dice: {
+    shape: 'holo_counter', stampKind: 'holo_frame',
+    rollEasing: 'digital',
+    stampLabels: { full_success: '[CRIT · 大成功]', success: '[PASS · 成功]', failure: '[FAIL · 失败]', severe_failure: '[ERR · 大失败]' },
+  },
+  battle: { zoneSurface: 'tac_grid', reticleStyle: 'hud_bracket', hitFx: 'glitch_shift' },
+  audio: { packId: 'scifi', hapticWeight: 0.85 },
   name: '梭',
   label: '未来科技 · 梭',
   tagline: 'HUD 切角 · 青与品红',
@@ -399,7 +480,7 @@ const SCIFI: ThemeTokens = {
     controlShadow: null,
     insetFrame: false,
     clipCorner: 16,
-    scanlines: false,
+    scanlines: true,
     pressedScale: 0.96,
     dividerUsesAccent: true,
   },

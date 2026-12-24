@@ -1,88 +1,74 @@
-/**
- * ZoneTrack — the distance bands of the scene (plan §23.2).
- *
- * Pure presentation of `zones`, each actor's `zoneId` and the scene exits: no
- * map engine, no path-finding — movement itself stays an engine action.
- */
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import type { EncounterView } from '../../../../runtime';
-import { typeStyle } from '../../../components/typography';
-import { useTheme } from '../../../theme/ThemeContext';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useTheme } from '../../../theme';
+import type { PlayController } from '../hooks/usePlayController';
+import { CombatantCard } from './CombatantCard';
+import { boardState } from './board';
 
-export function ZoneTrack(props: { encounter: EncounterView }): React.JSX.Element {
-  const { theme } = useTheme();
-  const { encounter } = props;
-  const current = encounter.actors.find(actor => actor.actorId === encounter.currentActorId);
-
+export function ZoneTrack({
+  controller: c,
+  onZone,
+  onInfo,
+}: {
+  controller: PlayController;
+  onZone: (id: string) => void;
+  onInfo: (id: string) => void;
+}) {
+  const { theme: t } = useTheme();
+  const view = c.encounter!;
+  const { tiles } = boardState(view, c.combat.target?.actorId);
+  const surface = t.battle.zoneSurface;
   return (
-    <View style={{ gap: theme.space.xs }}>
-      <Text style={[typeStyle(theme, theme.type.micro), { color: theme.text.muted }]}>
-        距离带
-      </Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: theme.space.sm }}>
-        {encounter.zones.map((zone, index) => {
-          const occupants = encounter.actors.filter(actor => actor.zoneId === zone.zoneId);
-          const reachable = current
-            ? zone.zoneId !== current.zoneId && zone.exits.includes(current.zoneId)
-            : false;
-          return (
-            <React.Fragment key={zone.zoneId}>
-              {index > 0 ? (
-                <Text style={[typeStyle(theme, theme.type.micro), { color: theme.text.muted }]}>─────</Text>
-              ) : null}
-              <View
-                style={[
-                  styles.zone,
-                  {
-                    gap: theme.space.xs,
-                    paddingHorizontal: theme.space.sm,
-                    paddingVertical: theme.space.xs,
-                    minWidth: 96,
-                    borderRadius: theme.radius.md,
-                    borderWidth: reachable ? theme.border.hairline + 1 : theme.border.hairline,
-                    borderColor: reachable ? theme.accent.secondary : theme.border.color,
-                    backgroundColor: theme.bg.overlay,
-                  },
-                ]}>
-                <Text style={[typeStyle(theme, theme.type.caption), { color: theme.accentText }]}>
-                  {zone.zoneId}
-                  {reachable ? ' · 可达' : ''}
-                </Text>
-                {occupants.length === 0 ? (
-                  <Text style={[typeStyle(theme, theme.type.micro), { color: theme.onRaised.secondary }]}>
-                    空
-                  </Text>
-                ) : (
-                  occupants.map(actor => (
-                    <Text
-                      key={actor.actorId}
-                      numberOfLines={1}
-                      style={[
-                        typeStyle(theme, theme.type.micro),
-                        {
-                          color:
-                            actor.side === 'hostile'
-                              ? theme.semanticText.bad
-                              : actor.side === 'party'
-                                ? theme.semanticText.good
-                                : theme.onRaised.secondary,
-                        },
-                      ]}>
-                      {actor.name}
-                      {actor.actorId === encounter.currentActorId ? ' ▶' : ''}
-                    </Text>
-                  ))
-                )}
-              </View>
-            </React.Fragment>
-          );
-        })}
-      </ScrollView>
-    </View>
+    <ScrollView horizontal contentContainerStyle={{ gap: 6, paddingHorizontal: 8 }}>
+      {tiles.map(({ zone, occupants, reachable }) => {
+        const movable = c.combat.movementOptions.some((x) => x.zone.zoneId === zone.zoneId);
+        const enabled = movable || (reachable && c.combat.dashZones.some((x) => x.zoneId === zone.zoneId));
+        return (
+          <View
+            key={zone.zoneId}
+            style={{
+              width: 154,
+              padding: 5,
+              backgroundColor: t.bg.raised,
+              borderWidth: t.effects.cardBorderWidth,
+              borderColor: enabled ? t.accent.primary : t.stage.outline,
+              borderStyle: enabled && surface !== 'comic_panel' ? 'dashed' : 'solid',
+              borderRadius: t.radius.md,
+            }}
+          >
+            <Pressable
+              testID={'zone-' + zone.zoneId}
+              accessibilityRole="button"
+              disabled={!enabled || c.busy}
+              onPress={() => onZone(zone.zoneId)}
+              style={{
+                minHeight: 48,
+                justifyContent: 'center',
+                borderBottomWidth: surface === 'parchment_board' ? 2 : 1,
+                borderColor: t.stage.outline,
+              }}
+            >
+              <Text style={{ color: t.accentText, fontWeight: '800', fontFamily: t.font.numeric }}>
+                {enabled ? '可移 → ' : ''}
+                {zone.zoneId}
+              </Text>
+              <Text style={{ color: t.onRaised.secondary, fontSize: 13 }}>
+                通往 {zone.exits.join(' · ') || '无'}
+              </Text>
+            </Pressable>
+            {occupants.map((a) => (
+              <CombatantCard
+                key={a.actorId}
+                actor={a}
+                locked={c.combat.target?.actorId === a.actorId}
+                onSelect={() => (a.side === 'hostile' && a.hp > 0 ? c.lockTarget(a.actorId) : onInfo(a.actorId))}
+                onInfo={() => onInfo(a.actorId)}
+                lost={c.hits.find((h) => h.actorId === a.actorId)?.lost}
+              />
+            ))}
+          </View>
+        );
+      })}
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({
-  zone: { alignItems: 'flex-start' },
-});

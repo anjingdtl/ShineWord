@@ -55,7 +55,7 @@ export function PlayHeader(props: {
     ? '正在结算…'
     : clock;
   return (
-    <StoryHeader
+    <StoryHeader floating
       location={props.title}
       onBack={props.onBack}
       onJournal={props.onJournal}

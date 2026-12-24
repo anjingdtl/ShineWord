@@ -73,8 +73,8 @@ export function BackgroundPattern(props: { style?: StyleProp<ViewStyle> }): Reac
 
 /** Scanlines are a token switch (`effects.scanlines`), off by default. */
 export function ScanlineOverlay(): React.JSX.Element | null {
-  const { theme } = useTheme();
-  if (!theme.effects.scanlines) return null;
+  const { theme,scanlines } = useTheme();
+  if (!scanlines||!theme.effects.scanlines) return null;
   const patternId = `shineword-scan-${theme.id}`;
   return (
     <Svg style={styles.fill} width="100%" height="100%" pointerEvents="none">

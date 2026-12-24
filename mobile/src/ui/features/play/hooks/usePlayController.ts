@@ -43,7 +43,8 @@ import type { PublicDecision, SceneEncounterOption } from '../../../../../../src
 import type { GuidanceStepView, TurnGuidanceV1 } from '../../../../../../src/application/guidance/types';
 import { resolveRecoverableGuidanceChoice } from '../../../../../../src/application/guidance/recoveredChoice';
 import { canSubmitCampaignAction } from '../../../../../../src/application/campaign/actionAvailability';
-import type { PlayTurnOptions } from '../../../../../../src/application/campaign/session';
+import {boardState,damageSince} from '../encounter/board';
+import type { PlayTurnOptions, TurnProgressEvent } from '../../../../../../src/application/campaign/session';
 import type { CampaignPlanUnknownReplayPreview } from '../../../../../../src/application/campaignPlan/unknownReplayRecovery';
 import { getPlayUiProjection } from '../../../../playProjection';
 import { createExportFile, writeExportFile } from '../../../../fileBridge';
@@ -69,7 +70,16 @@ export interface PlayCombatView {
   requestId: (action: string, subject?: string, actorId?: string) => string;
 }
 
+export interface PendingBeat {
+  intent:string;
+  roll?: Extract<TurnProgressEvent,{stage:'roll_committed'}>['roll'];
+  text?:string;
+  stage:TurnProgressEvent['stage'];
+}
 export interface PlayController {
+  pendingBeat:PendingBeat|null;
+  hits:ReturnType<typeof damageSince>;
+  lockTarget:(id:string)=>void;
   guidance: TurnGuidanceV1 | null;
   decision: PublicDecision | null;
   clarifyIntent: string | null;
@@ -133,11 +143,23 @@ export function usePlayController(): PlayController {
     setIntent(value);
     setClarify(null);
   };
+  const [pendingBeat,setBeat]=useState<PendingBeat|null>(null);
+  const [hits,setHits]=useState<ReturnType<typeof damageSince>>([]);
+  const [lock,setLock]=useState<{id:string; encounter:string}>();
   const [busy, setBusy] = useState(false);
   const [recovery, setRecovery] = useState<PlayRecovery | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [encounter, setEncounter] = useState<EncounterView | null>(null);
+  const priorEncounter=useRef<EncounterView|null>(null);
+  useEffect(()=>{
+    const latest=encounter?damageSince(priorEncounter.current,encounter):[];
+    priorEncounter.current=encounter;
+    setHits(latest);
+    if(!latest.length)return;
+    const timer=setTimeout(()=>setHits([]),1400);
+    return ()=>clearTimeout(timer);
+  },[encounter]);
   const [sceneEncounterOptions, setSceneEncounterOptions] = useState<SceneEncounterOption[]>([]);
   const [recruitmentOptions, setRecruitmentOptions] = useState<PlayController['recruitmentOptions']>([]);
   const [rejoinOptions, setRejoinOptions] = useState<PlayController['rejoinOptions']>([]);
@@ -462,6 +484,7 @@ export function usePlayController(): PlayController {
     if (fromComposer) setIntent('');
     setBusy(true);
     setError(null);
+    setBeat({intent:value,stage:'planning'});
     const activeEncounter = encounter?.status === 'active' ? encounter : null;
     setNotice('正在展开你的行动…');
     try {
@@ -469,6 +492,11 @@ export function usePlayController(): PlayController {
       let pendingRecovery: PlayRecovery | null = null;
       if (!activeEncounter) {
         pendingRecovery = await loadPlayRecovery(campaignId, branchId);
+        if(approveRecovery&&(!pendingRecovery||pendingRecovery.intent!==value||
+          pendingRecovery.expectedStateVersion!==recovery?.expectedStateVersion||
+          JSON.stringify(pendingRecovery.unknownAttemptIds)!==JSON.stringify(recovery.unknownAttemptIds))){
+          throw new Error('待恢复的请求已变化，请重新核对。');
+        }
         if (pendingRecovery?.unknownAttemptIds.length) {
           if (!approveRecovery) throw new Error('上次生成结果未知，请使用「确认重试这一回合」恢复原行动。');
           await acknowledgePlayReplay(campaignId, branchId, pendingRecovery.expectedStateVersion, pendingRecovery.unknownAttemptIds);
@@ -537,7 +565,13 @@ export function usePlayController(): PlayController {
           publishedChoice: effectiveGuidanceChoice });
         if (prepared.pending) { setNotice(prepared.message); await refresh(); return; }
       }
-      const result = await session.playTurn({ campaignId, branchId, intent: value, guidanceChoice: effectiveGuidanceChoice });
+      const result = await session.playTurn({ campaignId, branchId, intent: value, guidanceChoice: effectiveGuidanceChoice,
+        onProgress: event=>setBeat(prev=>({
+          ...prev,intent:value,stage:event.stage,
+          ...(event.stage==='roll_committed'?{roll:event.roll}:{}),
+          ...(event.stage==='narrative_delta'?{text:event.accumulatedText}:{}),
+        })),
+      });
       if (draftVersion !== null) await clearPlayIntentDraft(branchId, draftVersion);
       setIntent(previous => previous === value || (!!guidanceChoice && previous.trim() === clarifyIntent) ? '' : previous);
       setClarify(null);
@@ -563,6 +597,7 @@ export function usePlayController(): PlayController {
       await refresh();
     } finally {
       actionInFlight.current = false;
+      setBeat(null);
       setBusy(false);
     }
   }
@@ -741,7 +776,7 @@ export function usePlayController(): PlayController {
 
   // ---- local combat derivations (no LLM, no rules duplication) ----
 
-  const target = encounter?.actors.find(actor => actor.side === 'hostile' && actor.hp > 0) ?? null;
+  const target = encounter?boardState(encounter,lock?.encounter===encounter.encounterId?lock.id:undefined).target:null;
   const disabledAlly = encounter?.actors.find(actor => actor.side === 'party' && actor.conditions.includes('disabled')) ?? null;
   const currentActor = encounter?.actors.find(actor => actor.actorId === encounter.currentActorId) ?? null;
   const movementOptions = encounter
@@ -860,7 +895,8 @@ export function usePlayController(): PlayController {
     notice,
     setError,
     setNotice,
-    encounter,
+    encounter,pendingBeat,hits,
+    lockTarget:id=>{if(encounter)setLock({id,encounter:encounter.encounterId});},
     sceneEncounterOptions,
     recruitmentOptions,
     rejoinOptions,

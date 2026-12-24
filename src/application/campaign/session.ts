@@ -278,6 +278,7 @@ export interface PublicDecision {
   previousPlanGap?: string;
 }
 
+export type { TurnProgressEvent } from '../game/v2Turn';
 export interface PlayTurnOptions {
   campaignId: string;
   branchId: string;
@@ -285,7 +286,7 @@ export interface PlayTurnOptions {
   encounterId?: string;
   /** Explicit replay target (recovery flows); defaults to head+1. */
   turnIdOverride?: string;
-  onProgress?: (phase: 'planning' | 'rolling' | 'narrating' | 'committing') => void;
+  onProgress?: (event: import('../game/v2Turn').TurnProgressEvent) => void;
   coordinationFence?: { campaignId: string; fenceToken: number };
   guidanceChoice?: { decisionPoint: GuidanceDecisionPointBinding; candidateRef: string; costHash?: string };
 }
@@ -3362,6 +3363,7 @@ export class CampaignSession {
       }
       if (authored && !localCompileSelection) throw new Error('这个做法无法在本地完整结算。未消耗机会，请另选。');
       result = await runV2Turn({
+        onProgress: options.onProgress,
         store: this.deps.turns,
         journal: this.deps.turns,
         narratives: this.deps.narratives,

@@ -24,7 +24,9 @@ import { PlayerCharacterSheet } from '../character/PlayerCharacterSheet';
 import { InventoryPanel } from './InventoryPanel';
 import { KnowledgePanel } from './KnowledgePanel';
 import { PartyPanel } from './PartyPanel';
-import { PlayPanel } from './PlayPanel';
+import {JournalSheet} from '../../story/JournalSheet';
+import {StoryHeader} from '../../story/StoryHeader';
+import {ScrollView} from 'react-native';
 import { QuestPanel } from './QuestPanel';
 import type { PlayController } from '../hooks/usePlayController';
 
@@ -42,6 +44,8 @@ export function GameInfoPanel(props: {
   controller: PlayController;
   visible: boolean;
   initialTab?: PanelTab;
+  actor?:string;
+  remember?:(tab:PanelTab)=>void;
   onClose: () => void;
 }): React.JSX.Element {
   const { theme } = useTheme();
@@ -87,28 +91,21 @@ export function GameInfoPanel(props: {
     actor => !roster.some(member => member.actorId === actor.actorId),
   );
   useEffect(() => {
+    if(props.visible)setActorId(props.actor??null);
     if (props.visible) setTab(props.initialTab ?? 'character');
-  }, [props.visible, props.initialTab]);
+  }, [props.visible, props.initialTab,props.actor]);
   const selectedActor =
     roster.find(member => member.actorId === actorId) ??
     null;
   const selectedCombatant = encounterActors.find(actor => actor.actorId === actorId) ?? null;
 
+  if(!props.visible)return <></>;
   return (
-    <PlayPanel
-      visible={props.visible}
-      title="游戏信息"
-      subtitle={projection ? `v${projection.stateVersion} · 世界包 r${projection.packageRevision}` : undefined}
-      onClose={props.onClose}
-      tabs={
-        <SegmentedControl
-          options={TABS}
-          value={tab}
-          onChange={setTab}
-          compact
-          testID="game-info-tab"
-        />
-      }>
+    <JournalSheet onClose={props.onClose}>
+      <StoryHeader location="手记" onBack={props.onClose} onJournal={props.onClose} onMore={props.onClose} hideActions/>
+      <View><SegmentedControl options={TABS} value={tab} scrollable
+        onChange={value=>{setTab(value);props.remember?.(value);}} testID="game-info-tab"/></View>
+      <ScrollView style={{flex:1,backgroundColor:theme.bg.base}} contentContainerStyle={{padding:14,gap:12}}>
       {memoryStatus ? <View testID="story-memory-status"><StatusBanner tone={memoryBlocked ? 'warning' : 'info'} message={memoryStatus} /></View> : null}
       {memoryUnknownIds.length ? <Button label="恢复未知结果的记忆整理" disabled={busy} testID="story-memory-replay"
         onPress={() => Alert.alert('确认再次发送记忆请求', '先前请求可能已经计费。恢复会再次发送请求，原账本保留，累计最多三次物理请求。', [
@@ -176,6 +173,7 @@ export function GameInfoPanel(props: {
       {tab === 'quests' ? <QuestPanel quests={projection?.quests ?? []} /> : null}
       {tab === 'items' ? <InventoryPanel controller={props.controller} /> : null}
       {tab === 'knowledge' ? <KnowledgePanel discoveries={projection?.discoveries ?? []} /> : null}
-    </PlayPanel>
+      </ScrollView>
+    </JournalSheet>
   );
 }

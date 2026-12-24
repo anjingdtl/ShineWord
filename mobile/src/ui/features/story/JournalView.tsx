@@ -1,3 +1,5 @@
+import {TimelineReview} from './TimelineReview';
+import {Ticket,Stamp,ScrollText} from 'lucide-react-native';
 /**
  * JournalView — 手记, the one place that holds everything the story screen
  * pushed out of the reading column: who you are, what you carry, what you are
@@ -9,7 +11,7 @@
  * (mobile-ux §03, §04「自己写、看现场、用凭据」).
  */
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { adventureObjects, evidenceIdeas } from '../../../../../src/application/campaign/adventureIdeas';
 import { useTheme } from '../../theme';
 import { typeStyle } from '../../components/typography';
@@ -40,6 +42,7 @@ export function JournalView(props: {
   canFork: boolean;
   busy: boolean;
   scenes?: Scenes;
+  branches?: number[];
   /** A history read is in flight; the review tab shows nothing older than it. */
   loading?: boolean;
   focusVersion?: number;
@@ -85,22 +88,20 @@ export function JournalView(props: {
               if (!key) return <Text key={index} style={prose}>{item.title}：{item.description}</Text>;
               const active = picked.includes(key);
               return (
-                <Button
-                  {...control}
-                  variant="secondary"
-                  key={key}
-                  testID={`item-${key}`}
-                  selected={active}
-                  label={active ? `✓ ${item.title}` : item.title}
-                  onPress={() => setPicked(active ? picked.filter(k => k !== key) : [...picked, key])}
-                />
+                <Pressable key={key} testID={`item-${key}`} disabled={props.busy}
+                  accessibilityRole="checkbox" accessibilityState={{checked:active}}
+                  style={{width:fontScale>=1.6?'100%':'48%',minHeight:72,padding:10,gap:6,
+                    borderWidth:active?3:1,borderColor:active?t.accent.primary:t.stage.outline,
+                    borderRadius:t.radius.md,backgroundColor:t.bg.raised}}
+                  onPress={() => setPicked(active ? picked.filter(k => k !== key) : [...picked, key])}>
+                  {React.createElement(/印/.test(item.title)?Stamp:/票|号/.test(item.title)?Ticket:ScrollText,{size:24,color:t.accentText})}
+                  <Text style={[typeStyle(t,t.type.choice),{color:t.onRaised.primary}]}>{active?'✓ ':''}{item.title}</Text>
+                  <Text style={[typeStyle(t,t.type.note),{color:t.onRaised.secondary}]}>{item.description}</Text>
+                </Pressable>
               );
             })}
           </View>
-          {picked.map(key => {
-            const item = story.clues.find(c => c.key === key);
-            return item ? <Text key={key} style={prose}>{item.description}</Text> : null;
-          })}
+
           {picked.length ? (
             <>
               <Text style={note} accessibilityLiveRegion="polite">{evidence.note}</Text>
@@ -110,7 +111,7 @@ export function JournalView(props: {
                   key={step.candidateRef}
                   testID={`try-${step.methodId}`}
                   variant="secondary"
-                  label={`${step.title} · 看代价`}
+                  label={`${step.title} · 带回眼前看办法`}
                   onPress={() => props.onPickMove(step, picked.map(k => story.clues.find(c => c.key === k)?.title).filter(Boolean).join(' ＋ '))}
                 />
               ))}
@@ -189,24 +190,7 @@ export function JournalView(props: {
         {!!props.focusVersion && (
           <Button {...control} variant="secondary" label="看完整记录" testID="quay-entire" onPress={props.onShowAll} />
         )}
-        {rows.map(entry => (
-          <View key={entry.version} style={{ gap: t.space.sm }}>
-            <Text accessibilityRole="header" style={label}>
-              {entry.label ? entry.label : `第 ${entry.version} 次决定`}
-            </Text>
-            <Text style={prose} selectable>{entry.text}</Text>
-            {!!entry.changes.length && <Text style={note}>{entry.changes.join(' · ')}</Text>}
-            {props.canFork ? (
-              <Button
-                {...control}
-                variant="secondary"
-                testID={`fork-at-${entry.version}`}
-                label={`从这次选择前另开一条路`}
-                onPress={() => props.onFork(entry.version - 1)}
-              />
-            ) : null}
-          </View>
-        ))}
+        <TimelineReview rows={rows} focus={props.focusVersion} branches={props.branches} onFork={props.canFork?props.onFork:undefined}/>
         {!rows.length && <Text style={note}>没有找到这一段已完成的经历。</Text>}
       </View>
     );
@@ -227,8 +211,8 @@ export function JournalView(props: {
           options={TABS}
           value={props.tab}
           onChange={props.onTab}
-          scrollable={fontScale < 1.3}
-          wrap={fontScale >= 1.3}
+          scrollable
+          wrap={false}
           testID="journal-tabs"
         />
       </View>

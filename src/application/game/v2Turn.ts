@@ -67,7 +67,37 @@ export interface TurnReasoningRecoveryPlan {
   finalWire?: FinalWireBudget;
 }
 
+export type TurnProgressEvent =
+  | { stage: 'planning'; turnId: string; intent: string }
+  | {
+      stage: 'roll_committed';
+      turnId: string;
+      roll: {
+        diceCount: number;
+        dieSides: number;
+        rolls: number[];
+        highest: number;
+        difficulty: number;
+        margin: number;
+        grade: 'full_success' | 'success' | 'failure' | 'severe_failure';
+        reused: boolean;
+      };
+    }
+  | { stage: 'narrating'; turnId: string }
+  | { stage: 'narrative_delta'; turnId: string; delta: string; accumulatedText: string }
+  | { stage: 'committed'; turnId: string; stateVersion: number };
+
+/** A view observer cannot delay settlement or mutate the stored record. */
+function observe(input: ExecutionInput, event: TurnProgressEvent) {
+  if (!input.onProgress) return;
+  try {
+    const result: unknown = input.onProgress(event);
+    if (result) void Promise.resolve(result).catch(() => undefined);
+  } catch { /* UI failures must not change the transaction outcome. */ }
+}
+
 export interface RunV2TurnInput {
+  onProgress?: (event: TurnProgressEvent) => void;
   authored?: false;
   provider: LlmProvider;
   store: TurnStore;
@@ -368,6 +398,7 @@ export async function runV2Turn(input: ExecutionInput): Promise<RunV2TurnResult>
   const now = input.now ?? (() => new Date().toISOString());
   const budget = input.budget ?? new TurnRequestBudget(4);
 
+  observe(input, { stage: 'planning', turnId: input.turnId, intent: input.playerIntent });
   const committed = await input.store.getCommittedTurn(input.branchId, input.turnId);
   if (committed) {
     let narrative = await input.narratives.get(input.branchId, input.turnId);
@@ -610,8 +641,13 @@ export async function runV2Turn(input: ExecutionInput): Promise<RunV2TurnResult>
     rollRecord = resolved.rollRecord;
     grade = rollRecord.grade;
     resumed = resumed || resolved.reused;
+    const { diceCount, dieSides, rolls, highest, difficulty, margin } = rollRecord;
+    observe(input, { stage: 'roll_committed', turnId: input.turnId, roll: {
+      diceCount, dieSides, rolls: [...rolls], highest, difficulty, margin, grade, reused: resolved.reused,
+    } });
   }
 
+  observe(input, { stage: 'narrating', turnId: input.turnId });
   // P7 prepared pipeline: the FULL resolution is reduced locally BEFORE the
   // Narrator runs, so guidance is computed against the post-settlement state
   // (never recommending spent items or resolved goals), and the commit later
@@ -885,6 +921,16 @@ export async function runV2Turn(input: ExecutionInput): Promise<RunV2TurnResult>
   await input.narratives.markCommitted(input.branchId, input.turnId);
   const committedNarrative = await input.narratives.get(input.branchId, input.turnId);
   if (!committedNarrative) throw new Error('Narrative disappeared after commit.');
+  // The transport buffers structured replies. Publish only validated, committed
+  // prose, never raw SSE frames, reasoning, failed candidates or guidance JSON.
+  if (input.onProgress) {
+    let accumulatedText = '';
+    for (const delta of committedNarrative.text.match(/[^。！？\n]+[。！？\n]?|[。！？\n]/gu) ?? []) {
+      accumulatedText += delta;
+      observe(input, { stage: 'narrative_delta', turnId: input.turnId, delta, accumulatedText });
+    }
+    observe(input, { stage: 'committed', turnId: input.turnId, stateVersion: result.committedTurn.stateVersion });
+  }
   // Guidance persists only after its turn committed (display gate, §8.2).
   if (guidance && input.saveGuidance) {
     await input.saveGuidance(guidance);

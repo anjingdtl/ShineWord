@@ -98,7 +98,9 @@ android {
 
     packagingOptions {
         jniLibs {
-            useLegacyPackaging = false
+            // Compress native libraries only in the standalone QA APK. Keep both ABIs.
+            // A normal debug / release build retains direct mmap loading.
+            useLegacyPackaging = standaloneDebug
         }
     }
 }

@@ -27,9 +27,20 @@ import * as playRecovery from '../../src/application/campaign/playRecovery';
 import { SituationReviewService } from '../../src/application/worldPackage/situationReviewService';
 export type { SituationReviewPreview } from '../../src/application/worldPackage/situationReviewService';
 
-export type { PlayRecovery } from '../../src/application/campaign/playRecovery';
+export type PlayRecovery = playRecovery.PlayRecovery & { roll?: TurnRollView };
 export async function loadPlayRecovery(campaignId: string, branchId: string) {
-  return playRecovery.loadPlayRecovery((await getDatabaseRuntime()).db, campaignId, branchId);
+  const {db,turns}=await getDatabaseRuntime();
+  const pending:PlayRecovery|null=await playRecovery.loadPlayRecovery(db,campaignId,branchId);
+  if(!pending?.frozen)return pending;
+  const row=await db.queryOne<{turn_id:string}>(
+    'SELECT turn_id FROM turns WHERE branch_id=? AND expected_state_version=? AND committed_state_version IS NULL ORDER BY created_at LIMIT 1',
+    [branchId,pending.expectedStateVersion]);
+  const dice=row?await turns.getRollRecord(branchId,row.turn_id,0):null;
+  if(dice){
+    const {diceCount,dieSides,rolls,highest,difficulty,grade,margin}=dice;
+    pending.roll={diceCount,dieSides,rolls:[...rolls],highest,difficulty,grade,margin};
+  }
+  return pending;
 }
 export async function savePlayIntentDraft(campaignId: string, branchId: string, intent: string) {
   return playRecovery.savePlayIntentDraft((await getDatabaseRuntime()).db, campaignId, branchId, intent);
@@ -216,7 +227,7 @@ export interface TurnRollView {
   highest: number;
   difficulty: number;
   margin: number;
-  grade: string;
+  grade: import('../../src/domain/rules/types').RollGrade;
 }
 
 export interface TurnView extends Omit<StoryEntry, 'grade'> {

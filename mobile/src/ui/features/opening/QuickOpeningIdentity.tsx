@@ -1,5 +1,7 @@
 import React from 'react';
-import { View } from 'react-native';
+import {Portrait} from '../story/StoryTheater';
+import {AVATAR_PRESETS} from '../avatar/avatarRegistry';
+import { Text,Pressable,ScrollView,View } from 'react-native';
 import type { OpeningWorldSetup } from './openingModel';
 import { Button } from '../../components/Button';
 import { ChoiceCard } from './ChoiceCard';
@@ -10,6 +12,7 @@ import { TextField } from '../../components/TextField';
 import { useTheme } from '../../theme/ThemeContext';
 
 export function QuickOpeningIdentity(props: {
+  avatar:number;selectAvatar:(slot:number)=>void;anchor:string;
   setup: OpeningWorldSetup | null;
   kind: 'original' | 'canon';
   onKindChange: (kind: 'original' | 'canon') => void;
@@ -24,7 +27,7 @@ export function QuickOpeningIdentity(props: {
   const canChooseCanon = canonCharacters.length > 0;
   return (
     <View style={{ gap: theme.space.md }}>
-      <SectionHeader title="选择身份" subtitle="先定下这段故事由谁来经历" />
+      <SectionHeader title="身份卷宗" subtitle={props.anchor} />
       {canChooseCanon ? (
         <SegmentedControl
           options={[
@@ -45,28 +48,39 @@ export function QuickOpeningIdentity(props: {
 
       {props.kind === 'canon' && canChooseCanon ? (
         <View style={{ gap: theme.space.sm }}>
+          <Text style={{color:theme.text.secondary}}>此时此刻已现身的可选人物</Text>
           {canonCharacters.slice(0, 20).map(character => (
             <ChoiceCard
               key={character.entityId}
               title={character.name}
               selected={props.canonEntityId === character.entityId}
               onPress={() => props.onSelectCanon(character.entityId)}
-              description="只列出当前开局时刻已公开且可扮演的人物。"
-              testID={`quick-canon-${character.entityId}`}
-            />
+              description={props.anchor}
+              testID={`quick-canon-${character.entityId}`}>
+              <Portrait name={character.name} size={56}/>
+            </ChoiceCard>
           ))}
         </View>
       ) : (
+        <View style={{gap:10}}>
+        <ScrollView horizontal contentContainerStyle={{gap:9}}>
+          {AVATAR_PRESETS.filter(a=>a.theme===theme.id).map((a,i)=><Pressable key={a.id} onPress={()=>props.selectAvatar(i)}
+            accessibilityRole="radio" accessibilityState={{selected:props.avatar===i}} accessibilityLabel={a.label}
+            testID={'opening-portrait-'+i} style={{padding:5,borderWidth:2,borderColor:props.avatar===i?theme.accentOnBase:theme.bg.base,borderRadius:12}}>
+            <Portrait slot={i} name={a.label} size={62}/>
+          </Pressable>)}
+        </ScrollView>
+        <Button variant="chip" label="换下一张肖像" onPress={()=>props.selectAvatar((props.avatar+1)%10)}/>
         <TextField
           label="姓名"
           value={props.name}
           onChangeText={props.onNameChange}
           placeholder="给这位旅人取个名字"
-          hint="姓名是原创角色唯一必填的自定义内容；属性、技能和同行者可使用推荐。"
+
           maxLength={40}
           returnKeyType="done"
           testID="quick-opening-name"
-        />
+        /></View>
       )}
 
       <Button

@@ -10,15 +10,36 @@
  * state version before it writes (mobile-ux §04, §08「交互状态和不可越过的边界」).
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, Keyboard, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import {
+  BackHandler,
+  Keyboard,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { MovePreview } from '../../../../../src/application/campaign/decisionProjection';
 import { phraseIdeas } from '../../../../../src/application/campaign/adventureIdeas';
 import { recordStartupEvent } from '../../../../../src/application/observability/startupTrace';
-import { adventureFeatures, beginHarbor, readAdventure, roles, type Coordinates } from '../../../adventure';
-import { createLocalSession, exportCampaignSave, holdAuthoredOutbox, requestAuthoredOutbox } from '../../../runtime';
+import {
+  adventureFeatures,
+  beginHarbor,
+  forkPoints,
+  readAdventure,
+  roles,
+  type Coordinates,
+} from '../../../adventure';
+import {
+  createLocalSession,
+  exportCampaignSave,
+  holdAuthoredOutbox,
+  requestAuthoredOutbox,
+} from '../../../runtime';
 import { createExportFile, writeExportFile } from '../../../fileBridge';
 import type { RootStackParamList } from '../../navigation/types';
 import { Button } from '../../components/Button';
@@ -31,7 +52,14 @@ import { ChoiceRow, InlinePreview, type ChoiceMode, type PreviewLine } from '../
 import { DiceResult } from '../story/DiceResult';
 import { EndingView } from '../story/EndingView';
 import { JournalView, type JournalTab } from '../story/JournalView';
-import { SceneArt, type SceneId } from '../story/SceneArt';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { DynamicStage } from '../story/DynamicStage';
+import { StoryTheater, Speech, Echo } from '../story/StoryTheater';
+import { ThumbActionDock } from '../story/ThumbActionDock';
+import { JournalSheet } from '../story/JournalSheet';
+import { TimelineReview } from '../story/TimelineReview';
+import { usePerformance } from './QuayResponse';
+import { type SceneId } from '../story/SceneArt';
 import { StoryHeader } from '../story/StoryHeader';
 import type { Page, Scenes, Step } from '../story/types';
 import { readResponse, reportPage, setResponse } from './QuayResponse';
@@ -40,7 +68,14 @@ import { useReadingAnchor } from './useReadingAnchor';
 type Sub = { kind: 'journal'; tab: JournalTab; focus?: number } | { kind: 'more' };
 
 const KNOWN_SCENES: readonly SceneId[] = [
-  'ticket', 'counter', 'errand', 'depart', 'ending-two', 'ending-alone', 'ending-stay', 'neutral',
+  'ticket',
+  'counter',
+  'errand',
+  'depart',
+  'ending-two',
+  'ending-alone',
+  'ending-stay',
+  'neutral',
 ];
 /** A commit button must never appear under the tap that opened it. */
 const ARM_MS = 260;
@@ -50,6 +85,15 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   const { theme: t } = useTheme();
   const insets = useSafeAreaInsets();
   const { height: winH, fontScale } = useWindowDimensions();
+  const flow = fontScale >= 1.6;
+  const dockY = useRef(0);
+  const { scale, cue } = usePerformance();
+  const lastTab = useRef<JournalTab>('people');
+  const reader = useRef<ScrollView>(null);
+  const oldScene = useRef<SceneId | undefined>(undefined);
+  const [beat, setBeat] = useState(4);
+  const [scrolled, setScrolled] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const ref = useRef<ScrollView>(null);
   const { title: heading, read } = useReadingAnchor();
   const writing = useRef(false);
@@ -73,6 +117,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   const [openKind, setOpenKind] = useState<'words' | 'pick'>('pick');
   const [historyBusy, setHistoryBusy] = useState(false);
   const [sub, setSub] = useState<Sub>();
+  const [branches, setBranches] = useState<number[]>([]);
   const [scenes, setScenes] = useState<Scenes>();
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState(false);
@@ -86,6 +131,17 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   const [forkNote, setForkNote] = useState(forked === true);
   const story = page?.story;
   const previous = page?.previous;
+  useEffect(() => {
+    if (beat >= 4) return;
+    if (!scale) {
+      setBeat(4);
+      return;
+    }
+    const duration = [120, previous?.dice ? 900 : 0, 380, 320][beat];
+    if (beat === 2 && previous?.changes.length) cue('gain');
+    const timer = setTimeout(() => setBeat(beat + 1), duration * scale);
+    return () => clearTimeout(timer);
+  }, [beat, scale, previous]);
   const home = () => nav.popTo('Tabs', { screen: 'Campaigns' });
 
   const live = useRef({ editing, open, sub });
@@ -93,13 +149,23 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
 
   useEffect(() => {
     let alive = true;
-    readResponse().then(on => { if (alive) setCues(on); }).catch(() => undefined);
-    readAdventure(at).then(next => {
-      if (!alive) return;
-      setPage(next);
-      if (next.version > 0 && !next.recoveryOnly) requestAuthoredOutbox();
-    }).catch(e => { if (alive) setError(e instanceof Error ? e.message : '未能读档。'); });
-    return () => { alive = false; };
+    readResponse()
+      .then((on) => {
+        if (alive) setCues(on);
+      })
+      .catch(() => undefined);
+    readAdventure(at)
+      .then((next) => {
+        if (!alive) return;
+        setPage(next);
+        if (next.version > 0 && !next.recoveryOnly) requestAuthoredOutbox();
+      })
+      .catch((e) => {
+        if (alive) setError(e instanceof Error ? e.message : '未能读档。');
+      });
+    return () => {
+      alive = false;
+    };
   }, [at]);
 
   // A new committed version anchors on its first new result; a re-read at the
@@ -111,7 +177,8 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       announced.current = page.version;
       ref.current?.scrollTo({ y: 0, animated: false });
       read(false);
-      reportPage(page, started.current, cues);
+      reader.current?.scrollTo({ y: 0, animated: false });
+      reportPage(page, started.current, cues, t.audio.packId);
       started.current = undefined;
     });
     return () => cancelAnimationFrame(frame);
@@ -135,9 +202,20 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       const now = live.current;
       // Only the layer the player can actually see answers first: an overlay hides
       // everything under it, so its own back must never reach the hidden preview.
-      if (now.sub) { setSub(undefined); if (now.open) reveal(now.open); return true; }
-      if (now.open) { setOpen(undefined); setOpenContext(undefined); return true; }
-      if (now.editing) { setEditing(false); return true; }
+      if (now.sub) {
+        setSub(undefined);
+        if (now.open) reveal(now.open);
+        return true;
+      }
+      if (now.open) {
+        setOpen(undefined);
+        setOpenContext(undefined);
+        return true;
+      }
+      if (now.editing) {
+        setEditing(false);
+        return true;
+      }
       return false;
     });
     return () => listener.remove();
@@ -147,20 +225,28 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
     if (writing.current) return;
     writing.current = true;
     const release = holdAuthoredOutbox();
-    setBusy(label); setFeedback(''); setError('');
+    setBusy(label);
+    setFeedback('');
+    setError('');
     try {
       await operation();
     } catch (e) {
-      if (started.current != null) recordStartupEvent('quay_error', { elapsedMs: Math.round(Date.now() - started.current) });
+      if (started.current != null)
+        recordStartupEvent('quay_error', { elapsedMs: Math.round(Date.now() - started.current) });
       started.current = undefined;
-      setOpen(undefined); setOpenContext(undefined);
+      setOpen(undefined);
+      setOpenContext(undefined);
       const next = await readAdventure(at).catch(() => undefined);
       setPage(next);
       const raw = e instanceof Error ? e.message : '';
-      setError(raw.includes('局面已变化') ? '情况变了，请再看一次现在的办法。'
-        : raw || '暂时无法继续。进度仍在，请重新读档。');
+      setError(
+        raw.includes('局面已变化')
+          ? '情况变了，请再看一次现在的办法。'
+          : raw || '暂时无法继续。进度仍在，请重新读档。',
+      );
     } finally {
-      writing.current = false; setBusy('');
+      writing.current = false;
+      setBusy('');
       release();
     }
   }
@@ -176,32 +262,47 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
         if (!move || !page) throw new Error('这一步现在还不能做，请换一个办法。');
         // Re-validate against the current version: the row hint was derived
         // when the page was read, and the commit must never trust a stale one.
-        const fresh = await session.previewMove({ ...at, candidateRef: move.step.candidateRef, stateVersion: page.version });
+        const fresh = await session.previewMove({
+          ...at,
+          candidateRef: move.step.candidateRef,
+          stateVersion: page.version,
+        });
         if (fresh.adjudication !== 'fixed') throw new Error('这一步现在还不能做，请换一个办法。');
         await session.playTurn({ ...at, intent: fresh.step.firstStepIntent, guidanceChoice: fresh.choice });
       }
       const next = await readAdventure(at);
-      setOpen(undefined); setOpenContext(undefined); setSub(undefined);
-      showAll(false); showBlocked(false); setEditing(false); setDraft(''); setForkNote(false);
+      setOpen(undefined);
+      setOpenContext(undefined);
+      setSub(undefined);
+      showAll(false);
+      showBlocked(false);
+      setEditing(false);
+      setDraft('');
+      setForkNote(false);
       // What the review tab cached belongs to the story before this decision.
+      oldScene.current = scene;
+      setBeat(scale ? 0 : 4);
+      setScrolled(false);
+      setReviewing(false);
       setScenes(undefined);
-      setPage(next);
+      setPage(move && next.previous ? { ...next, previous: { ...next.previous, label: move.step.title } } : next);
     });
   }
 
   const previews = page?.previews ?? [];
-  const byRef = useMemo(() => new Map(previews.map(move => [move.step.candidateRef, move])), [previews]);
-  const rows = (page?.steps ?? []).map(step => ({ step, move: byRef.get(step.candidateRef) }));
-  const executable = rows.filter(row => row.step.availability === 'available' && row.move);
+  const byRef = useMemo(() => new Map(previews.map((move) => [move.step.candidateRef, move])), [previews]);
+  const rows = (page?.steps ?? []).map((step) => ({ step, move: byRef.get(step.candidateRef) }));
+  const executable = rows.filter((row) => row.step.availability === 'available' && row.move);
   const featured = (page?.featuredRefs ?? [])
-    .map(ref_ => executable.find(row => row.step.candidateRef === ref_))
+    .map((ref_) => executable.find((row) => row.step.candidateRef === ref_))
     .filter((row): row is { step: Step; move: MovePreview } => !!row);
-  const others = executable.filter(row => !featured.includes(row as never));
-  const blockedRows = rows.filter(row => row.step.availability !== 'available');
+  const others = executable.filter((row) => !featured.includes(row as never));
+  const blockedRows = rows.filter((row) => row.step.availability !== 'available');
   const lastStep = !!story && !!page && page.version === story.total - 1;
 
   function modeFor(row: { step: Step; move?: MovePreview }): ChoiceMode {
-    if (row.step.availability !== 'available' || !row.move || row.move.adjudication === 'prepare') return 'blocked';
+    if (row.step.availability !== 'available' || !row.move || row.move.adjudication === 'prepare')
+      return 'blocked';
     return row.move.confirm || row.move.adjudication !== 'fixed' ? 'preview' : 'direct';
   }
 
@@ -214,7 +315,12 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
     return '看风险';
   }
 
-  function previewLines(move: MovePreview, step: Step, context?: string, kind: 'words' | 'pick' = 'pick'): PreviewLine[] {
+  function previewLines(
+    move: MovePreview,
+    step: Step,
+    context?: string,
+    kind: 'words' | 'pick' = 'pick',
+  ): PreviewLine[] {
     const lines: PreviewLine[] = [];
     if (context) lines.push({ text: `${kind === 'words' ? '你的原话' : '你选的'}：${context}` });
     if (move.adjudication !== 'fixed') {
@@ -226,11 +332,16 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
     if (context) lines.push({ text: `将只做这一件：${step.title}`, tone: 'accent' });
     if (move.check) {
       lines.push({ text: `成功机会 ${Math.round(move.check.probability * 100)}%`, tone: 'accent' });
-      lines.push({ text: `掷 ${move.check.diceCount} 枚 ${move.check.dieSides} 面骰，取最高。达到 ${move.check.difficulty} 点就成功。` });
+      lines.push({
+        text: `掷 ${move.check.diceCount} 枚 ${move.check.dieSides} 面骰，取最高。达到 ${move.check.difficulty} 点就成功。`,
+      });
     }
     if (story?.remaining != null) {
       lines.push({
-        text: story.remaining === 1 ? '这是最后一个号，用掉就没有了。' : `用掉 1 个号，之后还剩 ${story.remaining - 1} 个。`,
+        text:
+          story.remaining === 1
+            ? '这是最后一个号，用掉就没有了。'
+            : `用掉 1 个号，之后还剩 ${story.remaining - 1} 个。`,
         tone: move.check ? 'normal' : 'accent',
       });
     }
@@ -250,23 +361,31 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   }
 
   function choose(step: Step, context?: string, kind: 'words' | 'pick' = 'pick') {
-    if (!page || writing.current) return;
+    if (!page || writing.current || beat < 4) return;
     // Picking a candidate is a decision point: get the keyboard out of the way
     // so the preview and its own confirm button are both on screen.
     if (editing) Keyboard.dismiss();
     const move = byRef.get(step.candidateRef);
-    if (!move) { setError('这一步现在还不能做，请重新读档。'); return; }
+    if (!move) {
+      setError('这一步现在还不能做，请重新读档。');
+      return;
+    }
     // The row that is already open only ever closes. An expanded row is never
     // committed by touching its title again — not after switching to it from
     // another row, and never from a self-written candidate.
-    if (open === step.candidateRef) { collapse(); return; }
+    if (open === step.candidateRef) {
+      collapse();
+      return;
+    }
     const needsPreview = !!context || move.confirm || move.adjudication !== 'fixed';
     // While one row is expanded, another row only moves the preview — even if
     // it would normally run on a single tap.
     if (open || needsPreview) {
       armedAt.current = Date.now();
       openedVersion.current = page.version;
-      setOpen(step.candidateRef); setOpenContext(context); setOpenKind(kind);
+      setOpen(step.candidateRef);
+      setOpenContext(context);
+      setOpenKind(kind);
       reveal(step.candidateRef);
       return;
     }
@@ -279,12 +398,12 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
     if (!box || !viewport.current) return;
     // A row inside the editor block is laid out from that block, not from the
     // column, so its own y has to be lifted by the block's offset.
-    const top = columnY.current + (box.offsetRef?.current ?? 0) + box.y;
+    const top = (flow ? dockY.current : 0) + columnY.current + (box.offsetRef?.current ?? 0) + box.y;
     const bottom = top + box.height;
     if (bottom > scrollY.current + viewport.current - 24) {
-      ref.current?.scrollTo({ y: Math.max(0, bottom - viewport.current + 32), animated: true });
+      ref.current?.scrollTo({ y: Math.max(0, bottom - viewport.current + 32), animated: !!scale });
     } else if (top < scrollY.current + 8) {
-      ref.current?.scrollTo({ y: Math.max(0, top - 16), animated: true });
+      ref.current?.scrollTo({ y: Math.max(0, top - 16), animated: !!scale });
     }
   }
 
@@ -293,10 +412,12 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   }
 
   function collapse() {
-    setOpen(undefined); setOpenContext(undefined);
+    setOpen(undefined);
+    setOpenContext(undefined);
   }
 
   function openJournal(tab: JournalTab, focus?: number) {
+    lastTab.current = tab;
     setSub({ kind: 'journal', tab, focus });
     // The cache is only as fresh as the last read, so the review tab always
     // re-reads the committed history of this campaign and branch.
@@ -311,11 +432,17 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       const next = await session.adventureHistory(at.campaignId, at.branchId);
       // A slower answer to an earlier read never overwrites a newer one.
       if (token !== historyToken.current) return;
+      const points = await forkPoints(at);
+      if (token !== historyToken.current) return;
+      setBranches(points);
       setScenes(next);
     }).finally(() => {
       // A visit made while a read was in flight is served by a fresh read, so the
       // list can never be older than the story the player has already advanced.
-      if (token !== historyToken.current) { void loadHistory(); return; }
+      if (token !== historyToken.current) {
+        void loadHistory();
+        return;
+      }
       setHistoryBusy(false);
     });
   }
@@ -326,8 +453,10 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       const session = await createLocalSession();
       await session.resumePostProcessing(at.branchId);
       const { branchId } = await session.rewind({
-        campaignId: at.campaignId, sourceBranchId: at.branchId,
-        atStateVersion: version, newBranchId: `quay-alt-${Date.now().toString(36)}`,
+        campaignId: at.campaignId,
+        sourceBranchId: at.branchId,
+        atStateVersion: version,
+        newBranchId: `quay-alt-${Date.now().toString(36)}`,
       });
       recordStartupEvent('quay_open', { resume: true });
       nav.replace('Play', { campaignId: at.campaignId, branchId, forked: true });
@@ -340,7 +469,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       await session.resumePostProcessing(at.branchId);
       const { json } = await exportCampaignSave(at.campaignId, at.branchId);
       const uri = await createExportFile(`wujin-${at.branchId}.shineword-save.json`);
-      if (uri && !await writeExportFile(uri, json)) throw new Error('写入未完成。请检查可用空间后重试。');
+      if (uri && !(await writeExportFile(uri, json))) throw new Error('写入未完成。请检查可用空间后重试。');
       setFeedback(uri ? '已导出这一局。' : '没有导出，进度仍保留在此机。');
     });
   }
@@ -357,24 +486,27 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   const stake = [typeStyle(t, t.type.story), { color: t.accentOnBase }];
   const note = [typeStyle(t, t.type.note), { color: t.text.secondary }];
   const control = { disabled: !!busy, wrapLabel: true, style: { minHeight: 48 } };
-  const scene = (story?.scene && KNOWN_SCENES.includes(story.scene as SceneId) ? story.scene : 'neutral') as SceneId;
-  const compact = fontScale >= 1.6 || winH < 620;
-  // The first screen has no result to read back, so the picture gives up height
-  // to keep both answers and the way to write your own on screen without scrolling.
-  const firstScreen = !previous && !story?.end && !page?.recoveryOnly;
-  // A short window or enlarged text gives the picture up sooner, so both answers
-  // and the way to write your own stay on the first screen without scrolling.
-  const artHeight = story?.end ? (compact ? 96 : 220)
-    : firstScreen ? (winH < 700 || fontScale >= 1.3 ? 64 : 104)
-      : compact ? 96
-        : Math.max(120, Math.min(168, Math.round(winH * 0.22)));
-  const columnGap = firstScreen || compact ? t.space.sm : t.space.md;
+  const scene = (
+    story?.scene && KNOWN_SCENES.includes(story.scene as SceneId) ? story.scene : 'neutral'
+  ) as SceneId;
   const ideas = useMemo(
     () => (editing && story && page ? phraseIdeas(story, page.steps, draft) : null),
     [editing, story, page, draft],
   );
 
-  function row({ step, move, context, kind, offsetRef }: { step: Step; move?: MovePreview; context?: string; kind?: 'words' | 'pick'; offsetRef?: { current: number } }) {
+  function row({
+    step,
+    move,
+    context,
+    kind,
+    offsetRef,
+  }: {
+    step: Step;
+    move?: MovePreview;
+    context?: string;
+    kind?: 'words' | 'pick';
+    offsetRef?: { current: number };
+  }) {
     // A candidate that came from words or from 手记 is always previewed first;
     // only an ordinary row of the story may run on a single tap.
     const mode = context ? 'preview' : modeFor({ step, move });
@@ -382,25 +514,43 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
     return (
       <View
         key={step.candidateRef}
-        onLayout={event => {
+        onLayout={(event) => {
           const box = event.nativeEvent.layout;
           const before = rowBox.current.get(step.candidateRef);
           rowBox.current.set(step.candidateRef, { ...box, offsetRef });
           // A row grows when its risk opens, and only that layout knows where the
           // confirm button really ends. Fitting here is what keeps it reachable.
           if (open === step.candidateRef && before?.height !== box.height) fit(step.candidateRef);
-        }}>
+        }}
+      >
         <ChoiceRow
           testID={`move-${step.methodId}`}
           title={step.title}
           cost={step.availability === 'available' ? step.tradeoffs : step.blockers?.join('；') || '还需准备'}
           mode={mode}
+          order={featured.findIndex((f) => f.step === step) === 1 ? 1 : 0}
+          badges={
+            move
+              ? [
+                  ...(story?.remaining != null ? [story.remaining === 1 ? '最后一号' : '−1 号'] : []),
+                  ...(move.check
+                    ? [Math.round(move.check.probability * 100) + '%']
+                    : move.confirm && move.adjudication === 'fixed'
+                      ? ['稳拿']
+                      : []),
+                  ...(/失信|承诺|具结|担责/.test(step.tradeoffs) ? ['誓约'] : []),
+                  ...(lastStep ? ['终局'] : []),
+                ]
+              : undefined
+          }
           marker={move ? (context ? '先看代价' : markerFor(move)) : undefined}
           expanded={expanded}
           disabled={!!busy}
-          onPress={() => choose(step, context, kind)}>
+          onPress={() => choose(step, context, kind)}
+        >
           {move ? (
             <InlinePreview
+              probability={move.check?.probability}
               lines={previewLines(move, step, context, kind)}
               note={context ? '改字会让这条预览失效。确认前不会花掉机会。' : '收起不会用掉机会。'}
               confirmLabel={confirmLabel(move)}
@@ -425,47 +575,198 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   }
 
   const epilogue = story?.epilogue ?? [];
-  const headLines = epilogue.filter(item => item.kind === 'promise' || item.kind === 'outcome');
-  const detailLines = epilogue.filter(item => item.kind !== 'promise' && item.kind !== 'outcome');
-  const outcome = epilogue.find(item => item.kind === 'outcome');
-  const anchor = outcome?.decision != null && !!page && outcome.decision >= 1 && outcome.decision <= page.version && outcome.label
-    ? { version: outcome.decision, label: outcome.label }
-    : null;
+  const headLines = epilogue.filter((item) => item.kind === 'promise' || item.kind === 'outcome');
+  const detailLines = epilogue.filter((item) => item.kind !== 'promise' && item.kind !== 'outcome');
+  const outcome = epilogue.find((item) => item.kind === 'outcome');
+  const anchor =
+    outcome?.decision != null &&
+    !!page &&
+    outcome.decision >= 1 &&
+    outcome.decision <= page.version &&
+    outcome.label
+      ? { version: outcome.decision, label: outcome.label }
+      : null;
   const alternate = story?.identity?.role === 'clerk' ? 'pilot' : 'clerk';
   const changes = previous?.changes ?? [];
 
-  return (
-    <ScreenShell bottom>
+  const column =
+    page && story ? (
       <View
-        style={{ flex: 1 }}
-        // An overlay owns the screen while it is open: nothing under it may be
-        // touched, and nothing under it may be reached by a screen reader.
-        pointerEvents={sub ? 'none' : 'auto'}
-        importantForAccessibility={sub ? 'no-hide-descendants' : 'auto'}
-        accessibilityElementsHidden={!!sub}>
-      <StoryHeader
-        location={story?.stage ?? '故事'}
-        backTestID="harbor-home"
-        onBack={home}
-        onJournal={() => openJournal('people')}
-        onMore={() => setSub({ kind: 'more' })}
-      />
-      <ScrollView
-        ref={ref}
-        keyboardShouldPersistTaps="handled"
-        onLayout={event => { viewport.current = event.nativeEvent.layout.height; }}
-        onScroll={event => { scrollY.current = event.nativeEvent.contentOffset.y; }}
-        scrollEventThrottle={32}
-        contentContainerStyle={{ paddingBottom: t.space.xl, gap: t.space.md }}>
-        <SceneArt scene={story?.end ? undefined : scene} height={artHeight} testID="story-art" />
-        <View
-          style={{ paddingHorizontal: t.space.lg, gap: columnGap }}
-          onLayout={event => { columnY.current = event.nativeEvent.layout.y; }}>
+        testID="decision-column"
+        style={{ padding: 12, gap: 8 }}
+        onLayout={(event) => {
+          columnY.current = event.nativeEvent.layout.y;
+        }}
+      >
+        {editing ? (
+          <View
+            style={{ gap: t.space.md }}
+            testID="quay-editor-block"
+            onLayout={(event) => {
+              editY.current = event.nativeEvent.layout.y;
+            }}
+          >
+            {/* What the words would do sits above the field, so the
+                        keyboard can never hide the only thing the player needs
+                        to read while typing. */}
+            {draft.trim() && ideas ? (
+              <>
+                <Text style={note}>你的原话：{draft.trim()}</Text>
+                <Text style={note} accessibilityLiveRegion="polite">
+                  {ideas.note}
+                </Text>
+                {ideas.moves.map((step) =>
+                  row({
+                    step,
+                    move: byRef.get(step.candidateRef),
+                    context: draft.trim(),
+                    kind: 'words',
+                    offsetRef: editY,
+                  }),
+                )}
+              </>
+            ) : null}
+            <TextField
+              tone="base"
+              testID="quay-words"
+              label="你想怎么做？"
+              accessibilityLabel="你想怎么做"
+              inputStyle={{ minHeight: 48 }}
+              autoFocus
+              value={draft}
+              onChangeText={(value) => {
+                setDraft(value);
+                if (open) collapse();
+              }}
+              placeholder="用自己的话说出你的打算…"
+              autoCorrect={false}
+              maxLength={240}
+              returnKeyType="done"
+              disabled={!!busy}
+              onSubmitEditing={() => Keyboard.dismiss()}
+            />
+            <Text style={note}>只在本机找当前可做的事。打字和按回车都不会花掉机会。</Text>
+            <Button
+              {...control}
+              block
+              variant="secondary"
+              testID="quay-back"
+              label="先不写了，回到眼前"
+              onPress={() => {
+                Keyboard.dismiss();
+                setEditing(false);
+                collapse();
+              }}
+            />
+          </View>
+        ) : (
+          <>
+            {featured.map(row)}
+            {all ? others.map(row) : null}
+            {!page.steps.length ? (
+              <StatusBanner
+                tone="error"
+                message="暂时找不到能执行的办法。请打开手记回看，或回到冒险。不会消耗机会。"
+              />
+            ) : null}
+            {fontScale >= 1.6 ? (
+              <>
+                {' '}
+                {adventureFeatures.expression && story.identity ? (
+                  <View style={styles.footerRow}>
+                    {others.length ? (
+                      <Button
+                        {...control}
+                        variant="secondary"
+                        testID="quay-more"
+                        selected={all}
+                        label={all ? '收起其他办法' : `更多办法 · ${others.length}`}
+                        onPress={() => showAll(!all)}
+                        style={[control.style, styles.half]}
+                      />
+                    ) : null}
+                    <Button
+                      {...control}
+                      variant="secondary"
+                      testID="quay-phrase"
+                      label={draft ? '改改我的想法' : '自己写'}
+                      onPress={() => {
+                        setEditing(true);
+                        collapse();
+                      }}
+                      style={[control.style, styles.half]}
+                    />
+                  </View>
+                ) : null}
+              </>
+            ) : null}
+            {blockedRows.length ? (
+              <>
+                <Button
+                  {...control}
+                  block
+                  variant="secondary"
+                  testID="quay-blocked"
+                  selected={blockedOpen}
+                  label={blockedOpen ? '收起还缺什么' : `还缺什么 · ${blockedRows.length}`}
+                  onPress={() => showBlocked(!blockedOpen)}
+                />
+                {blockedOpen ? blockedRows.map(row) : null}
+              </>
+            ) : null}
+          </>
+        )}
+      </View>
+    ) : null;
+  const main = (
+    <>
+      {' '}
+      <StoryTheater flow={flow} skip={beat < 4 ? () => setBeat(4) : undefined}>
+        <ScrollView
+          ref={reader}
+          scrollEnabled={!flow}
+          style={flow ? { flexGrow: 0, flexShrink: 0 } : undefined}
+          scrollEventThrottle={32}
+          onScroll={(e) => {
+            if (e.nativeEvent.contentOffset.y > 48) setScrolled(true);
+            else if (e.nativeEvent.contentOffset.y <= 1) setScrolled(false);
+          }}
+          contentContainerStyle={{
+            paddingHorizontal: 14,
+            paddingVertical: winH < 700 ? 8 : 14,
+            gap: winH < 700 ? 8 : 10,
+          }}
+        >
           {!page && !error ? <Text style={caption}>正在靠岸…</Text> : null}
-          {forkNote ? (
-            <StatusBanner tone="info" message="新路线已开始，原来的结局在「所有进度」里。" />
+          {forkNote ? <StatusBanner tone="info" message="新路线已开始，原来的结局在「所有进度」里。" /> : null}
+          {reviewing ? <TimelineReview rows={scenes ?? []} /> : null}
+          {previous && !reviewing && !page?.recoveryOnly ? (
+            <View style={{ gap: 8 }}>
+              {previous.label ? <Echo text={previous.label} /> : null}
+              {previous.dice && beat >= 1 ? (
+                <DiceResult key={previous.turnId} dice={previous.dice} animate={beat === 1} />
+              ) : null}
+              {beat >= 2 ? (
+                <Animated.View entering={beat === 2 && scale ? FadeIn.duration(300 * scale) : undefined}>
+                  <Text style={prose} testID="quay-result">
+                    {previous.text}
+                  </Text>
+                  {changes.length ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => openJournal('evidence')}
+                      style={{ minHeight: 48, justifyContent: 'center' }}
+                    >
+                      <Text style={stake} testID="quay-changes">
+                        ◇ {changes.join(' · ')}
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                </Animated.View>
+              ) : null}
+            </View>
           ) : null}
-          {page && story ? (
+          {story && page && beat >= 3 ? (
             story.end ? (
               <EndingView
                 scene={scene}
@@ -476,7 +777,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
                 details={detailLines}
                 anchor={anchor}
                 busy={!!busy}
-                onReview={version => openJournal('review', version)}
+                onReview={(version) => openJournal('review', version)}
                 onFullHistory={() => openJournal('review')}
                 onReplay={adventureFeatures.newRuns && story.identity ? replay : undefined}
                 replayLabel={`换成${roles[alternate].name}再来`}
@@ -489,176 +790,232 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
                     : '将接着原来的行动完成。'}
                 </Text>
                 {page.resume ? (
-                  <Button {...control} block testID="harbor-resume" label="继续这一回合" onPress={() => { void commit(); }} />
+                  <Button
+                    {...control}
+                    block
+                    testID="harbor-resume"
+                    label="继续这一回合"
+                    onPress={() => {
+                      void commit();
+                    }}
+                  />
                 ) : (
                   <StatusBanner tone="info" message="有一项待核对的操作。旧进度已保留，请先回到冒险。" />
                 )}
               </View>
             ) : (
-              <>
-                {previous ? (
-                  <View style={{ gap: t.space.sm }}>
-                    <Text style={prose} testID="quay-result">{previous.text}</Text>
-                    {previous.dice ? <DiceResult dice={previous.dice} /> : null}
-                    {/* Every recorded change is shown: the engine already caps
-                        this at two, and hiding the second one buried the
-                        evidence that decides the next move. */}
-                    {changes.length ? <Text style={stake} testID="quay-changes">{changes.join(' · ')}</Text> : null}
-                  </View>
-                ) : null}
-
-                {story.remaining != null ? (
-                  <Text style={caption} testID="quay-remaining">还可办 {story.remaining} 件</Text>
-                ) : null}
-                {story.line ? (
-                  <View style={{ gap: t.space.xs }}>
-                    <Text style={caption}>{story.line.speaker}</Text>
-                    <Text style={[typeStyle(t, t.type.speech), { color: t.text.primary }]}>{story.line.text}</Text>
-                  </View>
-                ) : null}
+              <Animated.View
+                entering={beat === 3 && scale ? FadeIn.duration(280 * scale) : undefined}
+                style={{ gap: 8 }}
+              >
+                {story.line ? <Speech speaker={story.line.speaker} text={story.line.text} /> : null}
                 <Text style={prose}>{story.opening}</Text>
-                {story.line ? null : story.pressure ? <Text style={stake}>{story.pressure}</Text> : null}
+                {!story.line && story.pressure ? <Text style={stake}>{story.pressure}</Text> : null}
                 <Text
                   accessible
                   ref={heading}
                   accessibilityRole="header"
                   testID="quay-question"
-                  style={[typeStyle(t, t.type.chapter), { color: t.text.primary }]}>
+                  style={[typeStyle(t, t.type.chapter), { color: t.text.primary }]}
+                >
                   {story.objective}
                 </Text>
-
-                {error ? <StatusBanner tone="error" message={error} /> : null}
-                {busy ? <Text accessibilityLiveRegion="polite" style={caption}>{busy}</Text> : null}
-                {feedback ? <Text accessibilityLiveRegion="polite" style={caption}>{feedback}</Text> : null}
-
-                {editing ? (
-                  <View
-                    style={{ gap: t.space.md }}
-                    testID="quay-editor-block"
-                    onLayout={event => { editY.current = event.nativeEvent.layout.y; }}>
-                    {/* What the words would do sits above the field, so the
-                        keyboard can never hide the only thing the player needs
-                        to read while typing. */}
-                    {draft.trim() && ideas ? (
-                      <>
-                        <Text style={note}>你的原话：{draft.trim()}</Text>
-                        <Text style={note} accessibilityLiveRegion="polite">{ideas.note}</Text>
-                        {ideas.moves.map(step => row({ step, move: byRef.get(step.candidateRef), context: draft.trim(), kind: 'words', offsetRef: editY }))}
-                      </>
-                    ) : null}
-                    <TextField
-                      tone="base"
-                      testID="quay-words"
-                      label="你想怎么做？"
-                      accessibilityLabel="你想怎么做"
-                      inputStyle={{ minHeight: 48 }}
-                      autoFocus
-                      value={draft}
-                      onChangeText={value => { setDraft(value); if (open) collapse(); }}
-                      placeholder="用自己的话说出你的打算…"
-                      autoCorrect={false}
-                      maxLength={240}
-                      returnKeyType="done"
-                      disabled={!!busy}
-                      onSubmitEditing={() => Keyboard.dismiss()}
-                    />
-                    <Text style={note}>只在本机找当前可做的事。打字和按回车都不会花掉机会。</Text>
-                    <Button
-                      {...control}
-                      block
-                      variant="secondary"
-                      testID="quay-back"
-                      label="先不写了，回到眼前"
-                      onPress={() => { Keyboard.dismiss(); setEditing(false); collapse(); }}
-                    />
-                  </View>
-                ) : (
-                  <>
-                    {featured.map(row)}
-                    {all ? others.map(row) : null}
-                    {!page.steps.length ? (
-                      <StatusBanner tone="error" message="暂时找不到能执行的办法。请打开手记回看，或回到冒险。不会消耗机会。" />
-                    ) : null}
-                    {adventureFeatures.expression && story.identity ? (
-                      <View style={styles.footerRow}>
-                        {others.length ? (
-                          <Button
-                            {...control}
-                            variant="secondary"
-                            testID="quay-more"
-                            selected={all}
-                            label={all ? '收起其他办法' : `更多办法 · ${others.length}`}
-                            onPress={() => showAll(!all)}
-                            style={[control.style, styles.half]}
-                          />
-                        ) : null}
-                        <Button
-                          {...control}
-                          variant="secondary"
-                          testID="quay-phrase"
-                          label={draft ? '改改我的想法' : '自己写'}
-                          onPress={() => { setEditing(true); collapse(); }}
-                          style={[control.style, styles.half]}
-                        />
-                      </View>
-                    ) : null}
-                    {blockedRows.length ? (
-                      <>
-                        <Button
-                          {...control}
-                          block
-                          variant="secondary"
-                          testID="quay-blocked"
-                          selected={blockedOpen}
-                          label={blockedOpen ? '收起还缺什么' : `还缺什么 · ${blockedRows.length}`}
-                          onPress={() => showBlocked(!blockedOpen)}
-                        />
-                        {blockedOpen ? blockedRows.map(row) : null}
-                      </>
-                    ) : null}
-                  </>
-                )}
-              </>
+                {page.version > 0 && !reviewing ? (
+                  <Button
+                    {...control}
+                    variant="chip"
+                    testID="review-earlier"
+                    label="回看前文 ↑"
+                    onPress={() => {
+                      setReviewing(true);
+                      loadHistory();
+                    }}
+                  />
+                ) : null}
+              </Animated.View>
             )
           ) : null}
-          {error && !story ? <StatusBanner tone="error" message={error} /> : null}
-        </View>
-      </ScrollView>
+          {error ? <StatusBanner tone="error" message={error} /> : null}
+          {busy ? (
+            <Text accessibilityLiveRegion="polite" style={caption}>
+              {busy}
+            </Text>
+          ) : null}
+          {feedback ? (
+            <Text accessibilityLiveRegion="polite" style={caption}>
+              {feedback}
+            </Text>
+          ) : null}
+        </ScrollView>
+      </StoryTheater>
+      <View
+        style={{ flexShrink: 0 }}
+        onLayout={(e) => {
+          dockY.current = e.nativeEvent.layout.y;
+        }}
+      >
+        {page && story && !story.end && !page.recoveryOnly ? (
+          <ThumbActionDock
+            flow={flow}
+            hidden={beat < 4}
+            reviewing={reviewing}
+            onReturn={() => {
+              setReviewing(false);
+              reader.current?.scrollTo({ y: 0, animated: false });
+            }}
+            editing={editing}
+            rail={
+              !editing && fontScale < 1.6 ? (
+                <>
+                  {' '}
+                  {adventureFeatures.expression && story.identity ? (
+                    <View style={styles.footerRow}>
+                      {others.length ? (
+                        <Button
+                          {...control}
+                          variant="secondary"
+                          testID="quay-more"
+                          selected={all}
+                          label={all ? '收起其他办法' : `更多办法 · ${others.length}`}
+                          onPress={() => showAll(!all)}
+                          style={[control.style, styles.half]}
+                        />
+                      ) : null}
+                      <Button
+                        {...control}
+                        variant="secondary"
+                        testID="quay-phrase"
+                        label={draft ? '改改我的想法' : '自己写'}
+                        onPress={() => {
+                          setEditing(true);
+                          collapse();
+                        }}
+                        style={[control.style, styles.half]}
+                      />
+                    </View>
+                  ) : null}
+                </>
+              ) : null
+            }
+          >
+            {flow ? (
+              column
+            ) : (
+              <ScrollView
+                ref={ref}
+                keyboardShouldPersistTaps="handled"
+                style={{ flexShrink: 1 }}
+                testID="decision-scroll"
+                onLayout={(event) => {
+                  viewport.current = event.nativeEvent.layout.height;
+                }}
+                onScroll={(event) => {
+                  scrollY.current = event.nativeEvent.contentOffset.y;
+                }}
+                scrollEventThrottle={32}
+              >
+                {column}
+              </ScrollView>
+            )}
+          </ThumbActionDock>
+        ) : null}
+      </View>
+    </>
+  );
+  return (
+    <ScreenShell bottom>
+      <View
+        style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' }}
+        // An overlay owns the screen while it is open: nothing under it may be
+        // touched, and nothing under it may be reached by a screen reader.
+        pointerEvents={sub ? 'none' : 'auto'}
+        importantForAccessibility={sub ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={!!sub}
+      >
+        <DynamicStage
+          scene={beat < 3 && oldScene.current ? oldScene.current : scene}
+          compact={!!open || editing || reviewing || scrolled || (winH < 700 && !previous)}
+          paused={!!sub}
+          header={
+            <StoryHeader
+              floating
+              location={story?.stage ?? '故事'}
+              backTestID="harbor-home"
+              onBack={home}
+              onJournal={() => openJournal(lastTab.current)}
+              onMore={() => setSub({ kind: 'more' })}
+            />
+          }
+          actor={story?.line?.speaker ?? story?.role}
+          remaining={story?.remaining ?? undefined}
+          count={story?.clues.length}
+          status={story?.remaining != null ? '剩 ' + story.remaining + ' 号' : story?.end ? '尾声' : '目标'}
+          onBag={() => openJournal('evidence')}
+          onStatus={() => openJournal('goal')}
+        />
+        {flow ? (
+          <ScrollView
+            ref={ref}
+            keyboardShouldPersistTaps="handled"
+            testID="decision-scroll"
+            onLayout={(e) => {
+              viewport.current = e.nativeEvent.layout.height;
+            }}
+            onScroll={(e) => {
+              scrollY.current = e.nativeEvent.contentOffset.y;
+            }}
+            scrollEventThrottle={32}
+          >
+            {main}
+          </ScrollView>
+        ) : (
+          main
+        )}
       </View>
 
       {sub?.kind === 'journal' && page ? (
-        <View
-          style={[styles.overlay, { backgroundColor: t.bg.base, top: insets.top }]}
-          accessibilityViewIsModal>
+        <JournalSheet onClose={() => setSub(undefined)}>
           <JournalView
             page={page}
             tab={sub.tab}
-            onTab={tab => {
+            onTab={(tab) => {
+              lastTab.current = tab;
               setSub({ kind: 'journal', tab });
               // Every visit to the review tab re-reads this campaign and branch.
               if (tab === 'review') void loadHistory();
             }}
-            onClose={() => { setSub(undefined); if (open) reveal(open); }}
+            onClose={() => {
+              setSub(undefined);
+              if (open) reveal(open);
+            }}
             onShowAll={() => setSub({ kind: 'journal', tab: 'review' })}
             onPickMove={(step, context) => {
               setSub(undefined);
-              choose(step, context);
+              setEditing(false);
+              setReviewing(false);
+              showAll(true);
+              if (open === step.candidateRef) {
+                armedAt.current = Date.now();
+                openedVersion.current = page.version;
+                setOpenKind('pick');
+                setOpenContext(context);
+                reveal(step.candidateRef);
+              } else choose(step, context);
             }}
             onFork={fork}
             canFork={!page.recoveryOnly && !busy}
             busy={!!busy}
+            branches={branches}
             scenes={scenes}
             loading={historyBusy}
             focusVersion={sub.focus}
             onLoadHistory={loadHistory}
           />
-        </View>
+        </JournalSheet>
       ) : null}
 
       {sub?.kind === 'more' ? (
-        <View
-          style={[styles.overlay, { backgroundColor: t.bg.base, top: insets.top }]}
-          accessibilityViewIsModal>
+        <View style={[styles.overlay, { backgroundColor: t.bg.base, top: insets.top }]} accessibilityViewIsModal>
           <StoryHeader
             location="更多"
             onBack={() => setSub(undefined)}
@@ -675,7 +1032,9 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
               selected={cues}
               label={cues ? '轻振与铃声：开' : '轻振与铃声：关'}
               onPress={() => {
-                void setResponse(!cues).then(() => setCues(!cues)).catch(() => setError('没能保存声音偏好。'));
+                void setResponse(!cues)
+                  .then(() => setCues(!cues))
+                  .catch(() => setError('没能保存声音偏好。'));
               }}
             />
             <Button
@@ -689,7 +1048,11 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
             />
             <Button {...control} block variant="secondary" label="回到冒险" onPress={home} />
             <Text style={note}>导出只在写入成功时提示完成。取消不会影响进度。</Text>
-            {feedback ? <Text accessibilityLiveRegion="polite" style={caption}>{feedback}</Text> : null}
+            {feedback ? (
+              <Text accessibilityLiveRegion="polite" style={caption}>
+                {feedback}
+              </Text>
+            ) : null}
             {error ? <StatusBanner tone="error" message={error} /> : null}
           </ScrollView>
         </View>

@@ -7,7 +7,11 @@
  * 所有进度, so "continue" appears exactly once on this page.
  */
 import React, { useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { useIsFocused } from '@react-navigation/native';
+import {StageParticles} from '../story/StageParticles';
+import {Portrait} from '../story/StoryTheater';
+import {Card} from '../../components/Card';
+import { Text, View, Pressable, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { adventureFeatures, beginHarbor, type HarborRole, type lastAdventure, roles, ticketTitle } from '../../../adventure';
 import type { AppTabNavigation } from '../../navigation/types';
@@ -20,6 +24,8 @@ import { ChoiceRow } from '../story/ChoiceList';
 import { recordStartupEvent } from '../../../../../src/application/observability/startupTrace';
 
 export function AdventureShelf({ latest }: { latest?: Awaited<ReturnType<typeof lastAdventure>> }) {
+  const {height,fontScale}=useWindowDimensions();
+  const focused=useIsFocused();
   const nav = useNavigation<AppTabNavigation>();
   const { theme: t } = useTheme();
   const [busy, setBusy] = useState(false);
@@ -39,7 +45,7 @@ export function AdventureShelf({ latest }: { latest?: Awaited<ReturnType<typeof 
     finally { running.current = false; setBusy(false); }
   }
   const caption = [typeStyle(t, t.type.note), { color: t.accentOnBase }];
-  const note = [typeStyle(t, t.type.cost), { color: t.text.secondary }];
+
   useEffect(() => {
     if (latest !== undefined) recordStartupEvent('quay_shelf', { hasSave: !!latest });
   }, [latest]);
@@ -57,44 +63,45 @@ export function AdventureShelf({ latest }: { latest?: Awaited<ReturnType<typeof 
       ].join(' · ')
     : `已保存至第 ${latest?.version ?? 0} 步`;
   return <View style={{ gap: t.space.md }}>
-    {latest && <>
-      <Text style={caption}>{headline}</Text>
-      {latest.previous?.text ? <Text style={note}>{latest.previous.text}</Text> : null}
-      <ChoiceRow
-        testID="harbor-continue"
-        title={latest.recover ? '处理上次没做完的行动' : ended ? `回看 · ${recap!.end!.title}` : `继续 · ${latest.title}`}
-        cost={detail}
-        mode="direct"
-        disabled={busy}
-        onPress={() => { recordStartupEvent('quay_open', { resume: true }); nav.navigate('Play', latest.coords); }}
-      />
-    </>}
+    <View style={{marginHorizontal:-16}}>
+      <SceneArt scene={latest&&!latest.local?'neutral':'ticket'} height={Math.round(height*(latest?.local&&!fresh?0.24:0.39))} testID="shelf-art"/>
+      <StageParticles paused={!focused} height={Math.round(height*0.39)}/>
+      <View style={{position:'absolute',bottom:0,left:0,right:0,padding:14,backgroundColor:t.stage.scrimTop}}>
+        <Text style={caption}>{latest&&!fresh?headline:'离线可玩 · 约 8 分钟 · 5 次决定'}</Text>
+        <Text accessibilityRole="header" style={[typeStyle(t,t.type.epilogue),{color:t.text.primary}]}>
+          {latest&&!fresh?latest.title:ticketTitle}
+        </Text>
+      </View>
+    </View>
+    {latest&&!fresh?<ChoiceRow testID="harbor-continue"
+      leading={<Portrait name={recap?.role??latest.title} size={52}/>}
+      title={latest.recover?'处理上次没做完的行动':ended?'回看 · '+recap!.end!.title:'继续这一刻'}
+      cost={detail} marker={'第 '+latest.version+' 步'} mode="direct" disabled={busy}
+      onPress={()=>{recordStartupEvent('quay_open',{resume:true});nav.navigate('Play',latest.coords);}}/>:null}
     {adventureFeatures.newRuns && latest && !fresh && !ended
       ? <Button label="另开一场冒险" wrapLabel style={{ minHeight: 48 }} testID="harbor-new" variant="secondary" onPress={() => setFresh(true)} />
       : adventureFeatures.newRuns && <>
-        {!latest && <SceneArt scene="ticket" height={170} testID="shelf-art" />}
-        <Text style={caption}>离线可玩 · 约 8 分钟 · 5 次决定</Text>
-        <Text accessibilityRole="header" style={[typeStyle(t, t.type.epilogue), { color: t.text.primary }]}>
-          {ticketTitle}
-        </Text>
+
         <Text style={[typeStyle(t, t.type.story), { color: t.text.primary }]}>
           {recap?.hook ?? '让药赶上天亮前的渡船，决定谁能过江、谁承担代价。'}
         </Text>
         <Text style={caption}>选一个身份，即刻入场</Text>
-        {(['clerk', 'pilot'] as const).map(role => (
-          <ChoiceRow
-            key={role}
-            title={roles[role].name}
-            cost={role === 'clerk'
-              ? '我能签名调出底账。明早追责，得由我出庭。'
-              : '我能顶夜班上船。把票让出去，也有机会同行。'}
-            mode="direct"
-            testID={`role-${role}`}
-            disabled={busy}
-            onPress={() => { void start(role); }}
-          />
-        ))}
+        <View style={{flexDirection:fontScale>=1.3?'column':'row',gap:10}}>
+          {(['clerk','pilot'] as const).map((role,i)=><Pressable key={role} accessibilityRole="button"
+            testID={'role-'+role} disabled={busy} onPress={()=>void start(role)}
+            style={({pressed})=>[fontScale>=1.3?{}:{flex:1},pressed?{opacity:.85}:null]}>
+            <Card padding={12} ornament>
+              <View style={{alignItems:'center',gap:6}}>
+                <Portrait name={roles[role].name} size={70} slot={i}/>
+                <Text style={[typeStyle(t,t.type.choice),{color:t.onRaised.primary}]}>{roles[role].name}</Text>
+                <Text style={[typeStyle(t,t.type.note),{color:t.accentText}]}>{i?'◆ 顶夜班':'◆ 签名调账'}</Text>
+                <Text style={[typeStyle(t,t.type.cost),{color:t.onRaised.secondary}]}>{i?'让出票，也有机会同行。':'查底账，明早由我出庭。'}</Text>
+              </View>
+            </Card>
+          </Pressable>)}
+        </View>
       </>}
+    {latest&&fresh?<Button variant="secondary" label="回到上次冒险" onPress={()=>setFresh(false)}/>:null}
     {busy && <Text accessibilityLiveRegion="polite" style={caption}>正把你带到渡口…</Text>}
     {!!error && <StatusBanner tone="error" message={error} />}
   </View>;

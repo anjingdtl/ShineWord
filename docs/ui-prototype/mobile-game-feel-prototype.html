@@ -1,0 +1,3063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ShineWord V2 · 舞台演出与桌游触感交互原型</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --shell-bg: #0b0a09;
+    --shell-panel: #151310;
+    --shell-line: rgba(255,255,255,0.09);
+    --shell-text: #ece6d8;
+    --shell-muted: #9b9281;
+  }
+
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 15%, #1d1914 0%, #0a0908 65%);
+    color: var(--shell-text);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 16px;
+    gap: 28px;
+  }
+
+  /* ================= 左侧演示控制台（桌面宽屏） ================= */
+  .workbench {
+    width: 320px;
+    flex-shrink: 0;
+    background: var(--shell-panel);
+    border: 1px solid var(--shell-line);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+  }
+  .wb-title {
+    font-family: Georgia, "Songti SC", "SimSun", serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #f4ecda;
+  }
+  .wb-sub {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--shell-muted);
+    margin-top: 6px;
+  }
+  .wb-group { display: flex; flex-direction: column; gap: 8px; }
+  .wb-label { font-size: 13px; font-weight: 600; color: #d8ceb8; }
+  .seg {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--shell-line);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .seg.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--shell-muted);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  .seg button.active {
+    background: #c9a063;
+    color: #12100c;
+  }
+  .jump-list { display: flex; flex-direction: column; gap: 6px; }
+  .jump-btn {
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--shell-line);
+    background: rgba(255,255,255,0.025);
+    color: var(--shell-text);
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 140ms ease;
+  }
+  .jump-btn:hover { background: rgba(201,160,99,0.1); border-color: rgba(201,160,99,0.4); }
+  .jump-btn:active { transform: scale(0.985); }
+  .jump-btn span.meta { font-size: 12px; color: var(--shell-muted); }
+  .wb-tips {
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--shell-muted);
+    border-top: 1px solid var(--shell-line);
+    padding-top: 12px;
+  }
+  .wb-tips strong { color: #e2d5bc; font-weight: 600; }
+
+  /* ================= 手机真机外壳 ================= */
+  .phone-frame {
+    width: 390px;
+    height: 820px;
+    max-height: calc(100vh - 32px);
+    border-radius: 36px;
+    border: 7px solid #262320;
+    box-shadow: 0 30px 90px rgba(0,0,0,0.68), 0 0 0 1px rgba(255,255,255,0.08);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  /* ================= 四套皮肤精准 Token（对齐 mobile/src/ui/theme/tokens.ts） ================= */
+  .phone-frame[data-theme="ink"] {
+    --bg: #12100C; --raised: #1D1913; --overlay: #2A241B; --sunken: #0C0A07;
+    --text: #EFE6D0; --text2: #A99E86; --muted: #8A8A8A;
+    --onRaised: #EFE6D0; --onRaised2: #A99E86; --onAccent: #FFFDF5;
+    --accent: #C8442F; --accent2: #C9A063; --accentText: #C9A063;
+    --good: #7FA05A; --bad: #D96D5C; --warn: #C9A063;
+    --line: #3A3226; --lineStrong: #5A4C36;
+    --dieBg: #C9A063; --dieText: #12100C;
+    --cardShadow: 0 6px 18px rgba(0,0,0,0.28);
+    --cardBorder: 1px solid var(--line);
+    --radius: 8px; --radiusLg: 12px;
+    --fontNarr: Georgia, "Songti SC", "STSong", "SimSun", serif;
+    --fontUi: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --stageTintTop: rgba(12,10,7,0.35);
+    --stageTintBot: #12100C;
+  }
+  .phone-frame[data-theme="fantasy"] {
+    --bg: #0A0E1A; --raised: #101828; --overlay: #1A2438; --sunken: #070A12;
+    --text: #F1F5F9; --text2: #A8B8C6; --muted: #8EA1B2;
+    --onRaised: #F1F5F9; --onRaised2: #A8B8C6; --onAccent: #0A0E1A;
+    --accent: #D9A441; --accent2: #91B6D7; --accentText: #D9A441;
+    --good: #79C99E; --bad: #FF9B9B; --warn: #D9A441;
+    --line: #263A4D; --lineStrong: #3B5568;
+    --dieBg: #91B6D7; --dieText: #0A0E1A;
+    --cardShadow: inset 0 0 0 1px rgba(10,14,26,0.9), 0 8px 20px rgba(0,0,0,0.35);
+    --cardBorder: 1px solid var(--lineStrong);
+    --radius: 10px; --radiusLg: 14px;
+    --fontNarr: Georgia, "Songti SC", serif;
+    --fontUi: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --stageTintTop: rgba(7,10,18,0.4);
+    --stageTintBot: #0A0E1A;
+  }
+  .phone-frame[data-theme="manga"] {
+    --bg: #16161E; --raised: #FFFFFF; --overlay: #FFFDF5; --sunken: #1E1E28;
+    --text: #F5F5F5; --text2: #A6A6B2; --muted: #8A8A93;
+    --onRaised: #111111; --onRaised2: #4A4A4A; --onAccent: #111111;
+    --accent: #FF4757; --accent2: #FACC15; --accentText: #FF4757;
+    --good: #1A8345; --bad: #EA0014; --warn: #8C7103;
+    --line: #000000; --lineStrong: #000000;
+    --dieBg: #111111; --dieText: #FFFFFF;
+    --cardShadow: 4px 4px 0 #000000;
+    --cardBorder: 2.5px solid #000000;
+    --radius: 6px; --radiusLg: 8px;
+    --fontNarr: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --fontUi: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --stageTintTop: rgba(22,22,30,0.35);
+    --stageTintBot: #16161E;
+  }
+  .phone-frame[data-theme="scifi"] {
+    --bg: #05070D; --raised: #0B101B; --overlay: #111A2B; --sunken: #03050A;
+    --text: #D7E6F5; --text2: #7D93AC; --muted: #6C8098;
+    --onRaised: #D7E6F5; --onRaised2: #8CA2BA; --onAccent: #05070D;
+    --accent: #35E0FF; --accent2: #FF3DF0; --accentText: #35E0FF;
+    --good: #35E0FF; --bad: #FF3DF0; --warn: #FF3DF0;
+    --line: rgba(53,224,255,0.24); --lineStrong: rgba(53,224,255,0.52);
+    --dieBg: #35E0FF; --dieText: #05070D;
+    --cardShadow: 0 0 18px rgba(53,224,255,0.08);
+    --cardBorder: 1px solid var(--lineStrong);
+    --radius: 3px; --radiusLg: 4px;
+    --fontNarr: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --fontUi: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --stageTintTop: rgba(3,5,10,0.45);
+    --stageTintBot: #05070D;
+  }
+
+  .phone-screen {
+    flex: 1;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--fontUi);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .phone-frame[data-theme="ink"] .phone-screen {
+    background-image: repeating-linear-gradient(90deg, transparent 0 48px, rgba(201,160,99,0.032) 48px 49px);
+  }
+  .phone-frame[data-theme="manga"] .phone-screen {
+    background-image: radial-gradient(circle, rgba(255,255,255,0.07) 1px, transparent 1.2px);
+    background-size: 14px 14px;
+  }
+  .phone-frame[data-theme="scifi"] .phone-screen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(53,224,255,0.025) 2px 4px);
+  }
+
+  /* 假状态栏 */
+  .statusbar {
+    height: 30px;
+    padding: 8px 18px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 25;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .screen-view {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    position: relative;
+  }
+  .screen-view.active { display: flex; }
+
+  /* ================= 顶部动态舞台（三段式第 1 段） ================= */
+  .stage {
+    position: relative;
+    height: 238px;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: var(--sunken);
+    transition: height 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .stage.compact { height: 92px; }
+  .stage.combat-mode { height: 274px; }
+
+  .stage-art {
+    position: absolute;
+    inset: 0;
+    transition: opacity 320ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .stage.compact .stage-art { opacity: 0.45; transform: scale(1.06); }
+  .stage-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .stage-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--stageTintTop) 0%, rgba(0,0,0,0.08) 42%, var(--stageTintBot) 100%);
+    pointer-events: none;
+  }
+
+  /* 无框悬浮顶栏 */
+  .stage-nav {
+    position: relative;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 36px 12px 6px;
+    gap: 6px;
+  }
+  .nav-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .nav-icon-btn {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(12,10,7,0.58);
+    backdrop-filter: blur(8px);
+    color: #f4ecda;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 140ms ease, background-color 160ms ease, border-color 160ms ease;
+  }
+  .nav-icon-btn:active { transform: scale(0.94); }
+  .nav-icon-btn.accent-pill {
+    border-color: rgba(201,160,99,0.55);
+    color: var(--accent2);
+  }
+  .phone-frame[data-theme="scifi"] .nav-icon-btn.accent-pill {
+    border-color: rgba(53,224,255,0.6);
+    color: #35E0FF;
+  }
+  .nav-place {
+    font-family: var(--fontNarr);
+    font-size: 16px;
+    font-weight: 700;
+    color: #fffaf0;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nav-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  /* 实体资源筹码 HUD 脉动 */
+  .hud-pulse { animation: hudPop 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes hudPop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.18); box-shadow: 0 0 0 4px rgba(201,160,99,0.35); }
+    100% { transform: scale(1); }
+  }
+
+  /* 顶舞台底部角色出场铭牌 */
+  .stage-actor {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 10px;
+    z-index: 5;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    transition: opacity 200ms ease, transform 220ms ease;
+  }
+  .stage.compact .stage-actor { opacity: 0; transform: translateY(10px); pointer-events: none; }
+  .actor-presence {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .portrait {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--accent2);
+    background: var(--overlay);
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--fontNarr);
+    font-weight: 700;
+    color: var(--accent2);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  }
+  .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .portrait.sm { width: 34px; height: 34px; border-width: 1.5px; }
+  .portrait.lg { width: 56px; height: 56px; }
+  .actor-meta .name {
+    font-family: var(--fontNarr);
+    font-size: 16px;
+    font-weight: 700;
+    color: #fffaf0;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+  }
+  .actor-meta .mood {
+    font-size: 12.5px;
+    color: rgba(240,232,214,0.86);
+    text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+    margin-top: 2px;
+  }
+
+  /* 筹码可视化托盘（如两枚受理号实感牌） */
+  .token-rack {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(12,10,7,0.62);
+    border: 1px solid rgba(201,160,99,0.4);
+    border-radius: 999px;
+    padding: 5px 10px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+  }
+  .token-pip {
+    width: 11px;
+    height: 15px;
+    border-radius: 2px;
+    background: var(--accent2);
+    box-shadow: 0 0 6px rgba(201,160,99,0.5);
+    transition: opacity 260ms ease, transform 260ms ease, background-color 260ms ease;
+  }
+  .token-pip.spent {
+    background: rgba(255,255,255,0.16);
+    box-shadow: none;
+    transform: scale(0.85);
+  }
+  .token-rack span {
+    font-size: 12px;
+    font-weight: 600;
+    color: #f4ecda;
+    margin-left: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ================= 中层剧本演绎区（三段式第 2 段） ================= */
+  .theater {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    scroll-behavior: smooth;
+  }
+  .theater::-webkit-scrollbar { width: 0; }
+
+  .beat-enter {
+    animation: beatRise 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes beatRise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* 玩家刚刚落下的行动回响 */
+  .player-echo {
+    align-self: flex-end;
+    max-width: 86%;
+    padding: 8px 13px;
+    border-radius: 14px 14px 3px 14px;
+    background: var(--overlay);
+    border: 1px solid var(--lineStrong);
+    color: var(--onRaised);
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .phone-frame[data-theme="manga"] .player-echo {
+    background: #FACC15;
+    color: #111;
+    border: 2px solid #000;
+    font-weight: 700;
+  }
+
+  /* 实感骰盘演出卡 */
+  .dice-stage {
+    background: var(--raised);
+    border: var(--cardBorder);
+    border-radius: var(--radiusLg);
+    padding: 12px 14px;
+    box-shadow: var(--cardShadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .phone-frame[data-theme="ink"] .dice-stage { border-left: 3px solid var(--accent2); }
+  .dice-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dice-cubes { display: flex; align-items: center; gap: 8px; }
+  .die-cube {
+    width: 38px;
+    height: 38px;
+    border-radius: 7px;
+    background: var(--dieBg);
+    color: var(--dieText);
+    font-family: var(--fontNarr);
+    font-size: 19px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22), 0 3px 8px rgba(0,0,0,0.3);
+    font-variant-numeric: tabular-nums;
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  }
+  .die-cube.rolling { animation: dieSpin 140ms linear infinite; }
+  .die-cube.kept { transform: scale(1.08); box-shadow: 0 0 0 2px var(--accent), 0 4px 12px rgba(200,68,47,0.38); }
+  .die-cube.dim { opacity: 0.45; transform: scale(0.92); }
+  @keyframes dieSpin {
+    0% { transform: rotate(-7deg) scale(0.95); }
+    50% { transform: rotate(7deg) scale(1.05); }
+    100% { transform: rotate(-7deg) scale(0.95); }
+  }
+
+  /* 主题化印章落款 */
+  .verdict-seal {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    border: 2px solid currentColor;
+    transform: rotate(-3deg) scale(0.6);
+    opacity: 0;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  }
+  .verdict-seal.stamped { transform: rotate(-3deg) scale(1); opacity: 1; }
+  .verdict-seal.good { color: var(--good); background: rgba(127,160,90,0.12); }
+  .verdict-seal.bad { color: var(--bad); background: rgba(200,68,47,0.14); }
+  .phone-frame[data-theme="ink"] .verdict-seal.good { color: var(--accent); border-color: var(--accent); background: rgba(200,68,47,0.12); }
+  .phone-frame[data-theme="manga"] .verdict-seal { background: #FACC15; color: #111; border-color: #000; transform: rotate(-5deg) scale(1); }
+
+  .dice-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--onRaised2);
+    font-variant-numeric: tabular-nums;
+  }
+  .dice-meta button {
+    background: none;
+    border: none;
+    color: var(--accentText);
+    font-size: 12.5px;
+    cursor: pointer;
+    padding: 4px 0;
+  }
+
+  /* 凭据/状态获得轻条 */
+  .gain-toast {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    background: linear-gradient(90deg, rgba(201,160,99,0.16), rgba(201,160,99,0.03));
+    border: 1px solid rgba(201,160,99,0.42);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .phone-frame[data-theme="manga"] .gain-toast {
+    background: #FFFDF5;
+    color: #111;
+    border: 2px solid #000;
+  }
+  .gain-toast strong { color: var(--accentText); font-weight: 700; }
+
+  /* 说话人戏剧台词卡 */
+  .speech-card {
+    background: var(--raised);
+    border: var(--cardBorder);
+    border-radius: var(--radiusLg);
+    padding: 14px 15px;
+    box-shadow: var(--cardShadow);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .phone-frame[data-theme="ink"] .speech-card { border-left: 3px solid var(--accent); }
+  .phone-frame[data-theme="fantasy"] .speech-card,
+  .phone-frame[data-theme="fantasy"] .dice-stage,
+  .phone-frame[data-theme="fantasy"] .choice-card {
+    box-shadow: inset 0 0 0 1px rgba(10,14,26,0.9), inset 0 0 0 2px rgba(217,164,65,0.22), 0 8px 20px rgba(0,0,0,0.35);
+  }
+  .phone-frame[data-theme="manga"] .speech-card { position: relative; overflow: visible; }
+  .phone-frame[data-theme="manga"] .speech-card::after {
+    content: "";
+    position: absolute;
+    left: 26px;
+    bottom: -9px;
+    width: 14px;
+    height: 14px;
+    background: #FFFFFF;
+    border-right: 2.5px solid #000;
+    border-bottom: 2.5px solid #000;
+    transform: rotate(45deg);
+  }
+  .phone-frame[data-theme="scifi"] .speech-card,
+  .phone-frame[data-theme="scifi"] .dice-stage,
+  .phone-frame[data-theme="scifi"] .choice-card {
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  /* 四套主题专属骰体与落印造型 */
+  .phone-frame[data-theme="fantasy"] .die-cube {
+    clip-path: polygon(50% 0%, 96% 24%, 96% 76%, 50% 100%, 4% 76%, 4% 24%);
+    border-radius: 0;
+  }
+  .phone-frame[data-theme="fantasy"] .verdict-seal {
+    border-radius: 999px;
+    padding: 5px 12px;
+    border-style: double;
+    border-width: 3px;
+    transform: rotate(-4deg) scale(0.6);
+  }
+  .phone-frame[data-theme="fantasy"] .verdict-seal.stamped { transform: rotate(-4deg) scale(1); }
+  .phone-frame[data-theme="manga"] .die-cube {
+    border: 2.5px solid #000;
+    border-radius: 4px;
+    box-shadow: 2px 2px 0 #000;
+  }
+  .phone-frame[data-theme="manga"] .verdict-seal {
+    border-radius: 0;
+    border: 2.5px solid #000;
+    box-shadow: 3px 3px 0 #000;
+    background: #FACC15;
+    color: #111111;
+    clip-path: polygon(4% 12%, 18% 0%, 34% 10%, 50% 0%, 66% 10%, 84% 0%, 96% 14%, 100% 50%, 95% 88%, 80% 100%, 62% 90%, 48% 100%, 32% 90%, 16% 100%, 3% 86%, 0% 50%);
+    padding: 7px 14px;
+  }
+  .phone-frame[data-theme="scifi"] .die-cube {
+    font-family: "SF Mono", Consolas, monospace;
+    border-radius: 2px;
+    border: 1px solid #35E0FF;
+    box-shadow: 0 0 12px rgba(53,224,255,0.32);
+  }
+  .phone-frame[data-theme="scifi"] .verdict-seal {
+    font-family: "SF Mono", Consolas, monospace;
+    border-radius: 2px;
+    border-width: 1.5px;
+    transform: scale(0.8);
+    letter-spacing: 0.5px;
+  }
+  .phone-frame[data-theme="scifi"] .verdict-seal.stamped { transform: scale(1); }
+  /* 四套主题专属实体筹码与战局受击反馈 */
+  .phone-frame[data-theme="fantasy"] .token-pip { width: 13px; height: 13px; border-radius: 50%; }
+  .phone-frame[data-theme="manga"] .token-rack { background: #FACC15; border: 2px solid #000; box-shadow: 2px 2px 0 #000; }
+  .phone-frame[data-theme="manga"] .token-rack span { color: #111; font-weight: 800; }
+  .phone-frame[data-theme="manga"] .token-pip { background: #FF4757; border: 1.5px solid #000; box-shadow: none; }
+  .phone-frame[data-theme="scifi"] .token-pip { width: 14px; height: 9px; border-radius: 1px; background: #35E0FF; box-shadow: 0 0 8px rgba(53,224,255,0.65); }
+  .phone-frame[data-theme="scifi"] .phone-screen {
+    background-image: radial-gradient(circle at 14px 12px, rgba(53,224,255,0.09) 1px, transparent 1.2px);
+    background-size: 24px 20px;
+  }
+  .phone-frame[data-theme="scifi"] .token-unit.locked {
+    box-shadow: 0 0 0 2px #35E0FF, 0 0 16px rgba(53,224,255,0.55);
+  }
+  .phone-frame[data-theme="scifi"] .token-unit.hit {
+    animation: glitchHit 340ms steps(3);
+  }
+  @keyframes glitchHit {
+    0%, 100% { transform: translate(0); filter: none; }
+    33% { transform: translate(-4px, 1px); box-shadow: 3px 0 0 #FF3DF0, -3px 0 0 #35E0FF; }
+    66% { transform: translate(4px, -1px); box-shadow: -3px 0 0 #FF3DF0, 3px 0 0 #35E0FF; }
+  }
+  .phone-frame[data-theme="manga"] .choice-head:active { transform: translate(2px, 2px); }
+  .speech-body { flex: 1; min-width: 0; }
+  .speech-speaker {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accentText);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .speech-text {
+    font-family: var(--fontNarr);
+    font-size: 18px;
+    line-height: 1.62;
+    color: var(--onRaised);
+  }
+
+  /* 旁白正文与核心焦点 */
+  .prose {
+    font-family: var(--fontNarr);
+    font-size: 16px;
+    line-height: 1.78;
+    color: var(--text);
+  }
+  .prose.past { opacity: 0.62; font-size: 14.5px; }
+  .objective-line {
+    font-family: var(--fontNarr);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--text);
+    padding-top: 2px;
+  }
+  .stream-cursor {
+    display: inline-block;
+    width: 7px;
+    height: 16px;
+    background: var(--accent2);
+    vertical-align: -2px;
+    margin-left: 3px;
+    animation: blink 750ms steps(2) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* 演播快进提示 */
+  .skip-hint {
+    align-self: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 4px 10px;
+  }
+
+  /* ================= 底层固定拇指决策台（三段式第 3 段） ================= */
+  .dock {
+    flex-shrink: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, var(--bg) 14%);
+    border-top: 1px solid var(--line);
+    padding: 10px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 49%;
+    overflow-y: auto;
+    position: relative;
+    z-index: 10;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+  }
+  .dock::-webkit-scrollbar { width: 0; }
+  .dock.hidden-for-beat { opacity: 0; transform: translateY(18px); pointer-events: none; }
+
+  /* 回看旧文时自动折叠为一条返底浮条 */
+  .back-current-bar {
+    display: none;
+    position: absolute;
+    left: 14px; right: 14px; bottom: 16px;
+    z-index: 15;
+    height: 48px;
+    border-radius: 999px;
+    border: 1px solid var(--accent2);
+    background: var(--raised);
+    color: var(--onRaised);
+    font-size: 14px;
+    font-weight: 700;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+  }
+  .back-current-bar.show { display: flex; }
+
+  /* 质感决策卡 */
+  .choice-card {
+    background: var(--raised);
+    border: var(--cardBorder);
+    border-radius: var(--radiusLg);
+    box-shadow: var(--cardShadow);
+    overflow: hidden;
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, opacity 180ms ease;
+  }
+  .choice-card.dimmed { opacity: 0.48; }
+  .choice-card.expanded { border-color: var(--accent); }
+  .choice-head {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 12px 13px;
+    min-height: 60px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--onRaised);
+  }
+  .choice-head:active { transform: scale(0.985); }
+  .choice-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .choice-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--onRaised);
+    line-height: 1.35;
+  }
+  .choice-tags { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .ctag {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--overlay);
+    border: 1px solid var(--lineStrong);
+    color: var(--onRaised);
+    font-variant-numeric: tabular-nums;
+  }
+  .ctag.risk { border-color: var(--accent2); color: var(--accentText); }
+  .ctag.warn { border-color: var(--accent); color: var(--accent); }
+  .phone-frame[data-theme="manga"] .ctag.risk { background: #FACC15; color: #111; border-color: #000; }
+  .choice-cost {
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--onRaised2);
+  }
+
+  /* 原位展开下注/拍板区 */
+  .preview-pane {
+    border-top: 1px solid var(--line);
+    padding: 11px 13px 13px;
+    background: var(--overlay);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    animation: beatRise 180ms ease both;
+  }
+  .prob-row { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--onRaised); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .prob-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(128,128,128,0.22);
+    overflow: hidden;
+  }
+  .prob-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent2), var(--good));
+  }
+  .preview-warn { font-size: 12.5px; color: var(--onRaised2); line-height: 1.5; }
+  .preview-actions { display: flex; gap: 8px; }
+  .btn {
+    min-height: 46px;
+    padding: 0 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--lineStrong);
+    background: var(--raised);
+    color: var(--onRaised);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 130ms ease, opacity 150ms ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary {
+    flex: 1;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--onAccent);
+  }
+  .btn.hold-btn .hold-fill {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.26);
+    transform-origin: left center;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+  .btn.hold-btn.charging .hold-fill {
+    transform: scaleX(1);
+    transition: transform 450ms linear;
+  }
+
+  /* 底部常驻自写胶囊 */
+  .dock-bottom { display: flex; gap: 8px; align-items: center; }
+  .mini-pill {
+    height: 46px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--lineStrong);
+    background: var(--raised);
+    color: var(--onRaised2);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .write-capsule {
+    flex: 1;
+    height: 46px;
+    border-radius: 999px;
+    border: 1px solid var(--lineStrong);
+    background: var(--overlay);
+    color: var(--onRaised2);
+    padding: 0 14px;
+    font-size: 13.5px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .composer-box {
+    background: var(--raised);
+    border: 1px solid var(--accent2);
+    border-radius: var(--radiusLg);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .composer-box textarea {
+    width: 100%;
+    min-height: 54px;
+    resize: none;
+    background: var(--overlay);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--onRaised);
+    padding: 9px 11px;
+    font-family: var(--fontUi);
+    font-size: 14px;
+    line-height: 1.5;
+    outline: none;
+  }
+  .composer-match {
+    font-size: 12.5px;
+    color: var(--onRaised2);
+    padding: 6px 8px;
+    background: var(--overlay);
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ================= 顶舞台 · 可直点战局沙盘 ================= */
+  .battle-board {
+    position: relative;
+    z-index: 5;
+    padding: 4px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .init-rail {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .init-rail::-webkit-scrollbar { display: none; }
+  .init-chip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px 3px 4px;
+    border-radius: 999px;
+    background: rgba(12,10,7,0.65);
+    border: 1px solid var(--line);
+    font-size: 11.5px;
+    color: #e6dfd0;
+    flex-shrink: 0;
+  }
+  .init-chip.turn { border-color: var(--accent2); background: rgba(201,160,99,0.22); font-weight: 700; }
+  .init-dot { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; }
+  .init-dot.ally { background: var(--good); color: #111; }
+  .init-dot.enemy { background: var(--accent); color: #fff; }
+
+  .zones-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  .zone-slot {
+    background: rgba(14,12,10,0.72);
+    border: 1px solid var(--lineStrong);
+    border-radius: 10px;
+    padding: 7px;
+    min-height: 116px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+  .zone-slot.reachable {
+    border-color: var(--accent2);
+    border-style: dashed;
+    background: rgba(201,160,99,0.1);
+    cursor: pointer;
+  }
+  .zone-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent2);
+    display: flex;
+    justify-content: space-between;
+  }
+  .token-unit {
+    padding: 5px 6px;
+    border-radius: 7px;
+    background: var(--raised);
+    border: 1.5px solid var(--line);
+    cursor: pointer;
+    position: relative;
+    transition: transform 160ms ease, border-color 160ms ease;
+  }
+  .token-unit.ally { border-color: var(--good); }
+  .token-unit.enemy { border-color: var(--accent); }
+  .token-unit.locked {
+    box-shadow: 0 0 0 2px var(--accent), 0 0 14px rgba(200,68,47,0.5);
+    transform: translateY(-2px);
+  }
+  .token-unit.hit { animation: hitShake 360ms ease; }
+  @keyframes hitShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px); background: rgba(200,68,47,0.45); }
+    50% { transform: translateX(5px); }
+    80% { transform: translateX(-3px); }
+  }
+  .unit-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 700; color: var(--onRaised); }
+  .unit-hp { height: 4px; border-radius: 99px; background: rgba(128,128,128,0.28); margin-top: 4px; overflow: hidden; }
+  .unit-hp i { display: block; height: 100%; background: var(--good); transition: width 280ms ease; }
+  .token-unit.enemy .unit-hp i { background: var(--accent); }
+  .dmg-float {
+    position: absolute;
+    right: 4px;
+    top: -12px;
+    font-size: 14px;
+    font-weight: 900;
+    color: #ff6b57;
+    text-shadow: 0 2px 4px #000;
+    pointer-events: none;
+    animation: floatUp 850ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translateY(8px) scale(0.8); }
+    25% { opacity: 1; transform: translateY(-6px) scale(1.15); }
+    100% { opacity: 0; transform: translateY(-26px) scale(0.95); }
+  }
+  .tactic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  /* ================= 半屏手账抽屉 & 因果时间线 ================= */
+  .sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.52);
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+    display: flex;
+    align-items: flex-end;
+  }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    width: 100%;
+    height: 70%;
+    background: var(--bg);
+    border-top: 1px solid var(--lineStrong);
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(100%);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 -16px 48px rgba(0,0,0,0.6);
+  }
+  .sheet-backdrop.open .sheet { transform: translateY(0); }
+  .sheet-grab {
+    padding: 10px 0 6px;
+    display: flex;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .sheet-grab i { width: 40px; height: 4px; border-radius: 99px; background: var(--lineStrong); }
+  .sheet-head {
+    padding: 0 16px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sheet-head h3 { font-family: var(--fontNarr); font-size: 18px; color: var(--text); }
+  .sheet-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    padding: 0 16px 12px;
+  }
+  .sheet-tabs button {
+    height: 38px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: var(--raised);
+    color: var(--onRaised2);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .sheet-tabs button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--onAccent);
+  }
+  .sheet-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 16px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .item-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .clue-card {
+    background: var(--raised);
+    border: var(--cardBorder);
+    border-radius: var(--radiusLg);
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--onRaised);
+  }
+  .clue-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .clue-icon { font-size: 20px; }
+  .clue-name { font-size: 14px; font-weight: 700; color: var(--onRaised); }
+  .clue-desc { font-size: 12px; line-height: 1.45; color: var(--onRaised2); }
+
+  /* 可视化因果时间线 */
+  .timeline { display: flex; flex-direction: column; padding-left: 8px; }
+  .tl-item {
+    display: flex;
+    gap: 12px;
+    padding-bottom: 16px;
+    position: relative;
+  }
+  .tl-rail {
+    width: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .tl-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent2);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 2px var(--accent2);
+    margin-top: 5px;
+  }
+  .tl-item.highlight .tl-dot { background: var(--accent); box-shadow: 0 0 0 3px rgba(200,68,47,0.45); }
+  .tl-line { width: 2px; flex: 1; background: var(--lineStrong); margin-top: 4px; }
+  .tl-card {
+    flex: 1;
+    background: var(--raised);
+    border: var(--cardBorder);
+    border-radius: var(--radiusLg);
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tl-item.highlight .tl-card { border-color: var(--accent); }
+  .tl-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .tl-title { font-size: 14px; font-weight: 700; color: var(--onRaised); }
+  .tl-branch { font-size: 11.5px; color: var(--accentText); font-weight: 700; }
+
+  /* ================= 局外门面：冒险大厅 / 藏书架 / 角色开局 ================= */
+  .lobby-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 78px;
+  }
+  .lobby-scroll::-webkit-scrollbar { width: 0; }
+  .hero-cover {
+    position: relative;
+    height: 300px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 20px 18px 18px;
+  }
+  .hero-content { position: relative; z-index: 5; display: flex; flex-direction: column; gap: 6px; }
+  .hero-title {
+    font-family: var(--fontNarr);
+    font-size: 27px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #fffaf0;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.75);
+  }
+  .hero-hook {
+    font-family: var(--fontNarr);
+    font-size: 15px;
+    line-height: 1.6;
+    color: rgba(244,236,218,0.92);
+    text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+  }
+  .hero-meta { font-size: 12.5px; color: var(--accent2); font-weight: 600; }
+
+  .lobby-section { padding: 14px 16px 4px; display: flex; flex-direction: column; gap: 10px; }
+  .sec-title { font-family: var(--fontNarr); font-size: 15px; font-weight: 700; color: var(--accentText); }
+
+  .role-card {
+    background: var(--raised);
+    border: var(--cardBorder);
+    border-radius: var(--radiusLg);
+    padding: 13px;
+    box-shadow: var(--cardShadow);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 140ms ease, border-color 160ms ease;
+  }
+  .role-card:active { transform: scale(0.98); }
+  .role-card:hover { border-color: var(--accent2); }
+  .role-info { flex: 1; }
+  .role-name { font-family: var(--fontNarr); font-size: 17px; font-weight: 700; color: var(--onRaised); display: flex; align-items: center; justify-content: space-between; }
+  .role-desc { font-size: 13px; line-height: 1.5; color: var(--onRaised2); margin-top: 3px; }
+
+  /* 藏书架 */
+  .book-card {
+    background: var(--raised);
+    border: var(--cardBorder);
+    border-radius: var(--radiusLg);
+    overflow: hidden;
+    box-shadow: var(--cardShadow);
+    display: flex;
+    cursor: pointer;
+  }
+  .book-spine {
+    width: 10px;
+    flex-shrink: 0;
+  }
+  .book-body {
+    flex: 1;
+    padding: 13px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .book-title { font-family: var(--fontNarr); font-size: 16.5px; font-weight: 700; color: var(--onRaised); }
+  .book-meta { font-size: 12.5px; color: var(--onRaised2); margin-top: 4px; }
+
+  /* 开局头像选择与灵感胶囊 */
+  .avatar-row { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0; }
+  .avatar-row::-webkit-scrollbar { display: none; }
+  .ava-pick {
+    width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--lineStrong);
+    overflow: hidden; cursor: pointer; flex-shrink: 0; opacity: 0.65; transition: transform 150ms ease, opacity 150ms ease, border-color 150ms ease;
+  }
+  .ava-pick.selected { opacity: 1; border-color: var(--accent); transform: scale(1.08); }
+  .ava-pick img { width: 100%; height: 100%; object-fit: cover; }
+  .goal-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .goal-pill {
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--lineStrong);
+    background: var(--raised);
+    color: var(--onRaised);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .goal-pill.selected { background: var(--accent); border-color: var(--accent); color: var(--onAccent); font-weight: 700; }
+
+  /* 局外三页签底栏 */
+  .tabbar {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 64px;
+    background: var(--raised);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    z-index: 20;
+    padding-bottom: 6px;
+  }
+  .tabbar button {
+    border: none;
+    background: transparent;
+    color: var(--onRaised2);
+    font-size: 12.5px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .tabbar button.active { color: var(--accentText); font-weight: 700; }
+  .tabbar button .ti { font-size: 18px; line-height: 1; }
+
+  /* 轻反馈提示 */
+  .float-toast {
+    position: absolute;
+    left: 16px; right: 16px; top: 82px;
+    z-index: 38;
+    background: rgba(16,14,11,0.92);
+    border: 1px solid var(--accent2);
+    color: #f4ecda;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+    transition: opacity 200ms ease, transform 220ms ease;
+  }
+  .float-toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 820px) {
+    body { flex-direction: column; padding: 10px 8px; gap: 14px; }
+    .workbench { width: 100%; max-width: 390px; padding: 14px; }
+    .phone-frame { width: 100%; max-width: 390px; height: 780px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 左侧控制与快捷体验台 -->
+<aside class="workbench">
+  <div>
+    <div class="wb-title">ShineWord V2 · 交互样机</div>
+    <p class="wb-sub">三段式动态舞台 + 桌游实体触感。可以直接像玩手游一样点击右侧屏幕，或用下方开关实时对比主题与节奏。</p>
+  </div>
+
+  <div class="wb-group">
+    <div class="wb-label">主题皮肤（默认「墨」标杆）</div>
+    <div class="seg" id="themeSeg">
+      <button data-theme="ink" class="active">墨</button>
+      <button data-theme="fantasy">烛</button>
+      <button data-theme="manga">漫</button>
+      <button data-theme="scifi">梭</button>
+    </div>
+  </div>
+
+  <div class="wb-group">
+    <div class="wb-label">演出节奏偏好</div>
+    <div class="seg cols-3" id="paceSeg">
+      <button data-pace="cinema" class="active">电影演出</button>
+      <button data-pace="crisp">利落节奏</button>
+      <button data-pace="instant">极速直出</button>
+    </div>
+  </div>
+
+  <div class="wb-group">
+    <div class="wb-label">轻音效反馈（Web Audio 合成）</div>
+    <div class="seg cols-2" id="soundSeg">
+      <button data-sound="on" class="active">音效：开</button>
+      <button data-sound="off">音效：关</button>
+    </div>
+  </div>
+
+  <div class="wb-group">
+    <div class="wb-label">快捷直达核心体验场景</div>
+    <div class="jump-list">
+      <button class="jump-btn" onclick="goLobby()">
+        <span>1. 冒险大厅与身份入场</span><span class="meta">局外封面</span>
+      </button>
+      <button class="jump-btn" onclick="startWujin('clerk', 0)">
+        <span>2.《雾津》票口 · 角色演出</span><span class="meta">离线主循环</span>
+      </button>
+      <button class="jump-btn" onclick="startWujin('clerk', 1)">
+        <span>3.《雾津》票柜 · 骰盘与蓄力</span><span class="meta">高风险拍板</span>
+      </button>
+      <button class="jump-btn" onclick="openOnlineDemo(false)">
+        <span>4. 联网长篇 · 落骰吃掉延迟</span><span class="meta">流式墨迹</span>
+      </button>
+      <button class="jump-btn" onclick="openOnlineDemo(true)">
+        <span>5. 遭遇战 · 可直点战局沙盘</span><span class="meta">点敌锁目标</span>
+      </button>
+      <button class="jump-btn" onclick="openJournal('review', 1)">
+        <span>6. 半屏手账与因果分叉轴</span><span class="meta">单手抽屉</span>
+      </button>
+      <button class="jump-btn" onclick="goLibrary()">
+        <span>7. 藏书架与角色档案开局</span><span class="meta">去表单化</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="wb-tips">
+    <strong>可亲手试玩的细节：</strong><br>
+    · 在票柜点「查验票根底账」，试试<strong>单击</strong>或<strong>长按蓄力</strong>拍板掷骰。<br>
+    · 演出期间轻点中层正文可随时<strong>一键快进</strong>。<br>
+    · 在战局沙盘里直接点<strong>敌人棋子</strong>切锁定，点虚线高亮<strong>相邻地块</strong>可移动。
+  </div>
+</aside>
+
+<!-- 右侧 390×820 移动端真机原型 -->
+<main class="phone-frame" id="phone" data-theme="ink">
+  <div class="phone-screen">
+    <div class="statusbar">
+      <span>10:08</span>
+      <span>5G · 92%</span>
+    </div>
+
+    <div class="float-toast" id="toast"></div>
+
+    <!-- ==================== 视图 A：局外 · 冒险大厅 ==================== -->
+    <section class="screen-view active" id="view-lobby">
+      <div class="lobby-scroll">
+        <div class="hero-cover" id="lobbyHero">
+          <div class="stage-art" id="lobbyArt"></div>
+          <canvas class="stage-canvas" id="lobbyCanvas"></canvas>
+          <div class="stage-scrim"></div>
+          <div class="hero-content">
+            <div class="hero-meta">离线可玩 · 5 次抉择 · 约 8 分钟</div>
+            <h1 class="hero-title">雾津，最后一张渡票</h1>
+            <p class="hero-hook">同一张十七号渡票，两人都得赶在天亮前过江。你急着送药，小满要去见母亲。</p>
+          </div>
+        </div>
+
+        <div class="lobby-section" id="lobbyResumeWrap" style="display:none">
+          <div class="sec-title">继续这一刻</div>
+          <button class="role-card" id="lobbyResumeCard" onclick="resumeWujin()"></button>
+        </div>
+
+        <div class="lobby-section">
+          <div class="sec-title">择一身份，即刻入场</div>
+          <button class="role-card" onclick="startWujin('clerk', 0)">
+            <div class="portrait lg"><img src="../../mobile/src/assets/avatars/ink_m_1.webp" alt="账房" onerror="this.remove();this.parentNode.textContent='账'"></div>
+            <div class="role-info">
+              <div class="role-name"><span>账房</span><span class="ctag risk">签名调账</span></div>
+              <p class="role-desc">能以私名具结调出底账；明早码头追责，得由你亲自出庭。</p>
+            </div>
+          </button>
+
+          <button class="role-card" onclick="startWujin('pilot', 0)">
+            <div class="portrait lg"><img src="../../mobile/src/assets/avatars/ink_m_2.webp" alt="渡工" onerror="this.remove();this.parentNode.textContent='渡'"></div>
+            <div class="role-info">
+              <div class="role-name"><span>渡工</span><span class="ctag risk">夜班后手</span></div>
+              <p class="role-desc">能顶夜班上船掌舵；即便把渡票让出去，也留着同行过江的余地。</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="lobby-section">
+          <button class="mini-pill" style="width:100%" onclick="openJournal('review')">查看所有旅程与存档文件</button>
+        </div>
+      </div>
+
+      <nav class="tabbar">
+        <button class="active" onclick="goLobby()"><span class="ti">⛵</span><span>冒险</span></button>
+        <button onclick="goLibrary()"><span class="ti">📚</span><span>书库</span></button>
+        <button onclick="showToast('「我的」收拢为 4 项精简设置：阅读节奏 / 外观 / 模型连接 / 关于')"><span class="ti">⚙</span><span>我的</span></button>
+      </nav>
+    </section>
+
+    <!-- ==================== 视图 B：局外 · 藏书架（书库） ==================== -->
+    <section class="screen-view" id="view-library">
+      <div class="lobby-scroll" style="padding-top:42px">
+        <div class="lobby-section">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h2 style="font-family:var(--fontNarr);font-size:22px">藏书架</h2>
+            <button class="mini-pill" onclick="showToast('选定 TXT 后将先预览书名与服务费用，确认「开始准备」才启动构建')">＋ 导入小说</button>
+          </div>
+          <p style="font-size:13px;color:var(--text2)">点一本书启程或续写；世界包离线可导，小说导入需联网模型。</p>
+        </div>
+
+        <div class="lobby-section">
+          <div class="book-card" onclick="openOnlineDemo(false)">
+            <div class="book-spine" style="background:linear-gradient(180deg,#C8442F,#C9A063)"></div>
+            <div class="book-body">
+              <div>
+                <div class="book-title">青冥夜渡</div>
+                <div class="book-meta">墨 · 旅途中 · 第 12 回合 · 南岸货栈</div>
+              </div>
+              <span class="ctag risk">继续</span>
+            </div>
+          </div>
+
+          <div class="book-card" onclick="goOpening('星海孤灯')">
+            <div class="book-spine" style="background:linear-gradient(180deg,#D9A441,#91B6D7)"></div>
+            <div class="book-body">
+              <div>
+                <div class="book-title">星海孤灯</div>
+                <div class="book-meta">烛 · 准备就绪 · 18 位可扮演人物</div>
+              </div>
+              <span class="ctag warn">启程</span>
+            </div>
+          </div>
+
+          <div class="book-card" onclick="showToast('进入人工核对：发现 1 处时间线冲突待你拍板')">
+            <div class="book-spine" style="background:linear-gradient(180deg,#35E0FF,#FF3DF0)"></div>
+            <div class="book-body">
+              <div>
+                <div class="book-title">零号轨道站</div>
+                <div class="book-meta">梭 · 需要你核对 1 处设定</div>
+              </div>
+              <span class="ctag">去核对</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabbar">
+        <button onclick="goLobby()"><span class="ti">⛵</span><span>冒险</span></button>
+        <button class="active" onclick="goLibrary()"><span class="ti">📚</span><span>书库</span></button>
+        <button onclick="showToast('「我的」收拢为 4 项精简设置：阅读节奏 / 外观 / 模型连接 / 关于')"><span class="ti">⚙</span><span>我的</span></button>
+      </nav>
+    </section>
+
+    <!-- ==================== 视图 C：局外 · 角色档案开局 ==================== -->
+    <section class="screen-view" id="view-opening">
+      <div class="stage-nav" style="background:var(--bg);border-bottom:1px solid var(--line);padding-bottom:10px">
+        <div class="nav-left">
+          <button class="nav-icon-btn" onclick="goLibrary()">‹</button>
+          <span class="nav-place" id="openingBookTitle">星海孤灯 · 启程档案</span>
+        </div>
+        <span class="ctag">2 步快开</span>
+      </div>
+      <div class="theater" style="gap:14px">
+        <div class="sec-title">1. 你将以谁的身份入局？</div>
+        <div class="seg cols-2" id="originSeg" style="background:var(--raised);border-color:var(--lineStrong)">
+          <button class="active" onclick="switchOrigin(this, 'original')">原创旅人</button>
+          <button onclick="switchOrigin(this, 'canon')">原著人物</button>
+        </div>
+
+        <div id="originOriginal">
+          <p style="font-size:12.5px;color:var(--text2);margin-bottom:8px">挑一张肖像，起个名号（其余属性将按开局自动配平）</p>
+          <div class="avatar-row" id="openingAvatars"></div>
+          <input id="openingName" value="沈砚" style="margin-top:10px;width:100%;height:46px;border-radius:var(--radius);border:1px solid var(--lineStrong);background:var(--raised);color:var(--onRaised);padding:0 12px;font-size:15px;font-weight:600;outline:none" />
+        </div>
+
+        <div id="originCanon" style="display:none;flex-direction:column;gap:8px">
+          <p style="font-size:12.5px;color:var(--text2)">此时此刻已现身的可选人物</p>
+          <button class="role-card" onclick="showToast('已选定原著身份：灯塔守夜人 · 林微')">
+            <div class="portrait"><img src="../../mobile/src/assets/avatars/fantasy_f_1.webp" alt="林微" onerror="this.remove();this.parentNode.textContent='林'"></div>
+            <div class="role-info">
+              <div class="role-name"><span>林微 · 守夜人</span><span class="ctag risk">熟悉暗礁</span></div>
+              <p class="role-desc">手握旧灯塔铜匙，却背着一桩失踪船队的旧账。</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="sec-title" style="margin-top:4px">2. 这一趟，你最想改变什么？</div>
+        <div class="goal-pills" id="goalPills">
+          <button class="goal-pill selected" onclick="pickGoal(this)">查清沉船真相</button>
+          <button class="goal-pill" onclick="pickGoal(this)">保住旧港不封锁</button>
+          <button class="goal-pill" onclick="pickGoal(this)">带失散故人离开</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted)">开场在本机准备，后续自由游玩将联网推演。</p>
+      </div>
+      <div class="dock">
+        <button class="btn primary" onclick="openOnlineDemo(false)">提灯入局，开始故事</button>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 D：局内 · 三段式动态舞台（离线《雾津》+ 联网长篇 + 战局沙盘） ==================== -->
+    <section class="screen-view" id="view-play">
+      <!-- 第 1 段：动态顶舞台 -->
+      <header class="stage" id="playStage">
+        <div class="stage-art" id="playArt"></div>
+        <canvas class="stage-canvas" id="playCanvas"></canvas>
+        <div class="stage-scrim"></div>
+
+        <div class="stage-nav">
+          <div class="nav-left">
+            <button class="nav-icon-btn" onclick="goLobby()" title="返回">‹</button>
+            <span class="nav-place" id="stagePlace">票口</span>
+          </div>
+          <div class="nav-right">
+            <button class="nav-icon-btn accent-pill" id="clueHudBtn" onclick="openJournal('evidence')" title="凭据与行囊">
+              <span>🎒</span><span id="clueCount">0</span>
+            </button>
+            <button class="nav-icon-btn" onclick="openJournal('people')">📖 手记</button>
+            <button class="nav-icon-btn" id="modeSwitchBtn" onclick="toggleCombatIfOnline()" style="display:none">⚔️</button>
+          </div>
+        </div>
+
+        <!-- 叙事态：角色出场铭牌 + 实体资源筹码 -->
+        <div class="stage-actor" id="stageNarrativeHud">
+          <div class="actor-presence">
+            <div class="portrait" id="stageActorPortrait"></div>
+            <div class="actor-meta">
+              <div class="name" id="stageActorName">阿苇</div>
+              <div class="mood" id="stageActorMood">掌心攥着一枚红木私印</div>
+            </div>
+          </div>
+          <div class="token-rack" id="tokenRack" onclick="openJournal('goal')" title="剩余受理号"></div>
+        </div>
+
+        <!-- 战局态：可直点战局沙盘 -->
+        <div class="battle-board" id="stageCombatHud" style="display:none">
+          <div class="init-rail" id="initRail"></div>
+          <div class="zones-row" id="zonesRow"></div>
+        </div>
+      </header>
+
+      <!-- 第 2 段：中层独立剧本演绎区 -->
+      <div class="theater" id="theater" onclick="fastForwardBeat()"></div>
+
+      <!-- 回看旧文时浮现的返底条 -->
+      <button class="back-current-bar" id="backCurrentBar" onclick="scrollTheaterBottom()">回到当前抉择 ↓</button>
+
+      <!-- 第 3 段：底层固定拇指决策台 -->
+      <footer class="dock" id="dock"></footer>
+    </section>
+
+    <!-- ==================== 半屏手账抽屉（局内/局外复用） ==================== -->
+    <div class="sheet-backdrop" id="journalBackdrop" onclick="if(event.target===this)closeJournal()">
+      <div class="sheet">
+        <div class="sheet-grab" onclick="closeJournal()"><i></i></div>
+        <div class="sheet-head">
+          <h3>旅途手记</h3>
+          <button class="mini-pill" style="height:34px;padding:0 12px" onclick="closeJournal()">收起</button>
+        </div>
+        <div class="sheet-tabs" id="journalTabs">
+          <button data-jtab="evidence">凭据</button>
+          <button data-jtab="review">因果轴</button>
+          <button data-jtab="people">人物</button>
+          <button data-jtab="goal">目标</button>
+        </div>
+        <div class="sheet-body" id="journalBody"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* =====================================================================
+   轻量 Web Audio 合成音效引擎（零外部素材依赖，纯手感反馈）
+   ===================================================================== */
+const SFX = (() => {
+  let ctx = null;
+  let enabled = true;
+  function ensure() {
+    if (!enabled) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+  function tone(freq, dur, type = 'sine', gainVal = 0.08, delay = 0) {
+    const c = ensure(); if (!c) return;
+    const t = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(gainVal, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    osc.connect(g); g.connect(c.destination);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  }
+  return {
+    setEnabled(v) { enabled = v; },
+    tap() {
+      if (state.theme === 'scifi') tone(780, 0.035, 'square', 0.035);
+      else if (state.theme === 'manga') tone(320, 0.04, 'triangle', 0.075);
+      else if (state.theme === 'fantasy') tone(210, 0.07, 'sine', 0.065);
+      else tone(240, 0.055, 'triangle', 0.06);
+    },
+    rollTick(i) {
+      if (state.theme === 'scifi') tone(960 + (i % 5) * 90, 0.025, 'square', 0.03, i * 0.075);
+      else if (state.theme === 'fantasy') tone(310 + (i % 3) * 45, 0.05, 'sine', 0.05, i * 0.09);
+      else if (state.theme === 'manga') tone(520 + (i % 4) * 70, 0.035, 'triangle', 0.06, i * 0.075);
+      else tone(420 + (i % 4) * 55, 0.04, 'triangle', 0.045, i * 0.085);
+    },
+    success() {
+      if (state.theme === 'scifi') { tone(660, 0.14, 'sine', 0.07, 0); tone(990, 0.24, 'triangle', 0.06, 0.07); }
+      else if (state.theme === 'fantasy') { tone(440, 0.34, 'sine', 0.08, 0); tone(554.37, 0.42, 'sine', 0.075, 0.06); tone(659.25, 0.54, 'sine', 0.07, 0.12); tone(880, 0.62, 'sine', 0.055, 0.18); }
+      else if (state.theme === 'manga') { tone(587.3, 0.14, 'triangle', 0.09, 0); tone(880, 0.28, 'triangle', 0.085, 0.06); }
+      else { tone(523.25, 0.36, 'sine', 0.09, 0); tone(659.25, 0.48, 'sine', 0.08, 0.07); tone(783.99, 0.55, 'sine', 0.07, 0.14); }
+    },
+    fail() {
+      if (state.theme === 'scifi') { tone(240, 0.18, 'sawtooth', 0.055, 0); tone(180, 0.24, 'sawtooth', 0.05, 0.1); }
+      else if (state.theme === 'fantasy') { tone(196, 0.32, 'triangle', 0.08, 0); tone(146.8, 0.48, 'sine', 0.07, 0.1); }
+      else { tone(220, 0.28, 'triangle', 0.08, 0); tone(164.8, 0.42, 'sine', 0.07, 0.09); }
+    },
+    gain() {
+      if (state.theme === 'scifi') { tone(1046, 0.1, 'sine', 0.05, 0); tone(1318, 0.18, 'sine', 0.05, 0.06); }
+      else { tone(880, 0.16, 'sine', 0.06, 0); tone(1174.6, 0.28, 'sine', 0.065, 0.08); }
+    },
+    hit() {
+      if (state.theme === 'scifi') { tone(140, 0.11, 'sawtooth', 0.08, 0); tone(88, 0.14, 'square', 0.06, 0.04); }
+      else { tone(110, 0.14, 'sawtooth', 0.09, 0); tone(72, 0.18, 'triangle', 0.09, 0.04); }
+    },
+  };
+})();
+
+/* =====================================================================
+   主题与微粒子氛围 Canvas（细雨 / 烛尘 / 漫画网点 / 赛博光点）
+   ===================================================================== */
+const state = {
+  theme: 'ink',
+  pace: 'cinema', // cinema | crisp | instant
+  mode: 'lobby',  // lobby | wujin | online | combat
+  role: 'clerk',
+  wujinStep: 0,
+  ticketsLeft: 2,
+  pledged: false,
+  clues: [],
+  history: [],
+  expandedChoice: null,
+  composing: false,
+  draftText: '',
+  animating: false,
+  skipResolver: null,
+  journalTab: 'evidence',
+  journalFocus: null,
+  pickedClues: [],
+  onlineTurns: [],
+  combat: null,
+};
+
+const AVATAR_SLOTS = {
+  awei: { slot: 'f_1', fallback: '苇' },
+  clerk: { slot: 'm_1', fallback: '账' },
+  pilot: { slot: 'm_2', fallback: '渡' },
+  teller: { slot: 'm_3', fallback: '柜' },
+  xiaoman: { slot: 'f_2', fallback: '满' },
+  ally: { slot: 'f_3', fallback: '柳' },
+  enemy1: { slot: 'm_4', fallback: '哨' },
+  enemy2: { slot: 'm_5', fallback: '刀' },
+};
+
+const THEME_STAMPS = {
+  ink:     { full_success: '大成', success: '成', failure: '败', severe_failure: '大败' },
+  fantasy: { full_success: '荣耀大成', success: '成功', failure: '失手', severe_failure: '厄运' },
+  manga:   { full_success: '大成功!!', success: '成功!', failure: '失手…', severe_failure: '大惨败!!' },
+  scifi:   { full_success: '[CRIT · 大成功]', success: '[PASS · 成功]', failure: '[FAIL · 失败]', severe_failure: '[ERR · 大失败]' },
+};
+
+const THEME_WAIT_COPY = {
+  ink: '墨迹未干，局势推演中…（本地规则校验与掷骰准备）',
+  fantasy: '烛影摇曳，命运推演中…（本地规则校验与掷骰准备）',
+  manga: '下一格正在落笔…（本地规则校验与掷骰准备）',
+  scifi: '正在同步局势演算…（本地规则校验与掷骰准备）',
+};
+
+function avatarSrcFor(key) {
+  const meta = AVATAR_SLOTS[key];
+  if (!meta) return '';
+  return `../../mobile/src/assets/avatars/${state.theme}_${meta.slot}.webp`;
+}
+
+function avatarHtml(key, sizeClass = '') {
+  const a = AVATAR_SLOTS[key] || { slot: 'm_1', fallback: '旅' };
+  const src = avatarSrcFor(key);
+  return `<div class="portrait ${sizeClass}" data-avatar-key="${key}"><img src="${src}" alt="${a.fallback}" onerror="this.remove();this.parentNode.textContent='${a.fallback}'"></div>`;
+}
+
+/* 精美多层 SVG 场景画幅（随主题配色与剧情切景，替换旧积木风） */
+function renderSceneArt(sceneId) {
+  const palettes = {
+    ink:     { sky1:'#0c0b09', sky2:'#241e16', mist:'#c9a063', accent:'#c8442f', water:'#15120d', hill:'#1c1812' },
+    fantasy: { sky1:'#060a14', sky2:'#162338', mist:'#91b6d7', accent:'#d9a441', water:'#0c1322', hill:'#111b2c' },
+    manga:   { sky1:'#12121a', sky2:'#252534', mist:'#facc15', accent:'#ff4757', water:'#181822', hill:'#20202c' },
+    scifi:   { sky1:'#03050a', sky2:'#0d192b', mist:'#35e0ff', accent:'#ff3df0', water:'#060c18', hill:'#0a1322' },
+  }[state.theme];
+
+  const isDawn = sceneId === 'ending';
+  const glowX = sceneId === 'counter' ? 285 : sceneId === 'errand' ? 115 : isDawn ? 225 : 95;
+  const glowY = sceneId === 'counter' ? 112 : isDawn ? 136 : 74;
+  const glowR = isDawn ? 95 : 58;
+
+  return `
+    <svg viewBox="0 0 390 260" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sg-${sceneId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${palettes.sky1}"/>
+          <stop offset="68%" stop-color="${palettes.sky2}"/>
+          <stop offset="100%" stop-color="${palettes.water}"/>
+        </linearGradient>
+        <radialGradient id="gl-${sceneId}" cx="${glowX/390}" cy="${glowY/260}" r="0.45">
+          <stop offset="0%" stop-color="${isDawn ? palettes.mist : palettes.accent}" stop-opacity="${isDawn ? 0.52 : 0.45}"/>
+          <stop offset="55%" stop-color="${palettes.mist}" stop-opacity="0.14"/>
+          <stop offset="100%" stop-color="${palettes.sky1}" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="390" height="260" fill="url(#sg-${sceneId})"/>
+      <rect width="390" height="260" fill="url(#gl-${sceneId})"/>
+      <!-- 远山层叠 -->
+      <path d="M0 158 Q68 112 142 138 T288 124 T390 144 L390 260 L0 260 Z" fill="${palettes.hill}" opacity="0.72"/>
+      <path d="M0 176 Q105 144 195 164 T390 154 L390 260 L0 260 Z" fill="${palettes.water}" opacity="0.92"/>
+      <!-- 氛围主景 -->
+      ${sceneId === 'ticket' ? `
+        <path d="M0 0 H126 L108 26 H0 Z" fill="#090806" opacity="0.9"/>
+        <line x1="95" y1="22" x2="95" y2="56" stroke="${palettes.mist}" stroke-width="1.5" opacity="0.7"/>
+        <ellipse cx="95" cy="74" rx="14" ry="18" fill="${palettes.accent}" opacity="0.88"/>
+        <ellipse cx="95" cy="74" rx="7" ry="11" fill="#fff2d6" opacity="0.65"/>
+        <path d="M250 166 H342 L330 182 H260 Z" fill="#0c0a08"/>
+        <rect x="272" y="148" width="46" height="18" rx="2" fill="#100d0a"/>
+        <circle cx="295" cy="142" r="3.5" fill="${palettes.mist}"/>
+        <path d="M262 192 H328 M276 200 H314" stroke="${palettes.mist}" stroke-width="1.5" opacity="0.35"/>
+      ` : sceneId === 'counter' ? `
+        <rect x="0" y="176" width="390" height="84" fill="#0e0c09"/>
+        <path d="M92 152 H178 L186 184 H84 Z" fill="${palettes.mist}" opacity="0.22"/>
+        <path d="M188 152 H268 L276 184 H182 Z" fill="${palettes.mist}" opacity="0.16"/>
+        <circle cx="232" cy="168" r="10" fill="${palettes.accent}" opacity="0.82"/>
+        <rect x="281" y="120" width="8" height="36" rx="2" fill="#e8dcc0" opacity="0.85"/>
+        <path d="M285 96 Q293 110 285 119 Q277 110 285 96 Z" fill="${palettes.mist}"/>
+      ` : sceneId === 'errand' ? `
+        <rect x="0" y="96" width="390" height="14" fill="#0b0907"/>
+        <rect x="64" y="110" width="12" height="72" fill="#0b0907"/>
+        <rect x="306" y="110" width="12" height="72" fill="#0b0907"/>
+        <path d="M234 152 H310 L298 164 H242 Z" fill="#0c0a08"/>
+        <rect x="92" y="152" width="68" height="40" fill="#100d0a"/>
+        <rect x="108" y="164" width="22" height="16" fill="${palettes.mist}" opacity="0.82"/>
+      ` : `
+        <circle cx="225" cy="136" r="24" fill="${palettes.mist}" opacity="0.8"/>
+        <path d="M0 186 H250 L236 202 H0 Z" fill="#0b0907"/>
+        <path d="M262 162 H356 L342 178 H272 Z" fill="#0d0b09"/>
+        <ellipse cx="145" cy="168" rx="14" ry="30" fill="#0d0b09"/>
+        <circle cx="145" cy="130" r="8" fill="#0d0b09"/>
+        <ellipse cx="176" cy="172" rx="11" ry="24" fill="${palettes.accent}" opacity="0.85"/>
+        <circle cx="176" cy="142" r="7" fill="${palettes.accent}" opacity="0.85"/>
+      `}
+      <!-- 轻雾带 -->
+      <ellipse cx="195" cy="196" rx="220" ry="26" fill="${palettes.mist}" opacity="0.08"/>
+    </svg>`;
+}
+
+/* 粒子循环：支持墨雨/烛尘/赛博光点 */
+const particles = Array.from({ length: 28 }, (_, i) => ({
+  x: (i * 47) % 390,
+  y: (i * 31) % 260,
+  speed: 1.4 + (i % 4) * 0.7,
+  len: 8 + (i % 3) * 5,
+}));
+
+function startParticles() {
+  const canvases = [document.getElementById('lobbyCanvas'), document.getElementById('playCanvas')];
+  function tick() {
+    if (state.pace !== 'instant') {
+      canvases.forEach(c => {
+        if (!c || !c.offsetParent) return;
+        const w = c.width = c.clientWidth || 390;
+        const h = c.height = c.clientHeight || 240;
+        const g = c.getContext('2d');
+        g.clearRect(0, 0, w, h);
+        const t = state.theme;
+        g.strokeStyle = t === 'scifi' ? 'rgba(53,224,255,0.28)' : t === 'fantasy' ? 'rgba(217,164,65,0.34)' : 'rgba(239,230,208,0.24)';
+        g.fillStyle = g.strokeStyle;
+        g.lineWidth = 1;
+        particles.forEach(p => {
+          if (t === 'ink' || t === 'manga') {
+            p.y += p.speed * 2.1;
+            p.x -= p.speed * 0.45;
+            if (p.y > h) { p.y = -12; p.x = Math.random() * (w + 40); }
+            g.beginPath();
+            g.moveTo(p.x, p.y);
+            g.lineTo(p.x - 3, p.y + p.len);
+            g.stroke();
+          } else {
+            p.y -= p.speed * 0.35;
+            p.x += Math.sin(p.y * 0.03) * 0.35;
+            if (p.y < -6) { p.y = h + 6; p.x = Math.random() * w; }
+            g.beginPath();
+            g.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+            g.fill();
+          }
+        });
+      });
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* =====================================================================
+   《雾津》离线可玩剧本数据（压缩但完整的 4 幕闭环：票口→票柜→分头赶路→尾声）
+   ===================================================================== */
+const WUJIN_SCENES = [
+  {
+    id: 'ticket',
+    place: '雾津 · 票口',
+    actor: 'awei',
+    actorName: '阿苇',
+    actorMood: '掌心藏着一枚温热红木私印',
+    speech: '「你肯替我保密，我就把私印借给你。查出重号，印房那边才肯走密核。」',
+    prose: '暴雨压得江面发黑。你和小满手里都攥着十七号渡票，可末班船只放一人登船。药再晚半个时辰，南岸就来不及了。',
+    objective: '收下阿苇的私印吗？',
+    choices: [
+      {
+        id: 'pledge',
+        title: '答应为阿苇保密',
+        cost: '拿走私印，留出密核补票的后路；若当众交出她的证词就会失信。',
+        tags: [{ text: '获私印', cls: 'risk' }, { text: '誓约', cls: '' }],
+        mode: 'direct',
+        onExecute() {
+          state.pledged = true;
+          addClue({ id: 'seal', icon: '🧧', name: '阿苇的私印', desc: '红木阴刻，可在印房开启密核补票。' });
+          return {
+            echo: '「好，我替你守口如瓶。」',
+            resultProse: '阿苇松了口气，把带着体温的红木私印迅速按进你掌心，转身隐入雨廊。',
+            gain: { icon: '🧧', title: '获得凭据 · 阿苇的私印', note: '已收入手记 · 誓约生效中' },
+            nextStep: 1,
+            historyLabel: '票口 · 替阿苇保密',
+            historyNote: '得私印 · 守约中',
+          };
+        },
+      },
+      {
+        id: 'decline',
+        title: '先不许诺，留出具名余地',
+        cost: '拿不到私印，后续不能密核；但公开拿证补票时不受失信约束。',
+        tags: [{ text: '不负誓约', cls: '' }],
+        mode: 'direct',
+        onExecute() {
+          state.pledged = false;
+          return {
+            echo: '「事关人命，我不能轻易许诺。」',
+            resultProse: '阿苇收回手，将私印拢回袖中，只深深看了你一眼便退回人潮。',
+            nextStep: 1,
+            historyLabel: '票口 · 未许保密之约',
+            historyNote: '未拿私印 · 保留公开空间',
+          };
+        },
+      },
+    ],
+  },
+  {
+    id: 'counter',
+    place: '雾津 · 票柜',
+    actor: 'teller',
+    actorName: '票柜柜员',
+    actorMood: '封簿前只剩两枚受理号',
+    speech: '「风浪大了，封簿前只剩两个受理号。查不查得出来，都要交号。」',
+    prose: '湿透的渡船底账摊在烛火下。你得在封簿铃响前，设法拿到「重号实据」，印房才会受理补票。',
+    objective: '第一个受理号，怎么用？',
+    choices: [
+      {
+        id: 'inspect',
+        title: '查验票根底账',
+        cost: '凭眼力翻核存根，赌一次重号实据；失手可凭回执补抄。',
+        tags: [{ text: '🎫 -1号', cls: '' }, { text: '🎲 75%', cls: 'risk' }],
+        mode: 'preview',
+        prob: 75,
+        formula: '掷 2 枚 6 面骰取高，达到 4 点即成功',
+        warn: '无论成败都会耗掉 1 个受理号；若翻查落空，仍可凭待查回执补抄。',
+        confirmLabel: '用一个号 · 拍板掷骰',
+        holdable: true,
+        onExecute() {
+          state.ticketsLeft = Math.max(0, state.ticketsLeft - 1);
+          const rolls = [5, 3];
+          const highest = Math.max(...rolls);
+          const pass = highest >= 4;
+          addClue({ id: 'stub', icon: '📜', name: '重号票根实据', desc: '两张十七号存根并列在册，可送印房复查。' });
+          return {
+            echo: '「把十七号存根翻出来，我亲自对。」',
+            dice: { rolls, highest, difficulty: 4, diceCount: 2, dieSides: 6, grade: pass ? 'success' : 'failure' },
+            resultProse: '你借着烛火扫过密密麻麻的朱笔编号，手指稳稳按住两页夹缝——两张存根上果然印着同一个「十七号」。',
+            gain: { icon: '📜', title: '获得凭据 · 重号票根实据', note: '已收入手记 · 受理号 -1' },
+            nextStep: 2,
+            historyLabel: '票柜 · 查验票根底账',
+            historyNote: '2d6 取高 5（成功）· 得重号实据',
+            diceBadge: '🎲 5 成功',
+          };
+        },
+      },
+      {
+        id: 'sign',
+        title: '签名具结调出底账',
+        cost: '稳拿重号实据不靠运气，但明早渡口追责由你出庭担责。',
+        tags: [{ text: '🎫 -1号', cls: '' }, { text: '稳拿', cls: 'risk' }],
+        mode: 'preview',
+        prob: 100,
+        formula: '账房专属职权 · 无需掷骰',
+        warn: '将留下你的亲笔具结记录，明早追责必会被传唤出庭。',
+        confirmLabel: '落笔具结 · 用 1 个号',
+        holdable: false,
+        onExecute() {
+          state.ticketsLeft = Math.max(0, state.ticketsLeft - 1);
+          addClue({ id: 'stub', icon: '📜', name: '重号票根实据', desc: '经账房具结调出的官方重号存根。' });
+          return {
+            echo: '「拿印泥来，我具结签字。」',
+            resultProse: '柜员不敢再拦，恭敬翻出封存底账。重号铁证到手，但你的名字也押在了渡口案卷上。',
+            gain: { icon: '📜', title: '获得凭据 · 重号票根实据', note: '已具结担责 · 受理号 -1' },
+            nextStep: 2,
+            historyLabel: '票柜 · 签名具结调账',
+            historyNote: '稳拿实据 · 留下出庭之责',
+          };
+        },
+      },
+      {
+        id: 'petition',
+        title: '请候船旅客联署作证',
+        cost: '凑齐众人手印给印房施压，但要耗掉一个宝贵受理号。',
+        tags: [{ text: '🎫 -1号', cls: '' }],
+        mode: 'preview',
+        extra: true,
+        prob: 85,
+        formula: '掷 2 枚 6 面骰取高，达到 3 点即成功',
+        warn: '联署后仍需亲自或托人送到印房才能触发复查。',
+        confirmLabel: '用 1 个号 · 发起联署',
+        holdable: true,
+        onExecute() {
+          state.ticketsLeft = Math.max(0, state.ticketsLeft - 1);
+          addClue({ id: 'petition', icon: '✍️', name: '旅客联署状', desc: '七位候船客的鲜红手印，足令印房连夜复查。' });
+          return {
+            echo: '「诸位都瞧见了，两张十七号不能只算一人账！」',
+            dice: { rolls: [6, 4], highest: 6, difficulty: 3, diceCount: 2, dieSides: 6, grade: 'full_success' },
+            resultProse: '候船廊里响起一片附和声，七枚手印很快按满了油纸。柜员脸色微变，默默收起封簿印。',
+            gain: { icon: '✍️', title: '获得凭据 · 旅客联署状', note: '大成功 · 受理号 -1' },
+            nextStep: 2,
+            historyLabel: '票柜 · 请旅客联署',
+            historyNote: '2d6 取高 6（大成功）· 得联署状',
+            diceBadge: '★ 6 大成功',
+          };
+        },
+      },
+    ],
+  },
+  {
+    id: 'errand',
+    place: '雾津 · 桥头岔路',
+    actor: 'awei',
+    actorName: '阿苇',
+    actorMood: '雨衣滴水，催促的铃声已响起',
+    speech: '「桥上快艇马上解缆，桥下印房也要落锁。我只能跑这一趟——你让我去哪头？」',
+    prose: '药箱就在你脚边，重号实据还在怀里。这一刻的分工，决定谁能在天亮前赶上渡船，也决定那包救命药会不会迟到。',
+    objective: '阿苇只能跑一趟，派她去哪？',
+    choices: [
+      {
+        id: 'go-print',
+        title: '托她去印房递状密核',
+        cost: '赶在落锁前拿到补票资格，两人可并肩登船；但快艇会开走，药要迟到。',
+        tags: [{ text: '🏁 走向终局', cls: 'warn' }],
+        mode: 'preview',
+        prob: 100,
+        formula: '关键命运抉择 · 不可逆',
+        warn: '快艇将不等药箱直接离岸；换来你与小满一起过江的机会。',
+        confirmLabel: '派她赴印房 · 两人同渡',
+        onExecute() {
+          return {
+            echo: '「去印房递状，把补票办下来！」',
+            resultProse: '阿苇咬牙点头，转身冲下石阶。桥上快艇拉响一声短笛，白浪一卷，彻底驶入浓雾。',
+            nextStep: 3,
+            endingType: 'together',
+            historyLabel: '桥头 · 托阿苇去印房递状',
+            historyNote: '促成密核补票 · 错过送药快艇',
+            keyDecision: true,
+          };
+        },
+      },
+      {
+        id: 'go-boat',
+        title: '托她先把救命药送上快艇',
+        cost: '救命药准时送到南岸；印房落锁无法补票，你得独自决定十七号给谁。',
+        tags: [{ text: '🏁 走向终局', cls: 'warn' }],
+        mode: 'preview',
+        prob: 100,
+        formula: '关键命运抉择 · 不可逆',
+        warn: '印房将在雨声中闭门，今晚再无第二张渡票。',
+        confirmLabel: '派她先送药 · 药不误时',
+        onExecute() {
+          return {
+            echo: '「先上桥，把药送到快艇上！」',
+            resultProse: '阿苇拎起油布药箱奔上桥面，赶在跳板收起前一跃递给船工。而桥下印房的灯火，恰好在此刻熄灭。',
+            nextStep: 3,
+            endingType: 'medicine',
+            historyLabel: '桥头 · 托阿苇先送药',
+            historyNote: '救命药准时过江 · 印房落锁',
+            keyDecision: true,
+          };
+        },
+      },
+    ],
+  },
+  {
+    id: 'ending',
+    place: '尾声 · 雾津渡',
+    actor: 'xiaoman',
+    actorName: '小满',
+    actorMood: '天光微亮，薄雾散在江心',
+    speech: '「天亮了。谢谢你没把我留在岸上。」',
+    prose: '木船缓缓离开栈桥。你与小满并肩站在船舷边，阿苇没有出现在听审名单上——只是那包药，终究比约定晚了半个时辰。',
+    objective: '密核补票 · 并肩过江',
+    isEnding: true,
+    choices: [],
+  },
+];
+
+/* =====================================================================
+   联网长篇 + 可直点战局沙盘数据
+   ===================================================================== */
+const INITIAL_COMBAT = () => ({
+  round: 2,
+  currentActorId: 'player',
+  lockedEnemyId: 'enemy1',
+  actors: [
+    { id: 'player', name: '沈砚', side: 'ally', hp: 18, maxHp: 20, zone: 'pier', avatar: 'clerk', acted: false, moved: false },
+    { id: 'ally', name: '柳青', side: 'ally', hp: 14, maxHp: 16, zone: 'shed', avatar: 'ally', acted: false, moved: false },
+    { id: 'enemy1', name: '巡江哨手', side: 'enemy', hp: 12, maxHp: 14, zone: 'pier', avatar: 'enemy1', acted: false, moved: false },
+    { id: 'enemy2', name: '黑衣刀客', side: 'enemy', hp: 16, maxHp: 16, zone: 'roof', avatar: 'enemy2', acted: false, moved: false },
+  ],
+  zones: [
+    { id: 'shed', name: '雨棚下', exits: ['pier'] },
+    { id: 'pier', name: '跳板口', exits: ['shed', 'roof'] },
+    { id: 'roof', name: '货栈顶', exits: ['pier'] },
+  ],
+});
+
+/* =====================================================================
+   工具函数：节拍等待（支持随时轻点跳过）
+   ===================================================================== */
+function waitBeat(ms) {
+  const factor = state.pace === 'instant' ? 0 : state.pace === 'crisp' ? 0.5 : 1;
+  const dur = Math.round(ms * factor);
+  if (dur <= 0) return Promise.resolve();
+  return new Promise(resolve => {
+    const timer = setTimeout(() => { state.skipResolver = null; resolve(); }, dur);
+    state.skipResolver = () => { clearTimeout(timer); state.skipResolver = null; resolve(); };
+  });
+}
+
+function fastForwardBeat() {
+  if (state.skipResolver) state.skipResolver();
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function showView(id) {
+  document.querySelectorAll('.screen-view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function addClue(item) {
+  if (!state.clues.some(c => c.id === item.id)) {
+    state.clues.push(item);
+    const btn = document.getElementById('clueHudBtn');
+    document.getElementById('clueCount').textContent = state.clues.length;
+    btn.classList.remove('hud-pulse');
+    void btn.offsetWidth;
+    btn.classList.add('hud-pulse');
+  }
+}
+
+/* =====================================================================
+   局外视图导航：冒险大厅 / 藏书架 / 角色开局
+   ===================================================================== */
+function goLobby() {
+  SFX.tap();
+  state.mode = 'lobby';
+  document.getElementById('lobbyArt').innerHTML = renderSceneArt('ticket');
+  const wrap = document.getElementById('lobbyResumeWrap');
+  if (state.history.length > 0) {
+    wrap.style.display = 'flex';
+    const cur = WUJIN_SCENES[state.wujinStep];
+    document.getElementById('lobbyResumeCard').innerHTML = `
+      ${avatarHtml(state.role, 'lg')}
+      <div class="role-info">
+        <div class="role-name"><span>继续 · 雾津</span><span class="ctag warn">${cur.place.replace('雾津 · ', '')}</span></div>
+        <p class="role-desc">${state.role === 'clerk' ? '账房' : '渡工'} · 剩余 ${state.ticketsLeft} 个号 · ${cur.objective}</p>
+      </div>`;
+  } else {
+    wrap.style.display = 'none';
+  }
+  showView('view-lobby');
+}
+
+function resumeWujin() {
+  SFX.tap();
+  state.mode = 'wujin';
+  showView('view-play');
+  renderWujinScene(false);
+}
+
+function goLibrary() {
+  SFX.tap();
+  showView('view-library');
+}
+
+function goOpening(title) {
+  SFX.tap();
+  document.getElementById('openingBookTitle').textContent = `${title} · 启程档案`;
+  const row = document.getElementById('openingAvatars');
+  const pool = ['ink_m_1', 'ink_f_1', 'fantasy_m_1', 'fantasy_f_2', 'scifi_m_1', 'manga_f_1'];
+  row.innerHTML = pool.map((id, i) => `
+    <div class="ava-pick ${i === 0 ? 'selected' : ''}" onclick="pickAvatar(this)">
+      <img src="../../mobile/src/assets/avatars/${id}.webp" alt="头像" onerror="this.remove();this.parentNode.textContent='旅'">
+    </div>`).join('');
+  showView('view-opening');
+}
+
+function pickAvatar(el) {
+  SFX.tap();
+  document.querySelectorAll('.ava-pick').forEach(n => n.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function switchOrigin(btn, kind) {
+  SFX.tap();
+  btn.parentNode.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('originOriginal').style.display = kind === 'original' ? 'block' : 'none';
+  document.getElementById('originCanon').style.display = kind === 'canon' ? 'flex' : 'none';
+}
+function pickGoal(btn) {
+  SFX.tap();
+  btn.parentNode.querySelectorAll('.goal-pill').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+/* =====================================================================
+   离线《雾津》三段式主循环 + 实感骰盘演出
+   ===================================================================== */
+function startWujin(role, stepIndex = 0) {
+  SFX.tap();
+  state.mode = 'wujin';
+  state.role = role;
+  state.wujinStep = stepIndex;
+  state.ticketsLeft = stepIndex === 0 ? 2 : stepIndex === 1 ? 2 : 1;
+  state.pledged = stepIndex > 0;
+  state.clues = stepIndex > 0 ? [{ id: 'seal', icon: '🧧', name: '阿苇的私印', desc: '红木阴刻，可在印房开启密核补票。' }] : [];
+  state.history = stepIndex > 0 ? [{ version: 1, label: '票口 · 替阿苇保密', note: '得私印 · 守约中', dice: null, forked: false }] : [];
+  state.expandedChoice = null;
+  state.composing = false;
+  state.draftText = '';
+  document.getElementById('clueCount').textContent = state.clues.length;
+  document.getElementById('modeSwitchBtn').style.display = 'none';
+  document.getElementById('stageNarrativeHud').style.display = 'flex';
+  document.getElementById('stageCombatHud').style.display = 'none';
+  document.getElementById('playStage').classList.remove('combat-mode', 'compact');
+  showView('view-play');
+  renderWujinScene(true);
+}
+
+function renderTokenRack() {
+  const rack = document.getElementById('tokenRack');
+  if (state.mode !== 'wujin' || state.wujinStep >= 3) {
+    rack.innerHTML = state.mode === 'online' ? `<span>HP 18/20</span>` : '';
+    rack.style.display = state.mode === 'wujin' && state.wujinStep >= 3 ? 'none' : 'flex';
+    return;
+  }
+  rack.style.display = 'flex';
+  rack.innerHTML = [0, 1].map(i => `<span class="token-pip ${i >= state.ticketsLeft ? 'spent' : ''}"></span>`).join('')
+    + `<span>剩 ${state.ticketsLeft} 号</span>`;
+}
+
+function renderWujinScene(resetFeed = false, transitionResult = null) {
+  const sc = WUJIN_SCENES[state.wujinStep];
+  document.getElementById('stagePlace').textContent = sc.place;
+  document.getElementById('playArt').innerHTML = renderSceneArt(sc.id);
+  document.getElementById('stageActorPortrait').outerHTML = avatarHtml(sc.actor, '').replace('<div class="portrait ', '<div id="stageActorPortrait" class="portrait ');
+  document.getElementById('stageActorName').textContent = sc.actorName;
+  document.getElementById('stageActorMood').textContent = sc.actorMood;
+  renderTokenRack();
+
+  const theater = document.getElementById('theater');
+  if (resetFeed) {
+    theater.innerHTML = '';
+    appendCurrentSceneBeat(sc);
+    renderWujinDock(sc);
+    theater.scrollTop = theater.scrollHeight;
+  }
+}
+
+function appendCurrentSceneBeat(sc) {
+  const theater = document.getElementById('theater');
+  const wrap = document.createElement('div');
+  wrap.className = 'beat-enter';
+  wrap.style.cssText = 'display:flex;flex-direction:column;gap:11px;';
+  wrap.innerHTML = `
+    <div class="speech-card">
+      ${avatarHtml(sc.actor, 'sm')}
+      <div class="speech-body">
+        <div class="speech-speaker">${sc.actorName}</div>
+        <div class="speech-text">${sc.speech}</div>
+      </div>
+    </div>
+    <p class="prose">${sc.prose}</p>
+    <div class="objective-line">${sc.objective}</div>
+  `;
+  theater.appendChild(wrap);
+  theater.scrollTop = theater.scrollHeight;
+}
+
+/* 核心：四拍演出（落子 → 骰盘滚停与朱砂落印 → 后果与凭据入袋 → 下一幕切景） */
+async function executeWujinChoice(choice) {
+  if (state.animating) return;
+  state.animating = true;
+  state.expandedChoice = null;
+  state.composing = false;
+  SFX.tap();
+
+  const dock = document.getElementById('dock');
+  const theater = document.getElementById('theater');
+  const stage = document.getElementById('playStage');
+  stage.classList.remove('compact');
+  dock.classList.add('hidden-for-beat');
+
+  // 旧正文降权淡化，保留历史回看连续性
+  theater.querySelectorAll('.prose:not(.past)').forEach(el => el.classList.add('past'));
+
+  const res = choice.onExecute();
+  state.history.push({
+    version: state.history.length + 1,
+    label: res.historyLabel,
+    note: res.historyNote,
+    dice: res.diceBadge || null,
+    keyDecision: !!res.keyDecision,
+  });
+
+  // 第 1 拍：玩家行动回响
+  const echoEl = document.createElement('div');
+  echoEl.className = 'player-echo beat-enter';
+  echoEl.textContent = res.echo;
+  theater.appendChild(echoEl);
+
+  const skipEl = document.createElement('div');
+  skipEl.className = 'skip-hint';
+  skipEl.textContent = '轻点画面可跳过演出';
+  if (state.pace !== 'instant') theater.appendChild(skipEl);
+  theater.scrollTop = theater.scrollHeight;
+  await waitBeat(200);
+
+  // 第 2 拍：实感骰盘滚停 + 印章落款
+  if (res.dice) {
+    await playDiceAnimation(theater, res.dice);
+    renderTokenRack();
+  }
+
+  // 第 3 拍：后果与凭据获得条
+  const resP = document.createElement('p');
+  resP.className = 'prose beat-enter';
+  resP.textContent = res.resultProse;
+  theater.appendChild(resP);
+
+  if (res.gain) {
+    SFX.gain();
+    const g = document.createElement('div');
+    g.className = 'gain-toast beat-enter';
+    g.onclick = () => openJournal('evidence');
+    g.innerHTML = `<span style="font-size:18px">${res.gain.icon}</span><div><strong>${res.gain.title}</strong><div style="font-size:12px;color:var(--text2)">${res.gain.note}</div></div>`;
+    theater.appendChild(g);
+  }
+  theater.scrollTop = theater.scrollHeight;
+  await waitBeat(480);
+
+  // 第 4 拍：换景入新幕 + 升起决策台
+  skipEl.remove();
+  state.wujinStep = res.nextStep;
+  const nextSc = WUJIN_SCENES[state.wujinStep];
+  document.getElementById('stagePlace').textContent = nextSc.place;
+  document.getElementById('playArt').innerHTML = renderSceneArt(nextSc.id);
+  document.getElementById('stageActorPortrait').outerHTML = avatarHtml(nextSc.actor, '').replace('<div class="portrait ', '<div id="stageActorPortrait" class="portrait ');
+  document.getElementById('stageActorName').textContent = nextSc.actorName;
+  document.getElementById('stageActorMood').textContent = nextSc.actorMood;
+  renderTokenRack();
+
+  appendCurrentSceneBeat(nextSc);
+  renderWujinDock(nextSc);
+  dock.classList.remove('hidden-for-beat');
+  state.animating = false;
+}
+
+/* 共享实感骰盘演出组件（离线《雾津》+ 联网长篇共用） */
+async function playDiceAnimation(container, dice) {
+  const card = document.createElement('div');
+  card.className = 'dice-stage beat-enter';
+  const passed = dice.highest >= dice.difficulty;
+  const verdictMap = THEME_STAMPS[state.theme] || THEME_STAMPS.ink;
+  const verdictText = verdictMap[dice.grade] || (passed ? verdictMap.success : verdictMap.failure);
+
+  card.innerHTML = `
+    <div class="dice-top">
+      <div class="dice-cubes">
+        ${dice.rolls.map((_, idx) => `<div class="die-cube rolling" data-idx="${idx}">·</div>`).join('')}
+      </div>
+      <div class="verdict-seal ${passed ? 'good' : 'bad'}">${verdictText}</div>
+    </div>
+    <div class="dice-meta">
+      <span>目标 ≥ ${dice.difficulty} · ${dice.diceCount}d${dice.dieSides} 取高</span>
+      <button onclick="event.stopPropagation();showToast('已持久化真实骰点 [${dice.rolls.join(', ')}]，绝不重掷')">核验骰式</button>
+    </div>
+  `;
+  container.appendChild(card);
+  container.scrollTop = container.scrollHeight;
+
+  const cubes = card.querySelectorAll('.die-cube');
+  const seal = card.querySelector('.verdict-seal');
+
+  if (state.pace === 'instant') {
+    cubes.forEach((c, i) => {
+      c.classList.remove('rolling');
+      c.textContent = dice.rolls[i];
+      c.classList.add(dice.rolls[i] === dice.highest && i === dice.rolls.indexOf(dice.highest) ? 'kept' : 'dim');
+    });
+    seal.classList.add('stamped');
+    return;
+  }
+
+  const spins = state.pace === 'crisp' ? 4 : 7;
+  for (let s = 0; s < spins; s++) {
+    SFX.rollTick(s);
+    cubes.forEach(c => { c.textContent = 1 + Math.floor(Math.random() * dice.dieSides); });
+    await waitBeat(85);
+  }
+  const keptIdx = dice.rolls.indexOf(dice.highest);
+  cubes.forEach((c, i) => {
+    c.classList.remove('rolling');
+    c.textContent = dice.rolls[i];
+    c.classList.add(i === keptIdx ? 'kept' : 'dim');
+  });
+  await waitBeat(120);
+  seal.classList.add('stamped');
+  if (passed) SFX.success(); else SFX.fail();
+  await waitBeat(340);
+}
+
+/* 底部固定拇指决策台渲染 */
+let showExtraChoices = false;
+function renderWujinDock(sc) {
+  const dock = document.getElementById('dock');
+  if (sc.isEnding) {
+    dock.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn primary" onclick="openJournal('review', ${state.history.length})">回看桥头送药的决定</button>
+        <div class="dock-bottom">
+          <button class="mini-pill" style="flex:1" onclick="startWujin('${state.role === 'clerk' ? 'pilot' : 'clerk'}', 0)">换成${state.role === 'clerk' ? '渡工' : '账房'}再来</button>
+          <button class="mini-pill" onclick="openJournal('review')">完整因果轴</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (state.composing) {
+    const match = findLocalMatch(sc, state.draftText);
+    dock.innerHTML = `
+      <div class="composer-box beat-enter">
+        ${match ? `
+          <div class="composer-match">
+            <span>匹配办法：<strong>${match.title}</strong></span>
+            <button class="btn primary" style="min-height:34px;flex:0;padding:0 12px;font-size:12.5px" onclick="selectFromDraft('${match.id}')">看风险</button>
+          </div>` : state.draftText.trim() ? `
+          <div class="composer-match"><span>未匹配到当前可行办法，可换种说法或看眼前选项。</span></div>` : ''}
+        <textarea id="draftInput" placeholder="用自己的话说出你的打算（如：查票根 / 保密 / 联署）…" oninput="onDraftInput(this.value)">${state.draftText}</textarea>
+        <div class="preview-actions">
+          <button class="btn" onclick="toggleCompose(false)">先不写了</button>
+          <button class="btn primary" onclick="if(!document.getElementById('draftInput').value.trim())showToast('先写下你的打算');else showToast('离线只在本机匹配可行办法，不会误提交')">查找办法</button>
+        </div>
+      </div>`;
+    setTimeout(() => document.getElementById('draftInput')?.focus(), 40);
+    return;
+  }
+
+  const primaryChoices = sc.choices.filter(c => !c.extra);
+  const extraChoices = sc.choices.filter(c => c.extra);
+  const visible = showExtraChoices ? sc.choices : primaryChoices;
+
+  dock.innerHTML = visible.map(c => {
+    const isExp = state.expandedChoice === c.id;
+    const isDim = state.expandedChoice && !isExp;
+    return `
+      <div class="choice-card ${isExp ? 'expanded' : ''} ${isDim ? 'dimmed' : ''}">
+        <button class="choice-head" onclick="onTapChoice('${c.id}')">
+          <div class="choice-top">
+            <span class="choice-title">${c.title}</span>
+            <span class="choice-tags">${(c.tags || []).map(t => `<span class="ctag ${t.cls}">${t.text}</span>`).join('')}</span>
+          </div>
+          <span class="choice-cost">${c.cost}</span>
+        </button>
+        ${isExp ? `
+          <div class="preview-pane">
+            <div class="prob-row"><span>${c.prob === 100 ? '确定生效' : `成功机会 ${c.prob}%`}</span><span>${c.formula}</span></div>
+            <div class="prob-bar"><div class="prob-fill" style="width:${c.prob}%"></div></div>
+            <div class="preview-warn">${c.warn}</div>
+            <div class="preview-actions">
+              <button class="btn" onclick="collapsePreview()">先不动</button>
+              <button class="btn primary ${c.holdable ? 'hold-btn' : ''}" id="confirmChoiceBtn"
+                onpointerdown="startHoldConfirm(event, '${c.id}', ${!!c.holdable})"
+                onpointerup="endHoldConfirm(event, '${c.id}', ${!!c.holdable})"
+                onpointerleave="cancelHoldConfirm()">
+                <span class="hold-fill"></span>
+                <span>${c.confirmLabel}${c.holdable ? '（点按 / 长按蓄力）' : ''}</span>
+              </button>
+            </div>
+          </div>` : ''}
+      </div>`;
+  }).join('') + `
+    <div class="dock-bottom">
+      ${extraChoices.length ? `<button class="mini-pill" onclick="showExtraChoices=!showExtraChoices;renderWujinDock(WUJIN_SCENES[state.wujinStep])">${showExtraChoices ? '收起' : `更多办法 · ${extraChoices.length}`}</button>` : ''}
+      <button class="write-capsule" onclick="toggleCompose(true)"><span>✎ 亲自开口或写下打算…</span><span>本机匹配</span></button>
+    </div>`;
+}
+
+function onTapChoice(choiceId) {
+  const sc = WUJIN_SCENES[state.wujinStep];
+  const c = sc.choices.find(x => x.id === choiceId);
+  if (!c) return;
+  SFX.tap();
+  if (state.expandedChoice === choiceId) {
+    collapsePreview();
+    return;
+  }
+  if (c.mode === 'preview' || state.expandedChoice) {
+    state.expandedChoice = choiceId;
+    document.getElementById('playStage').classList.add('compact');
+    renderWujinDock(sc);
+    return;
+  }
+  executeWujinChoice(c);
+}
+
+function collapsePreview() {
+  SFX.tap();
+  state.expandedChoice = null;
+  document.getElementById('playStage').classList.remove('compact');
+  renderWujinDock(WUJIN_SCENES[state.wujinStep]);
+}
+
+let holdTimer = null, holdFired = false;
+function startHoldConfirm(e, choiceId, holdable) {
+  holdFired = false;
+  if (!holdable) return;
+  const btn = document.getElementById('confirmChoiceBtn');
+  btn?.classList.add('charging');
+  holdTimer = setTimeout(() => {
+    holdFired = true;
+    btn?.classList.remove('charging');
+    const c = WUJIN_SCENES[state.wujinStep].choices.find(x => x.id === choiceId);
+    if (c) executeWujinChoice(c);
+  }, 450);
+}
+function endHoldConfirm(e, choiceId, holdable) {
+  clearTimeout(holdTimer);
+  document.getElementById('confirmChoiceBtn')?.classList.remove('charging');
+  if (!holdFired) {
+    const c = WUJIN_SCENES[state.wujinStep].choices.find(x => x.id === choiceId);
+    if (c) executeWujinChoice(c);
+  }
+}
+function cancelHoldConfirm() {
+  clearTimeout(holdTimer);
+  document.getElementById('confirmChoiceBtn')?.classList.remove('charging');
+}
+
+function toggleCompose(open) {
+  SFX.tap();
+  state.composing = open;
+  state.expandedChoice = null;
+  if (open) document.getElementById('playStage').classList.add('compact');
+  else document.getElementById('playStage').classList.remove('compact');
+  renderWujinDock(WUJIN_SCENES[state.wujinStep]);
+}
+function findLocalMatch(sc, text) {
+  const t = text.trim();
+  if (!t || t.includes('能不能') || t.includes('不公开')) return null;
+  return sc.choices.find(c =>
+    (t.includes('保密') && c.id === 'pledge') ||
+    (t.includes('查') && c.id === 'inspect') ||
+    (t.includes('具结') && c.id === 'sign') ||
+    (t.includes('联署') && c.id === 'petition') ||
+    (t.includes('印房') && c.id === 'go-print') ||
+    (t.includes('送药') && c.id === 'go-boat')
+  );
+}
+function onDraftInput(v) {
+  state.draftText = v;
+  const sc = WUJIN_SCENES[state.wujinStep];
+  const box = document.querySelector('.composer-box');
+  if (!box) return;
+  const match = findLocalMatch(sc, v);
+  const old = box.querySelector('.composer-match');
+  if (old) old.remove();
+  if (match || v.trim()) {
+    const div = document.createElement('div');
+    div.className = 'composer-match';
+    div.innerHTML = match
+      ? `<span>匹配办法：<strong>${match.title}</strong></span><button class="btn primary" style="min-height:34px;flex:0;padding:0 12px;font-size:12.5px" onclick="selectFromDraft('${match.id}')">看风险</button>`
+      : `<span>${v.includes('能不能') ? '疑问或否定句不会自动提交，请从眼下可行办法中选择。' : '未匹配到当前可行办法，可换种说法。'}</span>`;
+    box.prepend(div);
+  }
+}
+function selectFromDraft(choiceId) {
+  state.composing = false;
+  showExtraChoices = true;
+  state.expandedChoice = choiceId;
+  renderWujinDock(WUJIN_SCENES[state.wujinStep]);
+}
+
+/* =====================================================================
+   联网长篇（落骰先行吃掉延迟 + 流式墨迹） & 可直点战局沙盘
+   ===================================================================== */
+function openOnlineDemo(enterCombat = false) {
+  SFX.tap();
+  state.mode = enterCombat ? 'combat' : 'online';
+  state.combat = INITIAL_COMBAT();
+  state.clues = [
+    { id: 'lamp', icon: '🏮', name: '青铜防风灯', desc: '照亮雾中暗哨，避免夜间察觉惩罚。' },
+    { id: 'token', icon: '🪪', name: '漕帮腰牌', desc: '或许能唬住码头上的低阶巡哨。' },
+  ];
+  document.getElementById('clueCount').textContent = state.clues.length;
+  document.getElementById('modeSwitchBtn').style.display = 'inline-flex';
+  showView('view-play');
+
+  const stage = document.getElementById('playStage');
+  stage.classList.remove('compact');
+  document.getElementById('playArt').innerHTML = renderSceneArt('errand');
+
+  if (enterCombat) {
+    renderCombatMode(true);
+  } else {
+    renderOnlineStoryMode();
+  }
+}
+
+function toggleCombatIfOnline() {
+  SFX.tap();
+  if (state.mode === 'combat') {
+    state.mode = 'online';
+    renderOnlineStoryMode();
+  } else {
+    state.mode = 'combat';
+    renderCombatMode(true);
+  }
+}
+
+function renderOnlineStoryMode() {
+  const stage = document.getElementById('playStage');
+  stage.classList.remove('combat-mode');
+  document.getElementById('stageNarrativeHud').style.display = 'flex';
+  document.getElementById('stageCombatHud').style.display = 'none';
+  document.getElementById('stagePlace').textContent = '青冥夜渡 · 南岸货栈';
+  document.getElementById('stageActorPortrait').outerHTML = avatarHtml('ally', '').replace('<div class="portrait ', '<div id="stageActorPortrait" class="portrait ');
+  document.getElementById('stageActorName').textContent = '柳青 · 同行者';
+  document.getElementById('stageActorMood').textContent = '压低声音盯着雨棚下的巡哨';
+  document.getElementById('modeSwitchBtn').textContent = '⚔️';
+  renderTokenRack();
+
+  const theater = document.getElementById('theater');
+  theater.innerHTML = `
+    <p class="prose past">先前你借着雨声摸上南岸货栈，却见巡江哨手已守在跳板口，货栈顶上还伏着一名黑衣刀客。</p>
+    <div class="speech-card beat-enter">
+      ${avatarHtml('ally', 'sm')}
+      <div class="speech-body">
+        <div class="speech-speaker">柳青</div>
+        <div class="speech-text">「硬闯跳板太吃亏。要不趁雷声响起，你先抢上货栈高台压住那刀客？」</div>
+      </div>
+    </div>
+    <div class="objective-line">下一手打算怎么破局？</div>
+  `;
+
+  document.getElementById('dock').innerHTML = `
+    <div class="choice-card">
+      <button class="choice-head" onclick="runOnlineStreamingTurn('借着雨幕悄声抢占货栈高台')">
+        <div class="choice-top">
+          <span class="choice-title">借雨幕潜行抢占高台</span>
+          <span class="choice-tags"><span class="ctag risk">🎲 身法检定</span><span class="ctag">联网推演</span></span>
+        </div>
+        <span class="choice-cost">体验「本地 RollRecord 落库先演骰盘 → 流式墨迹叙事」无缝吃掉模型延迟。</span>
+      </button>
+    </div>
+    <div class="choice-card">
+      <button class="choice-head" onclick="toggleCombatIfOnline()">
+        <div class="choice-top">
+          <span class="choice-title">拔刃破阵 · 切入战局沙盘</span>
+          <span class="choice-tags"><span class="ctag warn">⚔️ 遭遇战</span></span>
+        </div>
+        <span class="choice-cost">顶舞台无缝切换为可直点选敌、点地块移动的紧凑战局沙盘。</span>
+      </button>
+    </div>
+    <div class="dock-bottom">
+      <button class="write-capsule" onclick="runOnlineStreamingTurn('亮出漕帮腰牌，诈称奉命连夜清点暗货')"><span>✎ 联网自由行动：亮腰牌诈称清点…</span><span>点按试演</span></button>
+    </div>
+  `;
+}
+
+async function runOnlineStreamingTurn(intent) {
+  if (state.animating) return;
+  state.animating = true;
+  SFX.tap();
+  const theater = document.getElementById('theater');
+  const dock = document.getElementById('dock');
+  dock.classList.add('hidden-for-beat');
+
+  // Stage 1: planning (0ms 落下行动 + 呼吸态)
+  const echo = document.createElement('div');
+  echo.className = 'player-echo beat-enter';
+  echo.textContent = intent;
+  theater.appendChild(echo);
+
+  const thinking = document.createElement('div');
+  thinking.className = 'skip-hint';
+  thinking.textContent = THEME_WAIT_COPY[state.theme] || THEME_WAIT_COPY.ink;
+  theater.appendChild(thinking);
+  theater.scrollTop = theater.scrollHeight;
+  await waitBeat(420);
+
+  // Stage 2: roll_committed (骰盘先播，吃掉 LLM TTFT！)
+  thinking.textContent = 'RollRecord 已落库 · 骰盘先行揭晓（后台正在流式生成叙事）';
+  await playDiceAnimation(theater, { rolls: [6, 5], highest: 6, difficulty: 4, diceCount: 2, dieSides: 6, grade: 'full_success' });
+
+  // Stage 3: narrative_delta (流式墨迹柔显)
+  thinking.remove();
+  const fullText = '一声沉雷恰好滚过江面。你足尖点过湿滑的木桩，衣袂几乎未带起水花，已悄无声息翻上货栈屋脊。黑衣刀客猛然回首时，你的刀柄已横在他肩后三寸——高台易主，跳板口的哨手一时进退两难。';
+  const p = document.createElement('p');
+  p.className = 'prose beat-enter';
+  theater.appendChild(p);
+
+  if (state.pace === 'instant') {
+    p.textContent = fullText;
+  } else {
+    let idx = 0;
+    const step = state.pace === 'crisp' ? 6 : 3;
+    while (idx < fullText.length) {
+      idx = Math.min(fullText.length, idx + step);
+      p.innerHTML = fullText.slice(0, idx) + '<span class="stream-cursor"></span>';
+      theater.scrollTop = theater.scrollHeight;
+      await waitBeat(38);
+    }
+    p.textContent = fullText;
+  }
+
+  dock.classList.remove('hidden-for-beat');
+  state.animating = false;
+}
+
+/* 战局沙盘渲染与直接操纵 */
+function renderCombatMode(resetLog = false) {
+  const stage = document.getElementById('playStage');
+  stage.classList.add('combat-mode');
+  stage.classList.remove('compact');
+  document.getElementById('stageNarrativeHud').style.display = 'none';
+  document.getElementById('stageCombatHud').style.display = 'flex';
+  document.getElementById('stagePlace').textContent = `冲突 · 第 ${state.combat.round} 轮`;
+  document.getElementById('modeSwitchBtn').textContent = '📖';
+
+  renderBattleBoard();
+  renderCombatDock();
+
+  if (resetLog) {
+    const theater = document.getElementById('theater');
+    theater.innerHTML = `
+      <div class="gain-toast beat-enter"><span>⚔️</span><div><strong>战局已展开</strong><div style="font-size:12px;color:var(--text2)">点顶舞台敌方棋子可切换锁定目标，点虚线相邻区域可直接移动。</div></div></div>
+    `;
+  }
+}
+
+function renderBattleBoard() {
+  const c = state.combat;
+  const player = c.actors.find(a => a.id === 'player');
+  const pZone = c.zones.find(z => z.id === player.zone);
+
+  document.getElementById('initRail').innerHTML = c.actors.map(a => `
+    <div class="init-chip ${c.currentActorId === a.id ? 'turn' : ''}">
+      <span class="init-dot ${a.side}">${a.name[0]}</span>
+      <span>${a.name}${a.id === 'player' ? '（你）' : ''}</span>
+    </div>`).join('');
+
+  document.getElementById('zonesRow').innerHTML = c.zones.map(z => {
+    const units = c.actors.filter(a => a.zone === z.id && a.hp > 0);
+    const reachable = pZone && pZone.exits.includes(z.id) && !player.moved;
+    return `
+      <div class="zone-slot ${reachable ? 'reachable' : ''}" onclick="${reachable ? `movePlayerTo('${z.id}')` : ''}">
+        <div class="zone-title">
+          <span>${z.name}</span>
+          <span>${reachable ? '可移→' : ''}</span>
+        </div>
+        ${units.map(u => `
+          <div class="token-unit ${u.side} ${c.lockedEnemyId === u.id ? 'locked' : ''}" id="unit-${u.id}"
+            onclick="event.stopPropagation();onTapUnit('${u.id}')">
+            <div class="unit-head">
+              <span>${c.lockedEnemyId === u.id ? '◎ ' : ''}${u.name}</span>
+              <span style="font-variant-numeric:tabular-nums">${u.hp}</span>
+            </div>
+            <div class="unit-hp"><i style="width:${Math.max(0, (u.hp / u.maxHp) * 100)}%"></i></div>
+          </div>`).join('')}
+      </div>`;
+  }).join('');
+}
+
+function onTapUnit(unitId) {
+  const u = state.combat.actors.find(a => a.id === unitId);
+  if (!u) return;
+  SFX.tap();
+  if (u.side === 'enemy') {
+    state.combat.lockedEnemyId = u.id;
+    renderBattleBoard();
+    renderCombatDock();
+    showToast(`已锁定目标：${u.name}（${state.combat.zones.find(z => z.id === u.zone)?.name}）`);
+  } else {
+    openJournal('people');
+  }
+}
+
+function movePlayerTo(zoneId) {
+  if (state.animating) return;
+  SFX.tap();
+  const p = state.combat.actors.find(a => a.id === 'player');
+  const zName = state.combat.zones.find(z => z.id === zoneId)?.name;
+  p.zone = zoneId;
+  p.moved = true;
+  renderBattleBoard();
+  const theater = document.getElementById('theater');
+  const pEl = document.createElement('p');
+  pEl.className = 'prose beat-enter';
+  pEl.textContent = `你一个纵步跃至【${zName}】，抢占了有利身位（已用本轮移动）。`;
+  theater.appendChild(pEl);
+  theater.scrollTop = theater.scrollHeight;
+}
+
+function renderCombatDock() {
+  const target = state.combat.actors.find(a => a.id === state.combat.lockedEnemyId && a.hp > 0)
+    || state.combat.actors.find(a => a.side === 'enemy' && a.hp > 0);
+  if (target) state.combat.lockedEnemyId = target.id;
+  document.getElementById('dock').innerHTML = `
+    <div class="tactic-grid">
+      <button class="btn primary" onclick="combatAttack()" ${!target ? 'disabled' : ''}>⚔️ 攻击 ${target ? target.name : '无目标'}</button>
+      <button class="btn" onclick="showToast('柳青气血稳健，暂无需援救')">🛡 援救同伴</button>
+      <button class="btn" onclick="combatPass()">👁 戒备守势</button>
+      <button class="btn" onclick="toggleCombatIfOnline()">🏃 撤出冲突</button>
+    </div>
+    <div class="dock-bottom">
+      <button class="write-capsule" onclick="combatAttack('踢翻油灯泼向对手脚下')"><span>✎ 写下创意战术（如踢翻油灯）…</span><span>自由裁定</span></button>
+    </div>`;
+}
+
+async function combatAttack(customText) {
+  if (state.animating) return;
+  const target = state.combat.actors.find(a => a.id === state.combat.lockedEnemyId && a.hp > 0);
+  if (!target) { showToast('场上敌手已尽数击溃！'); return; }
+  state.animating = true;
+  SFX.tap();
+
+  const theater = document.getElementById('theater');
+  const echo = document.createElement('div');
+  echo.className = 'player-echo beat-enter';
+  echo.textContent = customText || `挥刃攻向 ${target.name}`;
+  theater.appendChild(echo);
+
+  await playDiceAnimation(theater, { rolls: [5, 4], highest: 5, difficulty: 3, diceCount: 2, dieSides: 6, grade: 'success' });
+
+  // 受击震动 + 飘字
+  SFX.hit();
+  const dmg = 6;
+  target.hp = Math.max(0, target.hp - dmg);
+  const unitEl = document.getElementById(`unit-${target.id}`);
+  if (unitEl) {
+    unitEl.classList.add('hit');
+    const flo = document.createElement('span');
+    flo.className = 'dmg-float';
+    flo.textContent = `-${dmg}`;
+    unitEl.appendChild(flo);
+  }
+  await waitBeat(480);
+
+  const p = document.createElement('p');
+  p.className = 'prose beat-enter';
+  p.textContent = target.hp === 0
+    ? `锋芒掠过，${target.name}失手退入雨幕，彻底失去战力！`
+    : `刀势逼退${target.name}（气血 -${dmg}，余 ${target.hp}/${target.maxHp}）。敌方随即反手还击！`;
+  theater.appendChild(p);
+  theater.scrollTop = theater.scrollHeight;
+
+  state.combat.round += 1;
+  state.combat.actors.forEach(a => { a.moved = false; });
+  renderCombatMode(false);
+  state.animating = false;
+}
+
+function combatPass() {
+  SFX.tap();
+  state.combat.round += 1;
+  state.combat.actors.forEach(a => { a.moved = false; });
+  renderCombatMode(false);
+  showToast('进入戒备姿态，已推进至下一轮');
+}
+
+/* =====================================================================
+   半屏手账抽屉 & 因果分叉时间线
+   ===================================================================== */
+function openJournal(tab = 'evidence', focusVersion = null) {
+  SFX.tap();
+  state.journalTab = tab;
+  state.journalFocus = focusVersion;
+  document.getElementById('journalBackdrop').classList.add('open');
+  renderJournal();
+}
+function closeJournal() {
+  SFX.tap();
+  document.getElementById('journalBackdrop').classList.remove('open');
+}
+
+function renderJournal() {
+  document.querySelectorAll('#journalTabs button').forEach(b => {
+    b.classList.toggle('active', b.dataset.jtab === state.journalTab);
+    b.onclick = () => { SFX.tap(); state.journalTab = b.dataset.jtab; renderJournal(); };
+  });
+
+  const body = document.getElementById('journalBody');
+  if (state.journalTab === 'evidence') {
+    if (!state.clues.length) {
+      body.innerHTML = `<p class="prose" style="color:var(--text2)">行囊里还是空的。继续眼前对话，拿到凭据后会收在这里。</p>`;
+      return;
+    }
+    body.innerHTML = `
+      <p style="font-size:12.5px;color:var(--text2)">点选凭据查看用途或组合试探；手记内只看，绝不会偷偷消耗机会。</p>
+      <div class="item-grid">
+        ${state.clues.map(c => {
+          const sel = state.pickedClues.includes(c.id);
+          return `
+            <button class="clue-card ${sel ? 'selected' : ''}" onclick="toggleCluePick('${c.id}')">
+              <span class="clue-icon">${c.icon}</span>
+              <span class="clue-name">${sel ? '✓ ' : ''}${c.name}</span>
+              <span class="clue-desc">${c.desc}</span>
+            </button>`;
+        }).join('')}
+      </div>
+      ${state.pickedClues.length ? `<button class="btn primary" onclick="closeJournal();showToast('已将所选凭据带回决策台预览')">拿它回到眼前看办法</button>` : ''}
+    `;
+  } else if (state.journalTab === 'review') {
+    const list = state.history.length ? state.history : [
+      { version: 1, label: '票口 · 答应为阿苇保密', note: '得私印 · 守约中', dice: null },
+      { version: 2, label: '票柜 · 查验票根底账', note: '2d6 取高 5（成功）· 得重号实据', dice: '🎲 5 成功' },
+      { version: 3, label: '桥头 · 托阿苇去印房递状', note: '促成密核补票 · 错过送药快艇', keyDecision: true },
+    ];
+    body.innerHTML = `
+      <p style="font-size:12.5px;color:var(--text2)">从任意节点前另开一条路，原结局与已落库骰点均完整保留。</p>
+      <div class="timeline">
+        ${list.map((h, i) => `
+          <div class="tl-item ${(state.journalFocus === h.version || h.keyDecision) ? 'highlight' : ''}">
+            <div class="tl-rail">
+              <div class="tl-dot"></div>
+              ${i < list.length - 1 ? '<div class="tl-line"></div>' : ''}
+            </div>
+            <div class="tl-card">
+              <div class="tl-head">
+                <span class="tl-title">${h.label}</span>
+                ${h.dice ? `<span class="ctag risk">${h.dice}</span>` : ''}
+              </div>
+              <p style="font-size:12.5px;color:var(--onRaised2)">${h.note}</p>
+              <button class="mini-pill" style="height:36px;align-self:flex-start;margin-top:2px" onclick="forkAt(${h.version - 1})">
+                ⑂ 从此次抉择前另走一条路
+              </button>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  } else if (state.journalTab === 'people') {
+    body.innerHTML = `
+      <div class="role-card" style="cursor:default">
+        ${avatarHtml(state.role, 'lg')}
+        <div class="role-info">
+          <div class="role-name"><span>${state.role === 'clerk' ? '账房' : '渡工'}</span><span class="ctag risk">当前身份</span></div>
+          <p class="role-desc">${state.role === 'clerk' ? '职权：可具结调账；代价：明早追责出庭。' : '职权：可顶夜班上船；留有同行后手。'}</p>
+        </div>
+      </div>
+      <div class="choice-card" style="padding:12px 14px">
+        <div class="choice-title" style="margin-bottom:4px">当前誓约</div>
+        <div class="choice-cost">${state.pledged ? '已答应替阿苇保密：若公开交出她的证词将会失信。' : '尚未立下保密之约。'}</div>
+      </div>`;
+  } else {
+    const sc = WUJIN_SCENES[Math.min(state.wujinStep, WUJIN_SCENES.length - 1)];
+    body.innerHTML = `
+      <div class="choice-card" style="padding:13px 14px;display:flex;flex-direction:column;gap:6px">
+        <div class="tl-branch">${sc.place}</div>
+        <div class="choice-title">${sc.objective}</div>
+        <div class="choice-cost">封簿前剩余受理号：${state.ticketsLeft} 个 · 已完成 ${state.history.length} 次关键抉择</div>
+      </div>`;
+  }
+}
+
+function toggleCluePick(id) {
+  SFX.tap();
+  if (state.pickedClues.includes(id)) state.pickedClues = state.pickedClues.filter(x => x !== id);
+  else state.pickedClues.push(id);
+  renderJournal();
+}
+
+function forkAt(stepIdx) {
+  closeJournal();
+  const targetStep = Math.max(0, Math.min(2, stepIdx));
+  startWujin(state.role, targetStep);
+  showToast('已另起一条新路线，原结局仍保留在「所有进度」中');
+}
+
+/* =====================================================================
+   滚动联动：回看旧文自动收缩顶舞台 & 折叠决策台
+   ===================================================================== */
+const theaterEl = document.getElementById('theater');
+theaterEl.addEventListener('scroll', () => {
+  const distBottom = theaterEl.scrollHeight - (theaterEl.scrollTop + theaterEl.clientHeight);
+  const readingOld = distBottom > 120 && theaterEl.scrollHeight > theaterEl.clientHeight + 140;
+  document.getElementById('backCurrentBar').classList.toggle('show', readingOld);
+  if (state.mode !== 'combat') {
+    document.getElementById('playStage').classList.toggle('compact', readingOld || !!state.expandedChoice || state.composing);
+  }
+});
+
+function scrollTheaterBottom() {
+  SFX.tap();
+  theaterEl.scrollTop = theaterEl.scrollHeight;
+}
+
+/* =====================================================================
+   左侧控制台绑定
+   ===================================================================== */
+document.querySelectorAll('#themeSeg button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#themeSeg button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.theme = b.dataset.theme;
+    SFX.tap();
+    document.getElementById('phone').dataset.theme = state.theme;
+    document.getElementById('lobbyArt').innerHTML = renderSceneArt('ticket');
+    // 同步切换所有可见头像到当前主题的风格化资源池
+    document.querySelectorAll('.portrait[data-avatar-key] img').forEach(img => {
+      const k = img.parentNode.getAttribute('data-avatar-key');
+      if (k) img.src = avatarSrcFor(k);
+    });
+    const lobbyImgs = document.querySelectorAll('#view-lobby .role-card img');
+    if (lobbyImgs[0]) lobbyImgs[0].src = avatarSrcFor('clerk');
+    if (lobbyImgs[1]) lobbyImgs[1].src = avatarSrcFor('pilot');
+    if (state.mode === 'wujin') {
+      document.getElementById('playArt').innerHTML = renderSceneArt(WUJIN_SCENES[state.wujinStep].id);
+      renderTokenRack();
+    }
+    if (state.mode === 'online' || state.mode === 'combat') {
+      document.getElementById('playArt').innerHTML = renderSceneArt('errand');
+      if (state.mode === 'combat') renderBattleBoard();
+    }
+    const labelMap = { ink: '中国古典 · 墨', fantasy: '欧洲奇幻 · 烛', manga: '日本漫画 · 漫', scifi: '未来科技 · 梭' };
+    showToast(`已切换主题：${labelMap[state.theme]}（质感、头像与音色已同步）`);
+  };
+});
+
+document.querySelectorAll('#paceSeg button').forEach(b => {
+  b.onclick = () => {
+    SFX.tap();
+    document.querySelectorAll('#paceSeg button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    state.pace = b.dataset.pace;
+    showToast(`演出节奏已切为：${b.textContent}`);
+  };
+});
+
+document.querySelectorAll('#soundSeg button').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('#soundSeg button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    const on = b.dataset.sound === 'on';
+    SFX.setEnabled(on);
+    if (on) SFX.tap();
+  };
+});
+
+// 初始化
+document.getElementById('lobbyArt').innerHTML = renderSceneArt('ticket');
+startParticles();
+</script>
+</body>
+</html>

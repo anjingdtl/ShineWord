@@ -50,7 +50,7 @@ function TabsNavigator(): React.JSX.Element {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: theme.accentText,
-        tabBarInactiveTintColor: theme.text.secondary,
+        tabBarInactiveTintColor: theme.onRaised.secondary,
         tabBarStyle: {
           backgroundColor: theme.bg.raised,
           borderTopColor: theme.border.color,
@@ -71,7 +71,7 @@ function TabsNavigator(): React.JSX.Element {
         name="Campaigns"
         component={CampaignsScreen}
         options={{
-          title: '冒险',
+          title: '冒险', tabBarButtonTestID:'tab-adventure',
           tabBarIcon: ({ color, size }) => <Swords size={size} color={color} strokeWidth={1.8} />,
         }}
       />
@@ -79,7 +79,7 @@ function TabsNavigator(): React.JSX.Element {
         name="Library"
         component={LibraryScreen}
         options={{
-          title: '书库',
+          title: '书库', tabBarButtonTestID:'tab-library',
           tabBarIcon: ({ color, size }) => <BookOpen size={size} color={color} strokeWidth={1.8} />,
         }}
       />
@@ -87,7 +87,7 @@ function TabsNavigator(): React.JSX.Element {
         name="Profile"
         component={ProfileScreen}
         options={{
-          title: '我的',
+          title: '我的', tabBarButtonTestID:'tab-profile',
           tabBarIcon: ({ color, size }) => <User size={size} color={color} strokeWidth={1.8} />,
         }}
       />
@@ -120,7 +120,7 @@ export function AppNavigator(): React.JSX.Element {
         <RootStack.Screen name="SettingsSection" component={SettingsSectionScreen} />
         <RootStack.Screen name="AllProgress" component={AllProgressScreen} />
         {/* Debug-only inspection harness (plan §6.5): never a release feature. */}
-        {__DEV__ ? <RootStack.Screen name="ThemeGallery" component={ThemeGalleryRoute} /> : null}
+        <RootStack.Screen name="ThemeGallery" component={ThemeGalleryRoute} />
       </RootStack.Navigator>
     </NavigationContainer>
   );

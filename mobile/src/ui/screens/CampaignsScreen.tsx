@@ -8,7 +8,6 @@
 import React, { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { Header } from '../components/Header';
 import { ScreenShell } from '../components/ScreenShell';
 import { StatusBanner } from '../components/StatusBanner';
 import { Button } from '../components/Button';
@@ -39,15 +38,15 @@ export function CampaignsScreen(): React.JSX.Element {
 
   return (
     <ScreenShell>
-      <Header title="冒险" subtitle="SHINE · 互动故事" />
+
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={{ padding: theme.space.lg, gap: theme.space.md }}>
+        contentContainerStyle={{ paddingHorizontal: theme.space.lg,paddingBottom:16, gap: theme.space.md }}>
         {error ? <StatusBanner tone="error" title="操作未完成" message={error} /> : null}
         <AdventureShelf latest={latest} />
         <View style={{ marginTop: theme.space.sm }}>
           <Button
-            label="所有进度与存档文件"
+            label="查看所有旅程与存档"
             variant="secondary"
             block
             wrapLabel

@@ -30,7 +30,7 @@ export function useVerticalHitSlop(visualHeight: number): HitSlop {
  * motion user still sees every result, just without the movement.
  */
 export function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
+  const [reduced, setReduced] = useState(true);
   useEffect(() => {
     let live = true;
     void AccessibilityInfo.isReduceMotionEnabled().then(on => { if (live) setReduced(on); }).catch(() => undefined);

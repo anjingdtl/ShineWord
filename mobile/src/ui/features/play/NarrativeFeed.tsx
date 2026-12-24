@@ -21,6 +21,10 @@ const NEAR_BOTTOM = 48;
 
 export function NarrativeFeed(props: {
   turns: TurnView[];
+  freshTurnId?: string | null;
+  skipReveal?: boolean;
+  onReview?:(review:boolean)=>void;
+  jump?: number;
   goal: string;
   /** True while a turn is being settled; shown without clearing the list. */
   busy: boolean;
@@ -45,8 +49,11 @@ export function NarrativeFeed(props: {
   const onScroll = useCallback((event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
     const distance = contentSize.height - (contentOffset.y + layoutMeasurement.height);
-    if (readerScrolling.current) nearBottom.current = distance <= NEAR_BOTTOM;
-  }, []);
+    if (readerScrolling.current) {
+      nearBottom.current = distance <= NEAR_BOTTOM;
+      props.onReview?.(!nearBottom.current);
+    }
+  }, [props.onReview]);
 
   const followLatest = useCallback(() => {
     // Content-size/layout callbacks run after native measurement. Keyboard
@@ -54,7 +61,7 @@ export function NarrativeFeed(props: {
     if (followTimer.current) clearTimeout(followTimer.current);
     if (settleTimer.current) clearTimeout(settleTimer.current);
     followTimer.current = setTimeout(() => {
-      if (readerScrolling.current) return;
+      if (readerScrolling.current||!nearBottom.current) return;
       if (pinEnd) {
         listRef.current?.scrollToEnd({ animated: false });
         if (keyboardVisible) {
@@ -62,7 +69,7 @@ export function NarrativeFeed(props: {
           // layout pass and stop right at the input field, leaving play-submit
           // just below the viewport. A second pass pins both into view.
           settleTimer.current = setTimeout(() => {
-            if (!readerScrolling.current) listRef.current?.scrollToEnd({ animated: false });
+            if (nearBottom.current && !readerScrolling.current) listRef.current?.scrollToEnd({ animated: false });
           }, 220);
         }
         return;
@@ -74,6 +81,11 @@ export function NarrativeFeed(props: {
     }, 100);
   }, [pinEnd, keyboardVisible, visibleCount]);
 
+  useEffect(()=>{
+    if(!props.jump)return;
+    nearBottom.current=true;
+    listRef.current?.scrollToEnd({animated:false});
+  },[props.jump]);
   useEffect(() => { followLatest(); }, [visibleCount, pinEnd, keyboardVisible, followLatest]);
   useEffect(() => () => {
     if (followTimer.current) clearTimeout(followTimer.current);
@@ -105,7 +117,7 @@ export function NarrativeFeed(props: {
         onScrollToIndexFailed={info => {
           listRef.current?.scrollToOffset({ offset: info.averageItemLength * info.index, animated: false });
           setTimeout(() => {
-            if (!readerScrolling.current && info.index < visibleCount) {
+            if (nearBottom.current && !readerScrolling.current && info.index < visibleCount) {
               listRef.current?.scrollToIndex({ index: info.index, animated: false, viewPosition: 0 });
             }
           }, 50);
@@ -124,7 +136,9 @@ export function NarrativeFeed(props: {
             }
           />
         }
-        renderItem={({ item }) => <TurnCard turn={item} />}
+        renderItem={({ item }) => (
+          <TurnCard turn={item} fresh={item.turnId === props.freshTurnId} skip={props.skipReveal} />
+        )}
         ListFooterComponent={
           <View style={{ gap: theme.space.md }}>
           {props.footer}
@@ -133,9 +147,9 @@ export function NarrativeFeed(props: {
               <Text
                 style={[
                   typeStyle(theme, theme.type.caption),
-                  { color: theme.text.muted, textAlign: 'center' },
+                  { color: theme.text.secondary, textAlign: 'center' },
                 ]}>
-                故事正在展开…
+                {theme.stage.waiting}
               </Text>
             </View>
           ) : null}

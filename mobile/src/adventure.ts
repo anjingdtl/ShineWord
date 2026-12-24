@@ -44,3 +44,16 @@ export async function lastAdventure() {
 export async function readAdventure(at: Coordinates) {
   return (await createLocalSession()).readAuthoredAdventure(at);
 }
+
+// A rewind copies the committed prefix verbatim. The first distinct turn
+// belongs to the new route. No fork metadata is added to the save.
+export async function forkPoints(at: Coordinates) {
+  const {db}=await getDatabaseRuntime();
+  const rows=await db.queryAll<{fork:number}>(`
+    SELECT coalesce(max(p.committed_state_version),0) AS fork
+    FROM branches b LEFT JOIN turns c ON c.branch_id=b.branch_id AND c.status='Committed'
+    LEFT JOIN turns p ON p.branch_id=b.parent_branch_id AND p.turn_id=c.turn_id
+      AND p.committed_state_version=c.committed_state_version AND p.status='Committed'
+    WHERE b.campaign_id=? AND b.parent_branch_id=? GROUP BY b.branch_id`,[at.campaignId,at.branchId]);
+  return rows.map(row=>row.fork);
+}

@@ -1,3 +1,12 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import {DynamicStage} from '../features/story/DynamicStage';
+import {Echo,StoryTheater} from '../features/story/StoryTheater';
+import {ThumbActionDock} from '../features/story/ThumbActionDock';
+import {DiceResult} from '../features/story/DiceResult';
+import {usePerformance} from '../features/harbor/QuayResponse';
+import {EncounterHud} from '../features/play/encounter/EncounterHud';
+import {CombatActions} from '../features/play/encounter/CombatActions';
+import {BackHandler} from 'react-native';
 /**
  * PlayScreen — the online story surface.
  *
@@ -56,6 +65,47 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
     campaignId, branchId, projection: view, turns, intent, setIntent, busy, error, notice, encounter,
     sceneEncounterOptions, submit, partyCall, encounterCall,
   } = controller;
+  const [portraitSlot,setPortrait]=useState<number>();
+  useEffect(()=>{
+    let live=true;
+    void AsyncStorage.getItem('shineword.ui.portrait.'+campaignId).then(v=>{
+      if(live)setPortrait(v&&/^[0-9]$/.test(v)?Number(v):undefined);
+    }).catch(()=>undefined);
+    return ()=>{live=false;};
+  },[campaignId]);
+  const [reviewing,setReviewing]=useState(false);
+  const [jump,setJump]=useState(0);
+  const [preview,setPreview]=useState(false);
+  const [zone,setZone]=useState<string>();
+  const [pawn,setPawn]=useState<string>();
+  const [skipped,setSkipped]=useState(false);
+  const [freshTurnId,setFreshTurnId]=useState<string|null>(null);
+  const seenTurnId=React.useRef<string|null>(null);
+  const hadBeat=React.useRef(false);
+  const {cue,scale}=usePerformance();
+  const beat=controller.pendingBeat;
+  const combat=encounter?.status==='active';
+  const dock=React.useRef<ScrollView>(null);
+  useEffect(()=>{if(controller.hits?.length)cue('hit');},[controller.hits]);
+  useEffect(()=>{setZone(undefined);},[encounter?.stateVersion]);
+  useEffect(()=>{
+    if(beat){hadBeat.current=true;return;}
+    const latestId=turns.at(-1)?.turnId??null;
+    if(hadBeat.current&&latestId&&latestId!==seenTurnId.current){
+      hadBeat.current=false;
+      setFreshTurnId(latestId);
+      setSkipped(false);
+    }else if(!hadBeat.current){
+      setSkipped(false);
+    }
+    seenTurnId.current=latestId;
+  },[beat,turns]);
+  useEffect(()=>{
+    if(!freshTurnId)return;
+    if(!scale||skipped){setFreshTurnId(null);return;}
+    const timer=setTimeout(()=>setFreshTurnId(null),Math.round(1400*scale));
+    return ()=>clearTimeout(timer);
+  },[freshTurnId,scale,skipped]);
   const [infoOpen, setInfoOpen] = useState(false);
   const [infoTab, setInfoTab] = useState<InfoTab>('character');
   const [targetPickerOpen, setTargetPickerOpen] = useState(false);
@@ -67,6 +117,16 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
   const [approval, setApproval] = useState<{ fingerprint: string; message: string } | null>(null);
   const [keyboardVisible, setKeyboardVisible] = useState(Keyboard.isVisible());
   const [editing, setEditing] = useState(false);
+  useEffect(()=>{
+    if(!infoOpen&&!moreOpen&&!zone)return;
+    const back=BackHandler.addEventListener('hardwareBackPress',()=>{
+      if(infoOpen){setInfoOpen(false);setPawn(undefined);}
+      else if(moreOpen)setMoreOpen(false);
+      else setZone(undefined);
+      return true;
+    });
+    return ()=>back.remove();
+  },[infoOpen,moreOpen,zone]);
   const campaignProgress = useCampaignProgress(campaignId, branchId, view?.stateVersion, notice);
   const closeProgress = (): void => {
     Keyboard.dismiss();
@@ -178,6 +238,8 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
 
   const hostiles = encounter?.actors.filter(actor => actor.side === 'hostile' && actor.hp > 0) ?? [];
   const recovery = controller.recovery;
+  const [consent,setConsent]=useState<string[]>([]);
+  useEffect(()=>{setConsent([]);},[recovery]);
   const recoveryLocked = !!recovery && (recovery.frozen || recovery.unknownAttemptIds.length > 0);
   const campaignActionDisabled = !view || !canSubmitCampaignAction(view.campaignStatus);
   const stale = !!latestGuidance && !!view && latestGuidance.decisionPoint.stateVersion !== view.stateVersion;
@@ -186,6 +248,8 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
 
   const actionArea = (
     <PlayActionArea
+      dock={dock} onPreview={setPreview}
+      tactics={combat?<CombatActions controller={controller} zoneId={zone} onCancel={()=>setZone(undefined)} onAttack={attackTarget}/>:null}
       steps={latestGuidance?.steps ?? []}
       allSteps={controller.decision?.steps ?? latestGuidance?.steps ?? []}
       choices={choices}
@@ -204,10 +268,6 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
     />
   );
 
-  // Scroll the progress card and action area with the story on every viewport
-  // size so settled turns and results are never crushed to a sliver (R2-4),
-  // while keeping PlayActionArea mounted in one stable slot across keyboard
-  // open/close transitions (U04 / R2-3).
   const feedHeader = campaignProgress && !keyboardVisible ? (
     <CampaignProgressCard
       progress={campaignProgress}
@@ -220,13 +280,28 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
     <>
       {notice && !keyboardVisible ? <StatusBanner tone="info" message={notice} /> : null}
       {error ? <StatusBanner tone="error" title="操作未完成" message={error} /> : null}
-      {actionArea}
+      {controller.hits?.map(hit=><Text key={hit.actorId} style={{color:theme.accentOnBase}}>{hit.name} · 气血 −{hit.lost}</Text>)}
+      {beat?<View style={{gap:8}}>
+        <Echo text={beat.intent}/>
+        {beat.roll?<DiceResult dice={beat.roll} animate={!skipped&&!beat.roll.reused}/>:null}
+        {beat.text?<Text style={[typeStyle(theme,theme.type.story),{color:theme.text.primary}]}>{beat.text}</Text>:null}
+      </View>:null}
     </>
   ) : null;
 
   return (
     <ScreenShell bottom>
-      <PlayHeader
+      <View style={{flex:1,maxWidth:560,width:'100%',alignSelf:'center'}} pointerEvents={infoOpen?'none':'auto'}
+        importantForAccessibility={infoOpen?'no-hide-descendants':'auto'}>
+      <DynamicStage scene="neutral" portraitSlot={portraitSlot}
+        mood={combat?'danger':/集市|商街|人群|市集/.test(turns.at(-1)?.text??'')?'market':
+          /清晨|日出|晨曦|休整/.test(turns.at(-1)?.text??'')?'dawn':/危险|对峙|追杀/.test(turns.at(-1)?.text??'')?'danger':'night'} paused={infoOpen||moreOpen||progressExpanded||targetPickerOpen||scenePickerOpen}
+        compact={editing||keyboardVisible||preview||reviewing||recoveryLocked} actor={view?.player?.name}
+        status="状态" onStatus={()=>openInfo('character')} onBag={()=>openInfo('items')}
+        battle={combat&&!keyboardVisible&&!recoveryLocked?<EncounterHud controller={controller}
+          onZone={id=>{setZone(id);dock.current?.scrollTo({y:0,animated:false});}}
+          onSelectActor={id=>{setPawn(id);openInfo('character');}}/>:undefined}
+        header={<PlayHeader
         title={view?.title ?? '故事'}
         clockSeconds={view?.clockSeconds ?? null}
         onBack={() => {
@@ -235,11 +310,11 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
           if (navigation.canGoBack()) navigation.goBack();
           else navigation.popTo('Tabs', { screen: 'Campaigns' });
         }}
-        onJournal={() => openInfo('character')}
+        onJournal={() => openInfo(infoTab)}
         onMore={() => setMoreOpen(true)}
         busy={busy}
         compact={keyboardVisible}
-      />
+      />}/>
 
       <PlayPanel visible={progressExpanded} title="战役主线" onClose={closeProgress}>
         <CampaignProgressCard progress={campaignProgress} expanded onToggle={closeProgress} busy={busy || recoveryLocked}
@@ -296,24 +371,35 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
         </View> : null}
       </PlayPanel>
 
-      <NarrativeFeed
+      <StoryTheater skip={(beat?.roll||freshTurnId)&&!skipped&&!reviewing?()=>{setSkipped(true);setFreshTurnId(null);}:undefined}>
+      <NarrativeFeed onReview={setReviewing} jump={jump}
         turns={turns}
+        freshTurnId={freshTurnId}
+        skipReveal={skipped}
         goal={view?.goal ?? ''}
         busy={busy}
         header={feedHeader}
-        // The editor stays mounted in one stable slot while the keyboard is up:
-        // unmounting it would drop the field, its focus and the words typed.
         footer={feedFooter}
         pinEnd={editing || keyboardVisible || busy}
         keyboardVisible={keyboardVisible}
       />
 
+      </StoryTheater>
+      {!recoveryLocked?<ThumbActionDock editing={keyboardVisible||editing} reviewing={reviewing&&!editing}
+        onReturn={()=>{setReviewing(false);setJump(j=>j+1);}}>
+        {actionArea}
+      </ThumbActionDock>:null}
       {recoveryLocked ? (
-        <View style={{ paddingHorizontal: theme.space.lg, gap: theme.space.sm }}>
+        <ScrollView style={{maxHeight:"58%"}} contentContainerStyle={{ paddingHorizontal: theme.space.lg, gap: theme.space.sm }}>
+          {recovery.roll?<DiceResult dice={recovery.roll}/>:null}
           <StatusBanner tone="info" title="有一回合尚未完成" message={recovery.unknownAttemptIds.length
             ? '上次云端生成结果未知，可能已经计费。再发一次可能再次计费；原行动和已记录的骰点会保留。'
             : '已保存原行动与检定结果，可继续完成这一回合。'} />
-          <View style={{ flexDirection: 'row', gap: theme.space.md }}>
+          {recovery.unknownAttemptIds.map((id,i)=><Button key={id} wrapLabel variant="secondary"
+            testID={'approve-attempt-'+i} selected={consent.includes(id)} disabled={busy}
+            label={(consent.includes(id)?'✓ ':'')+'允许重新发送第 '+(i+1)+' 项未知请求，可能再次计费'}
+            onPress={()=>setConsent(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id])}/>)}
+          <View style={{flexDirection:'row',gap:theme.space.md}}>
             <Button
               label="稍后再说"
               variant="secondary"
@@ -327,13 +413,13 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
               wrapLabel
               style={{ minHeight: 48, flex: 1 }}
               onPress={() => void controller.recoverTurn()}
-              disabled={busy || !recovery.intent}
+              disabled={busy || !recovery.intent || !recovery.unknownAttemptIds.every(id=>consent.includes(id))}
               testID="play-recover-turn"
             />
           </View>
           {notice ? <StatusBanner tone="info" message={notice} /> : null}
           {error ? <StatusBanner tone="error" title="操作未完成" message={error} /> : null}
-        </View>
+        </ScrollView>
       ) : null}
 
       <PlayPanel
@@ -389,11 +475,12 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
         )}
       </PlayPanel>
 
-      <GameInfoPanel
+      </View>
+      <GameInfoPanel actor={pawn} remember={setInfoTab}
         controller={controller}
         visible={infoOpen}
         initialTab={infoTab}
-        onClose={() => setInfoOpen(false)}
+        onClose={() => {setInfoOpen(false);setPawn(undefined);}}
       />
 
       {moreOpen ? (

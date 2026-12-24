@@ -1,15 +1,6 @@
-/**
- * SceneArt — the story's illustration layer, drawn as code.
- *
- * The raster pipeline is unavailable in this environment (image generation
- * returns HTTP 403), so the scenes are vector instead: they follow the active
- * skin, cost nothing to decode, add nothing to the package, and scale cleanly
- * on a 320 dpi phone. Every scene is decorative — `accessible={false}`, no
- * pointer events — so nothing a player needs is ever painted into the picture
- * (mobile-ux §07「美术只在转折处换景」).
- */
+/** Local paintings over a theme-aware vector fallback. */
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '../../theme';
 import type { ThemeTokens } from '../../theme/tokens';
@@ -24,6 +15,33 @@ export type SceneId =
   | 'ending-stay'
   | 'neutral';
 
+const art: Partial<Record<SceneId, number>> = {
+  'ticket': require('../../../assets/stage/ticket.webp'),
+  'counter': require('../../../assets/stage/counter.webp'),
+  'errand': require('../../../assets/stage/errand.webp'),
+  'depart': require('../../../assets/stage/depart.webp'),
+  'ending-two': require('../../../assets/stage/ending-two.webp'),
+  'ending-alone': require('../../../assets/stage/ending-alone.webp'),
+  'ending-stay': require('../../../assets/stage/ending-stay.webp'),
+};
+const atmosphere:Record<string,number>={
+  'ink-night': require('../../../assets/stage/ink-night.webp'),
+  'ink-market': require('../../../assets/stage/ink-market.webp'),
+  'ink-danger': require('../../../assets/stage/ink-danger.webp'),
+  'ink-dawn': require('../../../assets/stage/ink-dawn.webp'),
+  'fantasy-night': require('../../../assets/stage/fantasy-night.webp'),
+  'fantasy-market': require('../../../assets/stage/fantasy-market.webp'),
+  'fantasy-danger': require('../../../assets/stage/fantasy-danger.webp'),
+  'fantasy-dawn': require('../../../assets/stage/fantasy-dawn.webp'),
+  'manga-night': require('../../../assets/stage/manga-night.webp'),
+  'manga-market': require('../../../assets/stage/manga-market.webp'),
+  'manga-danger': require('../../../assets/stage/manga-danger.webp'),
+  'manga-dawn': require('../../../assets/stage/manga-dawn.webp'),
+  'scifi-night': require('../../../assets/stage/scifi-night.webp'),
+  'scifi-market': require('../../../assets/stage/scifi-market.webp'),
+  'scifi-danger': require('../../../assets/stage/scifi-danger.webp'),
+  'scifi-dawn': require('../../../assets/stage/scifi-dawn.webp'),
+};
 const W = 360;
 const H = 180;
 /** Horizon line shared by every scene so a scene change never moves the water. */
@@ -255,15 +273,18 @@ const SCENES: Record<SceneId, (t: ThemeTokens) => React.JSX.Element> = {
 
 export function SceneArt({
   scene,
+  mood,
   height = 180,
   testID,
 }: {
+  mood?: string;
   scene?: SceneId | null;
   height?: number;
   testID?: string;
 }): React.JSX.Element | null {
   const { theme: t } = useTheme();
   if (!scene) return null;
+  const source=scene==='neutral'?atmosphere[t.id+'-'+(mood??'night')]:art[scene];
   const dawn = scene.startsWith('ending');
   return (
     <View
@@ -278,6 +299,7 @@ export function SceneArt({
         {dawn ? null : <Rain t={t} />}
         <Rect x={0} y={H - 56} width={W} height={56} fill="url(#scene-fade)" />
       </Svg>
+      {source ? <Image source={source} resizeMode="cover" fadeDuration={0} style={[StyleSheet.absoluteFill,{width:'100%',height}]} /> : null}
     </View>
   );
 }

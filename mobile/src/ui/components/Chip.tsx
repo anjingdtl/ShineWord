@@ -23,7 +23,7 @@ export function Chip(props: {
     <Button
       label={props.label}
       onPress={props.onPress}
-      variant="chip"
+      variant="chip" wrapLabel
       hot={props.hot}
       selected={props.selected}
       disabled={props.disabled}

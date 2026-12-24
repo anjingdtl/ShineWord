@@ -232,7 +232,7 @@ export function LibraryScreen(): React.JSX.Element {
 
   return (
     <ScreenShell>
-      <Header title="书库" subtitle="把小说变成可以进入的世界" />
+      <Header title="书库" subtitle="藏书架 · 选一本书，走进故事" />
       <ScrollView
         refreshControl={<RefreshControl refreshing={false} onRefresh={() => void refresh()} />}
         style={styles.scroll}

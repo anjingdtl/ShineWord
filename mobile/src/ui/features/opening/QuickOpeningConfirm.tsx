@@ -1,4 +1,5 @@
 import React from 'react';
+import {Portrait} from '../story/StoryTheater';
 import { Text, View } from 'react-native';
 import type { CompanionDirective } from '../../../../../src/domain/characters/card';
 import type { RecommendedOpeningLoadout } from '../../../../../src/application/campaign/openingRecommendation';
@@ -14,6 +15,7 @@ import { StepCompanions } from './StepCompanions';
 import { ATTRIBUTES, type OpeningWorldSetup } from './openingModel';
 
 export function QuickOpeningConfirm(props: {
+  avatar:number;
   worldTitle: string;
   setup: OpeningWorldSetup | null;
   anchorLabel: string;
@@ -47,11 +49,11 @@ export function QuickOpeningConfirm(props: {
   return (
     <View style={{ gap: theme.space.md }}>
       <Card>
-        <SectionHeader title="这段故事从这里开始" subtitle="按当前公开资料生成合法的本地角色建议" />
+        <Portrait slot={props.kind==='original'?props.avatar:undefined} name={props.actorName} size={72}/>
+        <SectionHeader title={props.actorName} subtitle={props.kind==='original'?'原创旅人':'原著人物'}/>
         <SummaryRow label="世界" value={props.worldTitle} />
         <SummaryRow label="时刻" value={props.anchorLabel} />
         <SummaryRow label="地点" value={props.locationLabel} />
-        <SummaryRow label="人物" value={`${props.actorName} · ${props.kind === 'original' ? '原创旅人' : '原著人物'}`} />
         <SummaryRow label="属性" value={props.kind === 'original' ? attributes : '按已公开的原著人物资料生成'} />
         <SummaryRow label="技能" value={props.kind === 'canon' ? '按已公开的原著人物资料生成' : (skillNames.join('、') || '当前没有已公开的可选技能')} />
       </Card>
@@ -86,14 +88,14 @@ export function QuickOpeningConfirm(props: {
       </Card>
 
       <Card>
-        <SectionHeader title="这次想做什么" subtitle="目标可留空，故事行动中也可以随时调整" />
+        <SectionHeader title="命运目标" subtitle="点选灵感，或写下自己的打算" />
         {(props.goalSuggestions?.length ?? 0) > 0 && (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.sm, marginBottom: theme.space.sm }}>
             {props.goalSuggestions!.map((suggestion, index) => (
               <Chip
                 key={suggestion}
                 label={suggestion}
-                hot={index === 0}
+                hot={suggestion===props.goal}
                 onPress={() => props.onGoalChange(suggestion)}
                 accessibilityLabel={`采用推荐目标：${suggestion}`}
                 testID={`quick-opening-goal-suggestion-${index + 1}`}

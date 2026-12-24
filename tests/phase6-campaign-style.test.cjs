@@ -250,3 +250,29 @@ test('ordinary Planner request starts under adoption guard and restart reconcile
   assert.equal((await h.turns.getState(h.campaign.branchId)).stateVersion,2);
  }finally{h.db.close()}
 });
+
+test('V2 session progress observes the durable roll before narration without extra writes or dispatches',async()=>{
+  async function run(observe){
+    const h=await fixture();
+    try{
+      const events=[];
+      const result=await h.session.playTurn({campaignId:'c',branchId:h.campaign.branchId,intent:'查看桥头',
+        onProgress:observe?e=>{
+          const row=h.db.prepare('SELECT rolls_json FROM roll_records WHERE turn_id=?').get(e.turnId);
+          events.push({event:structuredClone(e),persisted:row&&JSON.parse(row.rolls_json),calls:h.provider.requests.length});
+          if(e.roll)e.roll.rolls[0]=-1;
+          throw new Error('the UI closed');
+        }:undefined});
+      return {events,version:result.stateVersion,calls:h.provider.requests.map(r=>r.role),
+        writes:h.db.prepare('SELECT total_changes() n').get().n,
+        dice:(await h.turns.getRollRecord(h.campaign.branchId,result.turnId,0)).rolls};
+    }finally{h.db.close();}
+  }
+  const {events,...observed}=await run(true);
+  const {events:unused,...baseline}=await run(false);
+  assert.deepEqual(observed,baseline);
+  assert.deepEqual(events.map(x=>x.event.stage),['planning','roll_committed','narrating','narrative_delta','committed']);
+  assert.equal(events[1].calls,1);
+  assert.deepEqual(events[1].persisted,observed.dice);
+  assert.deepEqual(events[1].event.roll.rolls,observed.dice);
+});

@@ -242,8 +242,14 @@ test('offline narrator failure resumes frozen contract and persisted dice withou
     await runV2Turn(runInput(firstStore, narratives, failing, 'turn-001'));
     await runV2Turn(runInput(firstStore, narratives, failing, 'turn-002'));
 
+    const events = [];
+    const onProgress = e => {
+      events.push(structuredClone(e));
+      if (e.stage === 'roll_committed') e.roll.rolls.fill(-1);
+      throw new Error('broken observer');
+    };
     await assert.rejects(
-      runV2Turn(runInput(firstStore, narratives, failing, 'turn-003')),
+      runV2Turn({...runInput(firstStore, narratives, failing, 'turn-003'), onProgress}),
       /simulated offline narrator failure/,
     );
 
@@ -254,18 +260,26 @@ test('offline narrator failure resumes frozen contract and persisted dice withou
     const persistedRoll = db.prepare('SELECT rolls_json FROM roll_records WHERE turn_id=?').get('turn-003');
     assert.ok(persistedRoll);
 
+    assert.deepEqual(events.map(e => e.stage), ['planning','roll_committed','narrating']);
+    assert.equal(events[1].roll.reused, false);
+    assert.deepEqual(events[1].roll.rolls,JSON.parse(persistedRoll.rolls_json));
+    events.length = 0;
     const restartedStore = new SqliteTurnStore(adapter);
     const recoveryProvider = new ScriptedProvider();
-    const recovered = await runV2Turn(
-      runInput(
+    const recovered = await runV2Turn({
+      ...runInput(
         restartedStore,
         new SqliteNarrativeStore(adapter),
         recoveryProvider,
         'turn-003',
         new FailIfUsedRandom(),
-      ),
-    );
-
+      ), onProgress,
+    });
+    assert.equal(events[1].roll.reused,true);
+    const {reused,...payload} = events[1].roll;
+    for(const [k,v] of Object.entries(payload))assert.deepEqual(v,recovered.rollRecord[k]);
+    assert.deepEqual(events.at(-1),{stage:'committed',turnId:'turn-003',stateVersion:3});
+    assert.equal(events.filter(e=>e.stage==='narrative_delta').map(e=>e.delta).join(''),recovered.narrative.text);
     assert.equal(recovered.resumed, true);
     assert.deepEqual(recoveryProvider.calls, ['Narrator']);
     assert.equal(recovered.stateVersion, 3);

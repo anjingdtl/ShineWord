@@ -11,7 +11,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { typeStyle } from '../../components/typography';
 import { Button } from '../../components/Button';
-import { SceneArt, type SceneId } from './SceneArt';
+import { type SceneId } from './SceneArt';
 
 export function EndingView(props: {
   scene: SceneId;
@@ -33,7 +33,7 @@ export function EndingView(props: {
   const reviewLabel = props.anchor ? `回看${props.anchor.label}的决定` : '回看这一路';
   return (
     <View style={{ gap: t.space.md }}>
-      <SceneArt scene={props.scene} height={260} testID="ending-art" />
+
       <Text style={[typeStyle(t, t.type.note), { color: t.accentOnBase }]}>{props.place}</Text>
       <Text
         accessibilityRole="header"

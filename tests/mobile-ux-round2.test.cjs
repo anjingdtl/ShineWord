@@ -31,6 +31,7 @@ global.requestAnimationFrame = fn => { frames.push(fn); return frames.length; };
 global.cancelAnimationFrame = () => {};
 
 const React = {
+  createElement:(type,props)=>({type,props}),
   useState(initial) {
     const key = `${current}:${hookIndex++}`;
     if (!hookState.has(key)) hookState.set(key, initial);
@@ -130,6 +131,9 @@ function load(file) {
   instance.filename = file;
   instance.paths = Module._nodeModulePaths(path.dirname(file));
   instance.require = request => {
+    if(request==='react-native-reanimated')return {__esModule:true,default:{View:'Animated.View',Text:'Animated.Text'},cancelAnimation:()=>{},FadeIn:{delay(){return this},duration(){return this}},useSharedValue:value=>({value}),useAnimatedStyle:()=>({}),withTiming:v=>v};
+    if(request==='react-native-gesture-handler')return {GestureDetector:'GestureDetector',Gesture:{Pan:()=>({runOnJS(){return this},onUpdate(){return this},onEnd(){return this},onFinalize(){return this}})}};
+    if(request==='@react-native-async-storage/async-storage')return {getItem:async()=>null};
     if (request === 'react') return React;
     if (request === 'react/jsx-runtime') return { jsx, jsxs: jsx, Fragment: 'Fragment' };
     if (request === 'react-native') return reactNative;
@@ -151,6 +155,8 @@ function load(file) {
   return instance.exports;
 }
 
+Object.assign(theme,load(path.join(UI,'theme/tokens.ts')).THEMES.ink);
+stub('features/story/StageParticles.tsx',{StageParticles:()=>null});
 const host = (name, extra = {}) => ({ [name]: props => ({ type: name, props: { ...extra, ...props } }) });
 stub('theme/index.ts', { useTheme: () => ({ theme, themeIdForWorld: () => 0 }) });
 stub('theme/ThemeContext.tsx', {
@@ -195,6 +201,8 @@ stub('features/story/StoryHeader.tsx', {
   }),
 });
 stub('features/harbor/QuayResponse.ts', {
+  // Instant mode keeps preview fitting synchronous, including after keyboard resize.
+  usePerformance:()=>({scale:0,cue(){}}),
   readResponse: async () => false,
   reportPage: () => {},
   setResponse: async () => {},
@@ -290,6 +298,7 @@ function harborHarness() {
   stubs.set(path.join(ROOT, 'mobile/src/adventure.ts'), {
     adventureFeatures: { newRuns: true, expression: true, novelPilot: false },
     beginHarbor: async () => ({ campaignId: 'c', branchId: 'b' }),
+    forkPoints:async()=>[],
     readAdventure: async () => page,
     roles: { clerk: { name: '账房' }, pilot: { name: '渡工' } },
   });
@@ -321,7 +330,7 @@ function harborHarness() {
       node.props.onScroll({ nativeEvent: { contentOffset: { y: offsetY } } });
     },
     fireColumn(y) {
-      const node = layoutNodes().find(item => typeof item.props.onScroll !== 'function');
+      const node = layoutNodes().find(item => item.props.testID==='decision-column');
       node.props.onLayout({ nativeEvent: { layout: { y } } });
     },
     fireRow(testID, y, height) {
@@ -527,7 +536,7 @@ test('U07 the first screen gives the picture up on short windows and enlarged te
     heights[`${height}/${fontScale}`] = h.render().find(node => node.props.testID === 'story-art').props.height;
   }
   dims = { width: 360, height: 720, fontScale: 1 };
-  assert.deepEqual(heights, { '720/1': 104, '640/1': 64, '720/1.3': 64, '720/2': 64 });
+  assert.deepEqual(heights, { '720/1': 198, '640/1': 118, '720/1.3': 144, '720/2': 68 });
 });
 
 test('U07 an opened risk scrolls its own confirm button into reach', async () => {
@@ -539,7 +548,7 @@ test('U07 an opened risk scrolls its own confirm button into reach', async () =>
   h.fireColumn(0);
   h.fireRow('move-inspect', 300, 1200);
   assert.ok(h.scrolls.length >= 1, 'opening a risk must bring its confirm button into view');
-  assert.deepEqual(h.scrolls[h.scrolls.length - 1], { y: 332, animated: true });
+  assert.deepEqual(h.scrolls[h.scrolls.length - 1], { y: 332, animated: false });
   // A row that already fits is left where the player is reading.
   const before = h.scrolls.length;
   h.fireRow('move-inspect', 100, 200);
@@ -571,7 +580,7 @@ test('U07 an open preview is fitted again when the keyboard closes', async () =>
   await flush();
   await flush();
   assert.ok(h.scrolls.length > fitted, 'a window height change must fit the open row again');
-  assert.deepEqual(h.scrolls[h.scrolls.length - 1], { y: 308, animated: true });
+  assert.deepEqual(h.scrolls[h.scrolls.length - 1], { y: 308, animated: false });
   dims = { width: 360, height: 720, fontScale: 1 };
 });
 
@@ -591,7 +600,7 @@ test('U07 a self-written candidate is fitted from where the editor block really 
   block.props.onLayout({ nativeEvent: { layout: { y: 600, height: 900 } } });
   h.fireRow('move-profession', 100, 900);
   // bottom = 200 + 600 + 100 + 900 = 1800 on a 1124 px viewport.
-  assert.deepEqual(h.scrolls[h.scrolls.length - 1], { y: 708, animated: true });
+  assert.deepEqual(h.scrolls[h.scrolls.length - 1], { y: 708, animated: false });
 });
 
 test('U07 the dice-formula toggle is at least 48 dp on both sides', () => {
@@ -621,6 +630,8 @@ test('U07 an expanded row tells a screen reader that touching it only closes it'
 test('U04 the online editor survives the keyboard in both turn kinds and both layouts', async () => {
   let contextualChoices = [];
   const playStubs = {
+    'features/play/encounter/EncounterHud.tsx':host('EncounterHud'),
+    'features/play/encounter/CombatActions.tsx':host('CombatActions'),
     'features/play/CampaignProgressCard.tsx': { CampaignProgressCard: host('CampaignProgressCard').CampaignProgressCard, useCampaignProgress: () => null },
     'features/play/NarrativeFeed.tsx': { NarrativeFeed: host('NarrativeFeed').NarrativeFeed },
     'features/play/PlayHeader.tsx': { PlayHeader: host('PlayHeader').PlayHeader },
@@ -694,7 +705,7 @@ test('U04 the online editor survives the keyboard in both turn kinds and both la
   assert.ok(ids().includes('guidance-step-g-inspect'), 'the suggestions are back after submitting');
   assert.equal(ids().includes('play-composer'), false, 'the editor closes when the turn is submitted');
 
-  // R2-4 & R2-3: PlayActionArea always scrolls inside NarrativeFeed (so 360x720
+  // V2: a separate dock owns the editor (so 360x720
   // turns are never squeezed behind a fixed bottom pane), PlayHeader compacts
   // while the keyboard is up, and play-composer sits immediately above submit
   // with minLines=1 on keyboard show.
@@ -702,7 +713,7 @@ test('U04 the online editor survives the keyboard in both turn kinds and both la
   dims = { width: 360, height: 720, fontScale: 1 };
   const initialNodes = render();
   const feed = initialNodes.find(node => node.type === 'NarrativeFeed');
-  assert.ok(feed && feed.props.footer, 'NarrativeFeed owns PlayActionArea even on 360x720 @1.0');
+  assert.ok(feed && feed.props.footer && initialNodes.some(n=>n.props.testID==='play-dock'), 'feed and decision dock remain independently available');
   assert.equal(feed.props.pinEnd, false, 'normal reading does not force scrollToEnd past the latest turn');
   const writeBtn = initialNodes.find(node => node.props.testID === 'play-write');
   writeBtn.props.onPress();

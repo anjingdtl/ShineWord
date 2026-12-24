@@ -1,3 +1,4 @@
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 /**
  * The database gate is global; model profiles are required only by online surfaces.
  */
@@ -21,7 +22,7 @@ recordStartupEvent('app_boot_begin');
 
 export default function App(): React.JSX.Element {
   return (
-    <ThemeProvider>
+    <GestureHandlerRootView style={{flex: 1}}><ThemeProvider>
       <AvatarProvider>
         <SafeAreaProvider>
           <AppSessionProvider>
@@ -29,7 +30,7 @@ export default function App(): React.JSX.Element {
           </AppSessionProvider>
         </SafeAreaProvider>
       </AvatarProvider>
-    </ThemeProvider>
+    </ThemeProvider></GestureHandlerRootView>
   );
 }
 
