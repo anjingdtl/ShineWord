@@ -9,14 +9,16 @@ export function ZoneTrack({
   controller: c,
   onZone,
   onInfo,
+  playerSlot,
 }: {
   controller: PlayController;
   onZone: (id: string) => void;
   onInfo: (id: string) => void;
+  playerSlot?: number;
 }) {
   const { theme: t } = useTheme();
   const view = c.encounter!;
-  const { tiles } = boardState(view, c.combat.target?.actorId);
+  const { tiles, portraitSlots } = boardState(view, c.combat.target?.actorId, playerSlot);
   const surface = t.battle.zoneSurface;
   return (
     <ScrollView horizontal contentContainerStyle={{ gap: 6, paddingHorizontal: 8 }}>
@@ -60,6 +62,7 @@ export function ZoneTrack({
               <CombatantCard
                 key={a.actorId}
                 actor={a}
+                slot={portraitSlots[a.actorId]}
                 locked={c.combat.target?.actorId === a.actorId}
                 onSelect={() => (a.side === 'hostile' && a.hp > 0 ? c.lockTarget(a.actorId) : onInfo(a.actorId))}
                 onInfo={() => onInfo(a.actorId)}

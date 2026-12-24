@@ -33,10 +33,11 @@ export function Portrait({ name, size = 42, slot }: { name: string; size?: numbe
             : /账房/.test(name)
               ? require('../../../assets/stage/portrait-hero.webp')
               : undefined;
+  const safeIndex = pool.length ? ((index % pool.length) + pool.length) % pool.length : 0;
   return (
     <Image
       accessible={false}
-      source={painted ?? pool[index]?.source}
+      source={painted ?? pool[safeIndex]?.source}
       style={{
         width: size,
         height: size,
@@ -50,7 +51,7 @@ export function Portrait({ name, size = 42, slot }: { name: string; size?: numbe
 export function Speech({ speaker, text }: { speaker: string; text: string }) {
   const { theme: t } = useTheme();
   return (
-    <View>
+    <View style={t.effects.cardShadow ? { marginBottom: 10 } : undefined}>
       <Card padding={10}>
         <View
           style={{

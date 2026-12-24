@@ -108,6 +108,8 @@ export interface ThemeTokens extends ThemeV2Extensions {
    * panels). Labels read this ramp instead of `semantic`.
    */
   semanticText: { good: string; bad: string; warn: string; info: string };
+  /** High-readability opaque disabled button ramp (>= 4.5:1 text on bg). */
+  disabled: { bg: string; border: string; text: string };
   border: { color: string; colorStrong: string; width: number; hairline: number };
   /** Highlight chip variant (`chip.hot` in the prototype). */
   chip: { hotBackground: string | null; hotText: string; hotBorder: string };
@@ -223,6 +225,7 @@ const INK: ThemeTokens = {
   accentOnBase: '#C9A063',
   semantic: { good: '#7FA05A', bad: '#C8442F', warn: '#C9A063', info: '#A99E86' },
   semanticText: { good: '#7FA05A', bad: '#D96D5C', warn: '#C9A063', info: '#A99E86' },
+  disabled: { bg: '#211D17', border: '#5A4C36', text: '#A99E86' },
   border: { color: '#3A3226', colorStrong: '#5A4C36', width: 1, hairline: 1 },
   chip: { hotBackground: null, hotText: '#C9A063', hotBorder: '#C8442F' },
   pip: { on: '#C9A063', off: '#2A241B', half: '#C9A063', border: '#3A3226', width: 16, height: 6, radius: 2 },
@@ -291,6 +294,7 @@ const FANTASY: ThemeTokens = {
   accentOnBase: '#D9A441',
   semantic: { good: '#79C99E', bad: '#FF9B9B', warn: '#D9A441', info: '#91B6D7' },
   semanticText: { good: '#79C99E', bad: '#FF9B9B', warn: '#D9A441', info: '#91B6D7' },
+  disabled: { bg: '#141D2E', border: '#3B5568', text: '#97AAB9' },
   border: { color: '#263A4D', colorStrong: '#3B5568', width: 1, hairline: 1 },
   chip: { hotBackground: null, hotText: '#D9A441', hotBorder: '#D9A441' },
   pip: { on: '#91B6D7', off: '#1A2438', half: '#91B6D7', border: '#263A4D', width: 16, height: 6, radius: 3 },
@@ -365,6 +369,7 @@ const MANGA: ThemeTokens = {
   semantic: { good: '#2ED573', bad: '#FF4757', warn: '#FACC15', info: '#3B82F6' },
   // White panels need dark inks for the same hues; the bright fills stay on bars.
   semanticText: { good: '#1A8345', bad: '#EA0014', warn: '#8C7103', info: '#196CF4' },
+  disabled: { bg: '#DCDCE2', border: '#6E6E7A', text: '#464652' },
   border: { color: '#000000', colorStrong: '#000000', width: 3, hairline: 2 },
   chip: { hotBackground: '#FACC15', hotText: '#111111', hotBorder: '#000000' },
   pip: { on: '#111111', off: '#EEEEEE', half: '#111111', border: '#000000', width: 16, height: 6, radius: 2 },
@@ -433,6 +438,7 @@ const SCIFI: ThemeTokens = {
   accentOnBase: '#35E0FF',
   semantic: { good: '#35E0FF', bad: '#FF3DF0', warn: '#FF3DF0', info: '#7D93AC' },
   semanticText: { good: '#35E0FF', bad: '#FF3DF0', warn: '#FF3DF0', info: '#7D93AC' },
+  disabled: { bg: '#0D1320', border: '#394B61', text: '#8399B2' },
   border: { color: 'rgba(53,224,255,0.22)', colorStrong: 'rgba(53,224,255,0.45)', width: 1, hairline: 1 },
   chip: { hotBackground: null, hotText: '#35E0FF', hotBorder: '#35E0FF' },
   pip: {

@@ -55,7 +55,7 @@ import { JournalView, type JournalTab } from '../story/JournalView';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { DynamicStage } from '../story/DynamicStage';
 import { StoryTheater, Speech, Echo } from '../story/StoryTheater';
-import { ThumbActionDock } from '../story/ThumbActionDock';
+import { ThumbActionDock, computeFitScrollY } from '../story/ThumbActionDock';
 import { JournalSheet } from '../story/JournalSheet';
 import { TimelineReview } from '../story/TimelineReview';
 import { usePerformance } from './QuayResponse';
@@ -399,11 +399,9 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
     // A row inside the editor block is laid out from that block, not from the
     // column, so its own y has to be lifted by the block's offset.
     const top = (flow ? dockY.current : 0) + columnY.current + (box.offsetRef?.current ?? 0) + box.y;
-    const bottom = top + box.height;
-    if (bottom > scrollY.current + viewport.current - 24) {
-      ref.current?.scrollTo({ y: Math.max(0, bottom - viewport.current + 32), animated: !!scale });
-    } else if (top < scrollY.current + 8) {
-      ref.current?.scrollTo({ y: Math.max(0, top - 16), animated: !!scale });
+    const target = computeFitScrollY(top, box.height, viewport.current, scrollY.current);
+    if (target != null) {
+      ref.current?.scrollTo({ y: target, animated: !!scale });
     }
   }
 
@@ -593,7 +591,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
     page && story ? (
       <View
         testID="decision-column"
-        style={{ padding: 12, gap: 8 }}
+        style={{ padding: winH < 700 ? 8 : 12, gap: winH < 700 ? 6 : 8 }}
         onLayout={(event) => {
           columnY.current = event.nativeEvent.layout.y;
         }}
@@ -864,6 +862,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
               reader.current?.scrollTo({ y: 0, animated: false });
             }}
             editing={editing}
+            expanded={!!open}
             rail={
               !editing && fontScale < 1.6 ? (
                 <>
@@ -934,7 +933,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       >
         <DynamicStage
           scene={beat < 3 && oldScene.current ? oldScene.current : scene}
-          compact={!!open || editing || reviewing || scrolled || (winH < 700 && !previous)}
+          compact={!!open || editing || reviewing || scrolled || winH < 700}
           paused={!!sub}
           header={
             <StoryHeader
@@ -958,6 +957,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
             ref={ref}
             keyboardShouldPersistTaps="handled"
             testID="decision-scroll"
+            contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, t.space.lg) }}
             onLayout={(e) => {
               viewport.current = e.nativeEvent.layout.height;
             }}

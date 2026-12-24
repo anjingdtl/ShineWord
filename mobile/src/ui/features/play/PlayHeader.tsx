@@ -51,12 +51,19 @@ export function PlayHeader(props: {
 }): React.JSX.Element {
   const { theme } = useTheme();
   const clock = props.clockSeconds === null ? null : formatWorldClock(theme.id, props.clockSeconds);
-  const meta = props.busy
-    ? '正在结算…'
-    : clock;
+  const parts = props.title
+    .split(/\s*·\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const primaryTitle = parts[0] ?? '故事';
+  const subtitleParts = [
+    ...(parts.length > 1 ? parts.slice(1) : []),
+    ...(props.busy ? ['正在结算…'] : clock ? [clock] : []),
+  ];
+  const meta = subtitleParts.join(' · ') || null;
   return (
     <StoryHeader floating
-      location={props.title}
+      location={primaryTitle}
       onBack={props.onBack}
       onJournal={props.onJournal}
       onMore={props.onMore}

@@ -10,12 +10,14 @@ type Actor = EncounterView['actors'][number];
 
 export function CombatantCard({
   actor,
+  slot,
   locked,
   onInfo,
   onSelect,
   lost,
 }: {
   actor: Actor;
+  slot?: number;
   locked: boolean;
   onInfo: () => void;
   onSelect: () => void;
@@ -39,7 +41,7 @@ export function CombatantCard({
     actor.maxHp +
     (actor.conditions.includes('disabled') ? ' 失能' : actor.actedThisRound ? ' 已动' : '');
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingTop: 3, paddingBottom: 2 }}>
       <Pressable
         testID={'pawn-' + actor.actorId}
         accessibilityRole="button"
@@ -49,13 +51,15 @@ export function CombatantCard({
         onPress={onSelect}
         style={{ minHeight: 48, minWidth: 48, flex: 1, alignItems: 'center' }}
       >
-        <Portrait name={actor.name} size={39} />
-        {locked ? (
-          <View pointerEvents="none" style={{ position: 'absolute', top: -4 }}>
-            <Aim color={t.accent.primary} size={48} strokeWidth={2.5} />
-          </View>
-        ) : null}
-        <View style={{ height: 5, width: '95%', backgroundColor: t.bg.sunken }}>
+        <View style={{ alignItems: 'center', justifyContent: 'center', width: 44, height: 44 }}>
+          <Portrait name={actor.name} slot={slot} size={36} />
+          {locked ? (
+            <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
+              <Aim color={t.accent.primary} size={44} strokeWidth={2.5} />
+            </View>
+          ) : null}
+        </View>
+        <View style={{ height: 5, width: '95%', marginTop: 2, backgroundColor: t.bg.sunken }}>
           <View
             style={{
               height: 5,
@@ -64,7 +68,7 @@ export function CombatantCard({
             }}
           />
         </View>
-        <Text style={{ fontSize: 13, lineHeight: 20, color: t.onRaised.primary, textAlign: 'center' }}>
+        <Text style={{ fontSize: 12, lineHeight: 16, color: t.onRaised.primary, textAlign: 'center' }}>
           {label}
         </Text>
       </Pressable>
@@ -79,10 +83,21 @@ export function CombatantCard({
       {lost ? (
         <Animated.View
           pointerEvents="none"
+          testID={'damage-float-' + actor.actorId}
           entering={scale ? burst.duration(180 * scale) : undefined}
-          style={{ position: 'absolute', top: 0, right: 5, backgroundColor: t.bg.raised, borderRadius: 8 }}
+          style={{
+            position: 'absolute',
+            top: 2,
+            left: 2,
+            paddingHorizontal: 5,
+            paddingVertical: 1,
+            borderWidth: 1,
+            borderColor: t.semanticText.bad,
+            backgroundColor: t.bg.raised,
+            borderRadius: 8,
+          }}
         >
-          <Text style={{ fontFamily: t.font.numeric, fontSize: 22, fontWeight: '800', color: t.semanticText.bad }}>
+          <Text style={{ fontFamily: t.font.numeric, fontSize: 18, fontWeight: '800', color: t.semanticText.bad }}>
             −{lost}
           </Text>
         </Animated.View>

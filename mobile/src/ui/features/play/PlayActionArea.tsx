@@ -18,9 +18,30 @@ import { TextField } from '../../components/TextField';
 import { typeStyle } from '../../components/typography';
 import { useTheme } from '../../theme/ThemeContext';
 import { ChoiceRow, InlinePreview, type PreviewLine } from '../story/ChoiceList';
+import { computeFitScrollY } from '../story/ThumbActionDock';
 import type { ActionChoice } from './types';
 
 const MAX_LENGTH = 500;
+
+/**
+ * Filter contextual choices during active combat: when CombatActions + battle
+ * board already own target selection, attack, rescue and retreat, drop those
+ * duplicates so only genuinely distinct legal moves remain.
+ */
+export function filterEncounterOperationalChoices(
+  choices: readonly ActionChoice[],
+  hasTactics: boolean,
+): ActionChoice[] {
+  return choices.filter((choice) => {
+    if (choice.kind === 'inspect' && choice.target !== 'combatants' && choice.target !== 'scene_encounters') {
+      return false;
+    }
+    if (!hasTactics) return true;
+    if (choice.kind === 'attack' || choice.kind === 'rescue' || choice.kind === 'retreat') return false;
+    if (choice.kind === 'inspect' && choice.target === 'combatants') return false;
+    return true;
+  });
+}
 
 export function PlayActionArea(props: {
   /** Recommended steps for this decision point. */
@@ -103,15 +124,17 @@ export function PlayActionArea(props: {
         : undefined;
 
   const viewport = React.useRef(0);
+  const scrollY = React.useRef(0);
   const stepRow = (step: GuidanceStepView) => (
     <View
       key={step.candidateRef}
       onLayout={({ nativeEvent: { layout } }) => {
-        if (open === step.candidateRef && viewport.current)
-          props.dock?.current?.scrollTo({
-            y: Math.max(0, layout.y + layout.height - viewport.current + 16),
-            animated: false,
-          });
+        if (open === step.candidateRef && viewport.current) {
+          const target = computeFitScrollY(layout.y, layout.height, viewport.current, scrollY.current);
+          if (target != null) {
+            props.dock?.current?.scrollTo({ y: target, animated: false });
+          }
+        }
       }}
     >
       <ChoiceRow
@@ -156,6 +179,7 @@ export function PlayActionArea(props: {
   );
 
   if (props.encounterActive) {
+    const encounterMoves = filterEncounterOperationalChoices(operational, Boolean(props.tactics));
     return (
       <ScrollView
         testID="play-dock"
@@ -171,21 +195,24 @@ export function PlayActionArea(props: {
         {!props.keyboardVisible ? (
           <>
             {props.tactics}
-            <Text style={[typeStyle(theme, theme.type.note), { color: theme.accentOnBase }]}>这一轮你能做的</Text>
-            {operational
-              .filter((choice) => !props.tactics || choice.kind === 'act' || choice.kind === 'inspect')
-              .map((choice) => (
-                <ChoiceRow
-                  key={choice.id}
-                  testID={`story-choice-${choice.id}`}
-                  title={choice.label}
-                  cost=""
-                  mode="direct"
-                  disabled={props.disabled || props.busy}
-                  onPress={() => props.onChoose(choice)}
-                />
-              ))}
-            {!operational.length ? <Text style={note}>现在没有可以直接点的操作，写下你的行动。</Text> : null}
+            {encounterMoves.length > 0 ? (
+              <>
+                <Text style={[typeStyle(theme, theme.type.note), { color: theme.accentOnBase }]}>这一轮你能做的</Text>
+                {encounterMoves.map((choice) => (
+                  <ChoiceRow
+                    key={choice.id}
+                    testID={`story-choice-${choice.id}`}
+                    title={choice.label}
+                    cost=""
+                    mode="direct"
+                    disabled={props.disabled || props.busy}
+                    onPress={() => props.onChoose(choice)}
+                  />
+                ))}
+              </>
+            ) : !props.tactics ? (
+              <Text style={note}>现在没有可以直接点的操作，写下你的行动。</Text>
+            ) : null}
           </>
         ) : null}
         <TextField
@@ -277,6 +304,10 @@ export function PlayActionArea(props: {
         onLayout={(e) => {
           viewport.current = e.nativeEvent.layout.height;
         }}
+        onScroll={(e) => {
+          scrollY.current = e.nativeEvent.contentOffset.y;
+        }}
+        scrollEventThrottle={32}
       >
         {props.stale ? <Text style={note}>局面已经变化，下面只是当时的建议，只读。</Text> : null}
         {recommended.map(stepRow)}

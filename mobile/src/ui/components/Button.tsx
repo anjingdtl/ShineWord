@@ -88,6 +88,18 @@ export function Button(props: ButtonProps): React.JSX.Element {
     }
   }
 
+  if (disabled) {
+    const muted = theme.disabled ?? {
+      bg: theme.bg.sunken,
+      border: theme.border.colorStrong,
+      text: theme.text.secondary,
+    };
+    backgroundColor = muted.bg;
+    borderColor = muted.border;
+    borderWidth = Math.max(1, theme.border.hairline);
+    labelColor = muted.text;
+  }
+
   return (
     <Pressable
       onLongPress={props.onLongPress} delayLongPress={450}
@@ -104,7 +116,6 @@ export function Button(props: ButtonProps): React.JSX.Element {
         props.wrapLabel ? { maxWidth: '100%' } : null,
         { minWidth: theme.touch.min, minHeight: theme.touch.min },
         props.style,
-        disabled ? styles.disabled : null,
         pressed && !disabled
           ? { transform: [{ scale: theme.effects.pressedScale }], opacity: 0.9 }
           : null,
@@ -114,7 +125,7 @@ export function Button(props: ButtonProps): React.JSX.Element {
         borderColor={borderColor}
         borderWidth={borderWidth}
         radius={radius}
-        shadow={theme.effects.controlShadow}
+        shadow={disabled ? null : theme.effects.controlShadow}
         style={props.block ? styles.block : undefined}
         contentStyle={{
           flexDirection: 'row',
@@ -139,5 +150,4 @@ export function Button(props: ButtonProps): React.JSX.Element {
 const styles = StyleSheet.create({
   inline: { alignSelf: 'flex-start' },
   block: { alignSelf: 'stretch' },
-  disabled: { opacity: 0.4 },
 });

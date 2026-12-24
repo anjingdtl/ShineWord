@@ -3,9 +3,11 @@ import { ScrollView, Text, View } from 'react-native';
 import { useTheme } from '../../../theme';
 import type { EncounterView } from '../../../../runtime';
 import { Portrait } from '../../story/StoryTheater';
+import { actorPortraitSlots } from './board';
 
-export function InitiativeStrip({ encounter: v }: { encounter: EncounterView }) {
+export function InitiativeStrip({ encounter: v, playerSlot }: { encounter: EncounterView; playerSlot?: number }) {
   const { theme: t } = useTheme();
+  const slots = actorPortraitSlots(v.actors, playerSlot);
   return (
     <ScrollView horizontal contentContainerStyle={{ alignItems: 'center', gap: 8, paddingHorizontal: 8 }}>
       <Text style={{ color: t.accentOnBase, fontFamily: t.font.numeric }}>第 {v.round} 轮</Text>
@@ -24,7 +26,7 @@ export function InitiativeStrip({ encounter: v }: { encounter: EncounterView }) 
               opacity: actor?.hp ? 1 : 0.45,
             }}
           >
-            <Portrait name={actor?.name ?? id} size={active ? 36 : 26} />
+            <Portrait name={actor?.name ?? id} slot={slots[id]} size={active ? 36 : 26} />
           </View>
         );
       })}

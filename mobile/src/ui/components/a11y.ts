@@ -8,7 +8,7 @@
  * component invents a magic number.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, AppState } from 'react-native';
 import { useTheme } from '../theme/ThemeContext';
 
 export interface HitSlop {
@@ -33,9 +33,21 @@ export function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(true);
   useEffect(() => {
     let live = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(on => { if (live) setReduced(on); }).catch(() => undefined);
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', on => setReduced(on));
-    return () => { live = false; sub.remove(); };
+    const sync = () => {
+      void AccessibilityInfo.isReduceMotionEnabled()
+        .then(on => { if (live) setReduced(on); })
+        .catch(() => undefined);
+    };
+    sync();
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', on => { if (live) setReduced(on); });
+    const appSub = AppState.addEventListener('change', state => {
+      if (state === 'active') sync();
+    });
+    return () => {
+      live = false;
+      sub.remove();
+      appSub.remove();
+    };
   }, []);
   return reduced;
 }

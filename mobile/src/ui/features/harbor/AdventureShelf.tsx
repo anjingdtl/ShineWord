@@ -62,10 +62,11 @@ export function AdventureShelf({ latest }: { latest?: Awaited<ReturnType<typeof 
         ended ? recap.end!.title : recap.objective,
       ].join(' · ')
     : `已保存至第 ${latest?.version ?? 0} 步`;
+  const artHeight = Math.round(height * (latest?.local && !fresh ? 0.24 : 0.39));
   return <View style={{ gap: t.space.md }}>
     <View style={{marginHorizontal:-16}}>
-      <SceneArt scene={latest&&!latest.local?'neutral':'ticket'} height={Math.round(height*(latest?.local&&!fresh?0.24:0.39))} testID="shelf-art"/>
-      <StageParticles paused={!focused} height={Math.round(height*0.39)}/>
+      <SceneArt scene={latest&&!latest.local?'neutral':'ticket'} height={artHeight} testID="shelf-art"/>
+      <StageParticles paused={!focused} height={artHeight}/>
       <View style={{position:'absolute',bottom:0,left:0,right:0,padding:14,backgroundColor:t.stage.scrimTop}}>
         <Text style={caption}>{latest&&!fresh?headline:'离线可玩 · 约 8 分钟 · 5 次决定'}</Text>
         <Text accessibilityRole="header" style={[typeStyle(t,t.type.epilogue),{color:t.text.primary}]}>
@@ -90,12 +91,12 @@ export function AdventureShelf({ latest }: { latest?: Awaited<ReturnType<typeof 
           {(['clerk','pilot'] as const).map((role,i)=><Pressable key={role} accessibilityRole="button"
             testID={'role-'+role} disabled={busy} onPress={()=>void start(role)}
             style={({pressed})=>[fontScale>=1.3?{}:{flex:1},pressed?{opacity:.85}:null]}>
-            <Card padding={12} ornament>
-              <View style={{alignItems:'center',gap:6}}>
+            <Card padding={20} ornament>
+              <View style={{alignItems:'center',gap:6,paddingVertical:4}}>
                 <Portrait name={roles[role].name} size={70} slot={i}/>
-                <Text style={[typeStyle(t,t.type.choice),{color:t.onRaised.primary}]}>{roles[role].name}</Text>
-                <Text style={[typeStyle(t,t.type.note),{color:t.accentText}]}>{i?'◆ 顶夜班':'◆ 签名调账'}</Text>
-                <Text style={[typeStyle(t,t.type.cost),{color:t.onRaised.secondary}]}>{i?'让出票，也有机会同行。':'查底账，明早由我出庭。'}</Text>
+                <Text style={[typeStyle(t,t.type.choice),{color:t.onRaised.primary,textAlign:'center'}]}>{roles[role].name}</Text>
+                <Text style={[typeStyle(t,t.type.note),{color:t.accentText,textAlign:'center'}]}>{i?'◆ 顶夜班':'◆ 签名调账'}</Text>
+                <Text style={[typeStyle(t,t.type.cost),{color:t.onRaised.secondary,textAlign:'center'}]}>{i?'让出票，也有机会同行。':'查底账，明早由我出庭。'}</Text>
               </View>
             </Card>
           </Pressable>)}

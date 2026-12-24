@@ -17,6 +17,15 @@ import { playHeaderMode } from '../../layout/playHeaderLayout';
 /** Short place names never get cut off, so they never cost a second row. */
 const LONG_TITLE = 8;
 
+/** Strip dangling or duplicate middle-dot separators in header titles. */
+export function formatHeaderLocation(location: string): string {
+  const parts = location
+    .split(/\s*[·•]\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return parts.length ? parts.join(' · ') : location.trim();
+}
+
 function IconAction(props: {
   label: string;
   testID: string;
@@ -55,14 +64,15 @@ export function StoryHeader(props: {
 }): React.JSX.Element {
   const { theme: t } = useTheme();
   const { width, height, fontScale } = useWindowDimensions();
+  const location = formatHeaderLocation(props.location);
   const stacked = playHeaderMode({ width, height, fontScale: PixelRatio.getFontScale() }) === 'stacked'
-    && props.location.length > LONG_TITLE;
+    && location.length > LONG_TITLE;
   const title = (
     <View style={stacked ? headerTitleContainerStyle(true) : styles.title}>
       <Text
         numberOfLines={stacked || props.floating ? undefined : 1}
         style={[typeStyle(t, t.type.heading), { color: t.text.primary }]}>
-        {props.location}
+        {location}
       </Text>
       {props.meta}
     </View>
@@ -73,7 +83,13 @@ export function StoryHeader(props: {
         styles.bar,
         {
           paddingHorizontal: t.space.lg,
-          paddingTop: props.floating ? (fontScale >= 1.3 ? t.space.sm : t.space.xs) : t.space.sm,
+          paddingTop: props.floating
+            ? fontScale >= 1.6
+              ? t.space.lg
+              : fontScale >= 1.3
+                ? t.space.md
+                : t.space.sm
+            : t.space.sm,
           paddingBottom: t.space.xs,
           backgroundColor: props.floating ? t.stage.scrimTop : t.bg.base,
         },
@@ -82,7 +98,7 @@ export function StoryHeader(props: {
         <Pressable
           onPress={props.onBack}
           accessibilityRole="button"
-          accessibilityLabel={`返回。${props.location}`}
+          accessibilityLabel={`返回。${location}`}
           testID={props.backTestID ?? 'story-back'}
           style={({ pressed }) => [styles.back, { opacity: pressed ? 0.6 : 1 }]}>
           <ChevronLeft size={22} color={t.text.primary} strokeWidth={1.8} />

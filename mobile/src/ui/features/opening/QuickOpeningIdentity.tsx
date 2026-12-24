@@ -27,7 +27,7 @@ export function QuickOpeningIdentity(props: {
   const canChooseCanon = canonCharacters.length > 0;
   return (
     <View style={{ gap: theme.space.md }}>
-      <SectionHeader title="身份卷宗" subtitle={props.anchor} />
+      <SectionHeader title="身份卷宗" subtitle={props.anchor} tone="base" />
       {canChooseCanon ? (
         <SegmentedControl
           options={[
@@ -73,6 +73,7 @@ export function QuickOpeningIdentity(props: {
         <Button variant="chip" label="换下一张肖像" onPress={()=>props.selectAvatar((props.avatar+1)%10)}/>
         <TextField
           label="姓名"
+          tone="base"
           value={props.name}
           onChangeText={props.onNameChange}
           placeholder="给这位旅人取个名字"

@@ -109,9 +109,17 @@ export function DiceResult({ dice, animate = false }: { dice: Dice; animate?: bo
               {wax ? (
                 <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} viewBox="0 0 100 100">
                   <Path
-                    d={STAMP_PATHS.faceted_poly + ' M4 25L50 80L96 25Z'}
+                    d={STAMP_PATHS.faceted_poly}
                     stroke={t.die.text}
-                    strokeWidth={2}
+                    strokeWidth={2.5}
+                    strokeOpacity={0.34}
+                    fillOpacity={0}
+                  />
+                  <Path
+                    d={STAMP_PATHS.faceted_bevel}
+                    stroke={t.die.text}
+                    strokeWidth={1.6}
+                    strokeOpacity={0.26}
                     fillOpacity={0}
                   />
                 </Svg>
@@ -137,14 +145,31 @@ export function DiceResult({ dice, animate = false }: { dice: Dice; animate?: bo
               {
                 minHeight: 48,
                 borderRadius: wax ? 60 : 3,
-                borderWidth: comic ? 0 : dice.grade === 'full_success' ? 4 : 2,
+                borderWidth: comic ? 0 : wax ? 3 : dice.grade === 'full_success' ? 4 : 2,
                 borderColor: wax || holo ? color : t.accent.primary,
+                backgroundColor: wax ? t.bg.overlay : undefined,
                 justifyContent: 'center',
                 alignItems: 'center',
                 maxWidth: '100%',
               },
             ]}
           >
+            {wax ? (
+              <View
+                pointerEvents="none"
+                style={{
+                  position: 'absolute',
+                  top: 4,
+                  right: 4,
+                  bottom: 4,
+                  left: 4,
+                  borderRadius: 56,
+                  borderWidth: 1.5,
+                  borderColor: color,
+                  opacity: 0.72,
+                }}
+              />
+            ) : null}
             {comic ? (
               <View pointerEvents="none" style={StyleSheet.absoluteFill}>
                 <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -159,8 +184,8 @@ export function DiceResult({ dice, animate = false }: { dice: Dice; animate?: bo
             ) : null}
             <View
               style={{
-                paddingHorizontal: comic ? 20 : 10,
-                paddingVertical: comic ? 14 : 8,
+                paddingHorizontal: comic ? 20 : wax ? 18 : 10,
+                paddingVertical: comic ? 14 : wax ? 10 : 8,
                 alignItems: 'center',
                 justifyContent: 'center',
               }}

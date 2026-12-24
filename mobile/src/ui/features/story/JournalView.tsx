@@ -108,6 +108,7 @@ export function JournalView(props: {
               {evidence.moves.map(step => (
                 <Button
                   {...control}
+                  block
                   key={step.candidateRef}
                   testID={`try-${step.methodId}`}
                   variant="secondary"
@@ -157,6 +158,7 @@ export function JournalView(props: {
               {target.moves.map(step => (
                 <Button
                   {...control}
+                  block
                   key={step.candidateRef}
                   testID={`try-${step.methodId}`}
                   variant="secondary"

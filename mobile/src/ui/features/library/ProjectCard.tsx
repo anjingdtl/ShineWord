@@ -35,49 +35,73 @@ export function ProjectCard(props: {
         : theme.onRaised.secondary;
 
   return (
-    <Card radiusSize="sm">
-      <View style={{position:'absolute',top:-16,left:-16,bottom:-16,width:10,backgroundColor:spine.accent.primary}}>
-        <View style={{height:'35%',marginTop:16,backgroundColor:spine.effects.cardShadow?spine.accent.tertiary:spine.accent.secondary}}/>
-        <View style={{height:3,marginTop:6,backgroundColor:spine.accent.secondary}}/>
-      </View>
-      <View style={styles.headRow}>
-        <Text
-          style={[typeStyle(theme, theme.type.title), { color: theme.onRaised.primary, flex: 1 }]}
-          accessibilityRole="header">
-          {project.title}
-        </Text>
-        <Button
-          label="⋯"
-          variant="chip"
-          onPress={props.onMenu}
-          accessibilityLabel="项目操作"
-          testID={`project-menu-${project.worldId}`}
-        />
-      </View>
-      <View style={[styles.meta, { gap: theme.space.sm, marginTop: theme.space.xs }]}>
-        <Text style={[typeStyle(theme, theme.type.caption), { color: statusColor,borderWidth:1,borderColor:theme.stage.outline,padding:5,borderRadius:theme.radius.sm }]}>
-          {project.campaign?'旅途中':project.playable?'启程':statusLabel}
-        </Text>
-        <Text style={[typeStyle(theme, theme.type.caption), { color: theme.onRaised.secondary }]}>
-          {`${project.chapterCount} 章 · 更新于 ${project.updatedAt.slice(0, 10)}`}
-        </Text>
-      </View>
-      {project.buildSummary.totalBatches > 0 ? (
-        <Text style={[typeStyle(theme, theme.type.caption), { color: theme.onRaised.secondary, marginTop: theme.space.xs }]}>
-          {`LLM：${project.buildSummary.doneBatches} / ${project.buildSummary.totalBatches} 批${project.buildSummary.dynamicRuns > 0 ? ' · 后台继续构建世界资料' : ''}`}
-        </Text>
-      ) : null}
-      <View style={[styles.actions, { marginTop: theme.space.md, gap: theme.space.sm }]}>
-        <Button label="进入项目" variant={primaryLabel?"secondary":"primary"} onPress={props.onOpenProject} />
-        {primaryLabel ? (
-          <Button label={primaryLabel} variant="primary" onPress={props.onPrimary} />
-        ) : null}
+    <Card radiusSize="sm" unpadded>
+      <View style={styles.cardRow}>
+        <View
+          testID={`project-spine-${project.worldId}`}
+          style={{
+            width: 10,
+            backgroundColor: spine.accent.primary,
+            alignSelf: 'stretch',
+          }}>
+          <View
+            style={{
+              height: 44,
+              marginTop: theme.space.lg,
+              backgroundColor: spine.effects.cardShadow ? spine.accent.tertiary : spine.accent.secondary,
+            }}
+          />
+          <View
+            style={{
+              height: 3,
+              marginTop: 6,
+              backgroundColor: spine.accent.secondary,
+            }}
+          />
+        </View>
+        <View style={[styles.body, { padding: theme.space.lg }]}>
+          <View style={styles.headRow}>
+            <Text
+              style={[typeStyle(theme, theme.type.title), { color: theme.onRaised.primary, flex: 1 }]}
+              accessibilityRole="header">
+              {project.title}
+            </Text>
+            <Button
+              label="⋯"
+              variant="chip"
+              onPress={props.onMenu}
+              accessibilityLabel="项目操作"
+              testID={`project-menu-${project.worldId}`}
+            />
+          </View>
+          <View style={[styles.meta, { gap: theme.space.sm, marginTop: theme.space.xs }]}>
+            <Text style={[typeStyle(theme, theme.type.caption), { color: statusColor,borderWidth:1,borderColor:theme.stage.outline,padding:5,borderRadius:theme.radius.sm }]}>
+              {project.campaign?'旅途中':project.playable?'启程':statusLabel}
+            </Text>
+            <Text style={[typeStyle(theme, theme.type.caption), { color: theme.onRaised.secondary }]}>
+              {`${project.chapterCount} 章 · 更新于 ${project.updatedAt.slice(0, 10)}`}
+            </Text>
+          </View>
+          {project.buildSummary.totalBatches > 0 ? (
+            <Text style={[typeStyle(theme, theme.type.caption), { color: theme.onRaised.secondary, marginTop: theme.space.xs }]}>
+              {`LLM：${project.buildSummary.doneBatches} / ${project.buildSummary.totalBatches} 批${project.buildSummary.dynamicRuns > 0 ? ' · 后台继续构建世界资料' : ''}`}
+            </Text>
+          ) : null}
+          <View style={[styles.actions, { marginTop: theme.space.md, gap: theme.space.sm }]}>
+            <Button label="进入项目" variant={primaryLabel?"secondary":"primary"} onPress={props.onOpenProject} />
+            {primaryLabel ? (
+              <Button label={primaryLabel} variant="primary" onPress={props.onPrimary} />
+            ) : null}
+          </View>
+        </View>
       </View>
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
+  cardRow: { flexDirection: 'row', alignItems: 'stretch' },
+  body: { flex: 1 },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
   actions: { flexDirection: 'row', flexWrap: 'wrap' },

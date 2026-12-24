@@ -66,11 +66,18 @@ export function TextField(props: TextFieldProps): React.JSX.Element {
   const hasError = Boolean(props.error);
   const multiline = props.multiline ?? false;
 
+  const disabledPalette = theme.disabled ?? {
+    bg: theme.bg.sunken,
+    border: theme.border.colorStrong,
+    text: theme.text.secondary,
+  };
   const borderColor = hasError
     ? theme.semantic.bad
-    : focused
-      ? theme.accent.primary
-      : theme.border.color;
+    : disabled
+      ? disabledPalette.border
+      : focused
+        ? theme.accent.primary
+        : theme.border.color;
 
   const fontFamily = props.monospace ? theme.font.numeric : theme.font.ui;
   const lines = props.minLines ?? 3;
@@ -98,21 +105,20 @@ export function TextField(props: TextFieldProps): React.JSX.Element {
         style={[
           styles.inputRow,
           {
-            backgroundColor: theme.bg.overlay,
+            backgroundColor: disabled ? disabledPalette.bg : theme.bg.overlay,
             borderColor,
             borderWidth: focused || hasError ? theme.border.hairline + 1 : theme.border.hairline,
             borderRadius: theme.radius.md,
             paddingHorizontal: theme.space.md,
             paddingVertical: theme.space.sm,
             minHeight,
-            opacity: disabled ? 0.5 : 1,
           },
         ]}>
         <TextInput
           value={props.value}
           onChangeText={props.onChangeText}
           placeholder={props.placeholder}
-          placeholderTextColor={fieldMuted}
+          placeholderTextColor={disabled ? disabledPalette.text : fieldMuted}
           multiline={multiline}
           secureTextEntry={props.secureTextEntry === true && !revealed}
           editable={!disabled}
@@ -131,7 +137,7 @@ export function TextField(props: TextFieldProps): React.JSX.Element {
           style={[
             typeStyle(theme, theme.type.body),
             {
-              color: disabled ? theme.onRaised.secondary : theme.onRaised.primary,
+              color: disabled ? disabledPalette.text : theme.onRaised.primary,
               fontFamily,
               flex: 1,
               minHeight: multiline ? minHeight - theme.space.md * 2 : undefined,

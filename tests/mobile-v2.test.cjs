@@ -11,7 +11,7 @@ function load(path) {
   return exports;
 }
 const { THEMES, THEME_ORDER } = load('theme/tokens');
-const { boardState, damageSince } = load('features/play/encounter/board');
+const { actorPortraitSlots, boardState, damageSince } = load('features/play/encounter/board');
 function contrast(a, b) {
   const lum = (s) =>
     s
@@ -52,6 +52,7 @@ for (const id of THEME_ORDER)
       [t.text.primary, t.bg.base],
       [t.text.secondary, t.bg.base],
       [t.accentOnBase, t.bg.base],
+      [t.disabled.text, t.disabled.bg],
     ];
     for (const bg of [t.bg.raised, t.bg.overlay]) {
       assert.ok(contrast(t.stage.outline, bg) >= 3);
@@ -218,4 +219,183 @@ test('V2 TurnCard sentence splitter handles single-paragraph buffered prose and 
   const infoSrc = fs.readFileSync('mobile/src/ui/features/play/panels/GameInfoPanel.tsx', 'utf8');
   assert.match(infoSrc, /backgroundColor:\s*theme\.bg\.base/);
   assert.doesNotMatch(infoSrc, /backgroundColor:\s*theme\.bg\.raised/);
+});
+
+test('V2 encounter actorPortraitSlots assigns deterministic collision-free slots across party and hostiles', () => {
+  const trio = [
+    { actorId: 'actor-player', name: 'LuXing', side: 'party' },
+    { actorId: 'tpl-guard-h1', name: '巡夜打手', side: 'hostile' },
+    { actorId: 'tpl-scout-h2', name: '持刃暗哨', side: 'hostile' },
+  ];
+  const slotsA = actorPortraitSlots(trio, 2);
+  const slotsB = actorPortraitSlots([...trio].reverse(), 2);
+  assert.deepEqual(slotsA, slotsB, 'slot assignment must be invariant to actor ordering');
+  assert.equal(slotsA['actor-player'], 2, 'player honors chosen opening portrait slot');
+  assert.equal(new Set(Object.values(slotsA)).size, 3, 'all 3 actors must have distinct portrait slots');
+
+  // Stress up to 9 actors (encounter cap) with identical names: still zero collisions.
+  const crowd = Array.from({ length: 9 }, (_, i) => ({
+    actorId: i < 3 ? `ally-${i}` : `enemy-${i}`,
+    name: '同名角色',
+    side: i < 3 ? 'party' : 'hostile',
+  }));
+  const crowdSlots = actorPortraitSlots(crowd);
+  assert.equal(new Set(Object.values(crowdSlots)).size, 9);
+  assert.ok(Object.values(crowdSlots).every((s) => Number.isInteger(s) && s >= 0 && s < 10));
+});
+
+test('V2 Button disabled state uses opaque readable semantic tokens without low-opacity washout', () => {
+  const code = ts.transpileModule(fs.readFileSync('mobile/src/ui/components/Button.tsx', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const jsx = (type, props) => ({ type, props: props ?? {} });
+  for (const id of THEME_ORDER) {
+    const t = THEMES[id];
+    const exports = {};
+    new Function('exports', 'require', code)(exports, (req) => {
+      if (req === 'react') return { default: {} };
+      if (req === 'react/jsx-runtime') return { jsx, jsxs: jsx };
+      if (req === 'react-native') return { Pressable: 'Pressable', StyleSheet: { create: (o) => o }, Text: 'Text', View: 'View' };
+      if (req.includes('ThemeContext')) return { useTheme: () => ({ theme: t }) };
+      if (req.includes('Surface')) return { Surface: 'Surface' };
+      if (req.includes('typography')) return { typeStyle: () => ({}) };
+      if (req.includes('a11y')) return { useVerticalHitSlop: () => ({ top: 0, bottom: 0, left: 0, right: 0 }) };
+      return {};
+    });
+    const el = exports.Button({ label: '攻击 巡夜打手', variant: 'primary', disabled: true });
+    const pressStyle = el.props.style({ pressed: false }).flat().filter(Boolean);
+    assert.ok(!pressStyle.some((s) => typeof s.opacity === 'number' && s.opacity < 0.8), `${id} disabled must not wash out via low opacity`);
+    const surface = el.props.children;
+    assert.equal(surface.props.backgroundColor, t.disabled.bg);
+    assert.equal(surface.props.borderColor, t.disabled.border);
+    assert.equal(surface.props.shadow, null, `${id} disabled drops hard comic shadow`);
+    const text = surface.props.children[1];
+    assert.equal(text.props.style[1].color, t.disabled.text);
+    assert.ok(contrast(t.disabled.text, t.disabled.bg) >= 4.5, `${id} disabled contrast >= 4.5`);
+  }
+});
+
+test('V2 ProjectCard renders a visible unpadded row book spine without negative clipping', () => {
+  const src = fs.readFileSync('mobile/src/ui/features/library/ProjectCard.tsx', 'utf8');
+  assert.match(src, /<Card\s+radiusSize="sm"\s+unpadded/);
+  assert.doesNotMatch(src, /left:\s*-16/);
+  assert.match(src, /flexDirection:\s*'row'/);
+  assert.match(src, /testID=\{`project-spine-\$\{project\.worldId\}`\}/);
+});
+
+test('V2 ThumbActionDock expanded ratio and computeFitScrollY prevent top-title slicing', () => {
+  const code = ts.transpileModule(fs.readFileSync('mobile/src/ui/features/story/ThumbActionDock.tsx', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const exports = {};
+  const noop = () => ({});
+  new Function('exports', 'require', code)(exports, (req) =>
+    req === 'react-native'
+      ? { Pressable: 'Pressable', Text: 'Text', View: 'View', useWindowDimensions: () => ({ height: 844, fontScale: 1 }) }
+      : new Proxy(noop, { get: () => noop }),
+  );
+  assert.equal(exports.dockRatio(844, 1.0, { expanded: false }), 0.34);
+  assert.ok(exports.dockRatio(844, 1.0, { expanded: true }) >= 0.55 && exports.dockRatio(844, 1.0, { expanded: true }) <= 0.6);
+  assert.equal(exports.dockRatio(640, 1.0, { expanded: true }), 0.52);
+  // Real flow-step-2-risk scenario: card height 291 inside 311 viewport at top=12 must NOT scroll past top (12).
+  const yFit = exports.computeFitScrollY(12, 291, 311, 0);
+  assert.ok(yFit == null || yFit <= 12, `scroll ${yFit} must never clip top=12`);
+  // Oversized card (height 420 > viewport 300) aligns to card top (top - 12 = 88).
+  assert.equal(exports.computeFitScrollY(100, 420, 300, 0), 88);
+});
+
+test('V2 PlayActionArea filters duplicate combat controls when tactics grid is active', () => {
+  const code = ts.transpileModule(fs.readFileSync('mobile/src/ui/features/play/PlayActionArea.tsx', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const exports = {};
+  const noop = () => ({});
+  new Function('exports', 'require', code)(exports, () => new Proxy(noop, { get: () => noop }));
+  const sample = [
+    { id: 'choose-target', kind: 'inspect', target: 'combatants', label: '选择攻击目标' },
+    { id: 'attack-target', kind: 'attack', targetActorId: 'e1', label: '攻击' },
+    { id: 'rescue-ally', kind: 'rescue', targetActorId: 'a1', label: '援救' },
+    { id: 'retreat', kind: 'retreat', label: '撤离' },
+    { id: 'special', kind: 'act', intent: '掀翻火盆', label: '掀翻火盆' },
+  ];
+  assert.deepEqual(
+    exports.filterEncounterOperationalChoices(sample, true).map((c) => c.id),
+    ['special'],
+  );
+  assert.equal(exports.filterEncounterOperationalChoices(sample.slice(0, 4), true).length, 0);
+});
+
+test('V2 useReducedMotion re-checks system setting when AppState returns to active', async () => {
+  const code = ts.transpileModule(fs.readFileSync('mobile/src/ui/components/a11y.ts', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  let reducedSetting = false;
+  let stateValue = true;
+  let effectCleanup = null;
+  let appStateListener = null;
+  let removedReduce = 0;
+  let removedApp = 0;
+  const exports = {};
+  new Function('exports', 'require', code)(exports, (req) => {
+    if (req === 'react') {
+      return {
+        useState: (init) => {
+          stateValue = init;
+          return [stateValue, (next) => { stateValue = next; }];
+        },
+        useEffect: (fn) => { effectCleanup = fn(); },
+        useMemo: (fn) => fn(),
+      };
+    }
+    if (req === 'react-native') {
+      return {
+        AccessibilityInfo: {
+          isReduceMotionEnabled: async () => reducedSetting,
+          addEventListener: () => ({ remove: () => { removedReduce += 1; } }),
+        },
+        AppState: {
+          addEventListener: (_evt, cb) => {
+            appStateListener = cb;
+            return { remove: () => { removedApp += 1; } };
+          },
+        },
+      };
+    }
+    return { useTheme: () => ({ theme: THEMES.ink }) };
+  });
+  exports.useReducedMotion();
+  await Promise.resolve();
+  assert.equal(stateValue, false);
+  reducedSetting = true;
+  assert.equal(typeof appStateListener, 'function');
+  appStateListener('background');
+  await Promise.resolve();
+  assert.equal(stateValue, false, 'background event does not trigger foreground sync');
+  appStateListener('active');
+  await Promise.resolve();
+  assert.equal(stateValue, true, 'returning to active re-queries reduce motion');
+  effectCleanup();
+  assert.equal(removedReduce, 1);
+  assert.equal(removedApp, 1);
+});
+
+test('V2 ShineWordResponseModule separates haptic silent-mode gate from audible audio gate and StoryHeader strips stray dots', () => {
+  const kt = fs.readFileSync('mobile/android/app/src/main/java/com/shineword/app/ShineWordResponseModule.kt', 'utf8');
+  assert.match(kt, /RINGER_MODE_SILENT/);
+  assert.match(kt, /fun haptic[\s\S]*?hapticAllowed\(\)/);
+  assert.match(kt, /fun playCue[\s\S]*?!audible\(\)/);
+
+  const headerCode = ts.transpileModule(fs.readFileSync('mobile/src/ui/features/story/StoryHeader.tsx', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const exports = {};
+  const noop = () => ({});
+  new Function('exports', 'require', headerCode)(exports, (req) =>
+    req === 'react-native'
+      ? { StyleSheet: { create: (o) => o }, PixelRatio: { getFontScale: () => 1 }, Pressable: 'Pressable', Text: 'Text', View: 'View', useWindowDimensions: () => ({ width: 390, height: 844, fontScale: 1 }) }
+      : new Proxy(noop, { get: () => noop }),
+  );
+  assert.equal(exports.formatHeaderLocation('青石巷 · '), '青石巷');
+  assert.equal(exports.formatHeaderLocation(' · 票柜 · '), '票柜');
+  assert.equal(exports.formatHeaderLocation('雾津 · 票柜'), '雾津 · 票柜');
 });

@@ -539,16 +539,19 @@ test('U07 the first screen gives the picture up on short windows and enlarged te
   assert.deepEqual(heights, { '720/1': 151, '640/1': 118, '720/1.3': 144, '720/2': 68 });
 });
 
-test('U07 an opened risk scrolls its own confirm button into reach', async () => {
+test('U07 an opened risk scrolls its own confirm button into reach without slicing the header', async () => {
   const h = harborHarness();
   await h.ready();
   await h.press('move-inspect');
-  // The row ends 1500 px down a 1200 px viewport once its risk is open.
+  // The row fills the entire 1200 px viewport once its risk is open: align cleanly to its top (300) so neither title nor confirm is sliced.
   h.fireViewport(1200, 0);
   h.fireColumn(0);
   h.fireRow('move-inspect', 300, 1200);
   assert.ok(h.scrolls.length >= 1, 'opening a risk must bring its confirm button into view');
-  assert.deepEqual(h.scrolls[h.scrolls.length - 1], { y: 332, animated: false });
+  assert.deepEqual(h.scrolls[h.scrolls.length - 1], { y: 300, animated: false });
+  // A card taller than the viewport prioritizes its top header (top - 12 = 288) instead of slicing the title off.
+  h.fireRow('move-inspect', 300, 1400);
+  assert.deepEqual(h.scrolls[h.scrolls.length - 1], { y: 288, animated: false });
   // A row that already fits is left where the player is reading.
   const before = h.scrolls.length;
   h.fireRow('move-inspect', 100, 200);
@@ -580,7 +583,7 @@ test('U07 an open preview is fitted again when the keyboard closes', async () =>
   await flush();
   await flush();
   assert.ok(h.scrolls.length > fitted, 'a window height change must fit the open row again');
-  assert.deepEqual(h.scrolls[h.scrolls.length - 1], { y: 308, animated: false });
+  assert.deepEqual(h.scrolls[h.scrolls.length - 1], { y: 292, animated: false });
   dims = { width: 360, height: 720, fontScale: 1 };
 });
 
@@ -599,8 +602,8 @@ test('U07 a self-written candidate is fitted from where the editor block really 
   assert.ok(block, 'the editor block must be measurable');
   block.props.onLayout({ nativeEvent: { layout: { y: 600, height: 900 } } });
   h.fireRow('move-profession', 100, 900);
-  // bottom = 200 + 600 + 100 + 900 = 1800 on a 1124 px viewport.
-  assert.deepEqual(h.scrolls[h.scrolls.length - 1], { y: 708, animated: false });
+  // bottom = 200 + 600 + 100 + 900 = 1800 on a 1124 px viewport -> 1800 - 1124 + 16 = 692.
+  assert.deepEqual(h.scrolls[h.scrolls.length - 1], { y: 692, animated: false });
 });
 
 test('U07 the dice-formula toggle is at least 48 dp on both sides', () => {

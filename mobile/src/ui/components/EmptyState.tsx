@@ -27,7 +27,7 @@ export function EmptyState(props: {
           paddingVertical: props.compact ? theme.space.lg : theme.space.xxl,
           paddingHorizontal: theme.space.lg,
           gap: theme.space.sm,
-          borderColor: theme.border.color,
+          borderColor: theme.scheme === 'light' ? theme.text.secondary : theme.border.colorStrong,
           borderWidth: theme.border.hairline,
           borderStyle: 'dashed',
           borderRadius: theme.radius.md,

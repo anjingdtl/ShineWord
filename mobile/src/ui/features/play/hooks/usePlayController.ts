@@ -783,18 +783,25 @@ export function usePlayController(): PlayController {
   const target = encounter?boardState(encounter,lock?.encounter===encounter.encounterId?lock.id:undefined).target:null;
   const disabledAlly = encounter?.actors.find(actor => actor.side === 'party' && actor.conditions.includes('disabled')) ?? null;
   const currentActor = encounter?.actors.find(actor => actor.actorId === encounter.currentActorId) ?? null;
+  const zoneIds = new Set(encounter?.zones.map(zone => zone.zoneId) ?? []);
+  const zoneById = new Map(encounter?.zones.map(zone => [zone.zoneId, zone]) ?? []);
   const movementOptions = encounter
     ? encounter.actors
         .filter(actor =>
           actor.side === 'party' && actor.hp > 0 && !actor.conditions.includes('disabled') &&
           !actor.movedThisRound && (actor.actorId === encounter.currentActorId || actor.actedThisRound))
-        .flatMap(actor => encounter.zones
-          .filter(zone => zone.zoneId !== actor.zoneId && zone.exits.includes(actor.zoneId))
-          .map(zone => ({ actor, zone })))
+        .flatMap(actor => {
+          const source = actor.zoneId ? zoneById.get(actor.zoneId) : undefined;
+          return encounter.zones
+            .filter(zone => zone.zoneId !== actor.zoneId && Boolean(source?.exits.includes(zone.zoneId)))
+            .map(zone => ({ actor, zone }));
+        })
     : [];
+  const currentZone = currentActor?.zoneId ? zoneById.get(currentActor.zoneId) : undefined;
+  const currentZoneCanRetreat = Boolean(currentZone?.exits.some(exitId => !zoneIds.has(exitId)));
   const dashZones = encounter?.currentActorIsPlayer && currentActor && currentActor.hp > 0 &&
-    !currentActor.conditions.includes('disabled') && !currentActor.actedThisRound
-    ? encounter.zones.filter(zone => zone.zoneId !== currentActor.zoneId && zone.exits.includes(currentActor.zoneId))
+    !currentActor.conditions.includes('disabled') && !currentActor.actedThisRound && currentZoneCanRetreat
+    ? encounter.zones.filter(zone => zone.zoneId !== currentActor.zoneId && Boolean(currentZone?.exits.includes(zone.zoneId)))
     : [];
   const joinable = encounter && projection
     ? [...(projection.player ? [projection.player] : []), ...projection.party]

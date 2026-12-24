@@ -302,6 +302,7 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
         compact={editing||keyboardVisible||preview||reviewing||recoveryLocked} actor={view?.player?.name}
         status="状态" onStatus={()=>openInfo('character')} onBag={()=>openInfo('items')}
         battle={combat&&!keyboardVisible&&!recoveryLocked?<EncounterHud controller={controller}
+          playerSlot={portraitSlot}
           onZone={id=>{setZone(id);dock.current?.scrollTo({y:0,animated:false});}}
           onSelectActor={id=>{setPawn(id);openInfo('character');}}/>:undefined}
         header={<PlayHeader
@@ -388,7 +389,7 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
       />
 
       </StoryTheater>
-      {!recoveryLocked?<ThumbActionDock editing={keyboardVisible||editing} reviewing={reviewing&&!editing}
+      {!recoveryLocked?<ThumbActionDock editing={keyboardVisible||editing} expanded={preview||Boolean(zone)} reviewing={reviewing&&!editing}
         onReturn={()=>{setReviewing(false);setJump(j=>j+1);}}>
         {actionArea}
       </ThumbActionDock>:null}

@@ -124,7 +124,7 @@ export function NarrativeFeed(props: {
         }}
         scrollEventThrottle={64}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: theme.space.lg, gap: theme.space.md }}
+        contentContainerStyle={{ padding: theme.space.lg, paddingBottom: theme.space.xl, gap: theme.space.md }}
         ListHeaderComponent={props.header ? <View style={{ gap: theme.space.md }}>{props.header}</View> : null}
         ListEmptyComponent={
           <EmptyState

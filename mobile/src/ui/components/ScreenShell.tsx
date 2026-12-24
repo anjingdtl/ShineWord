@@ -30,7 +30,9 @@ export function ScreenShell(props: {
             flex: 1,
             backgroundColor: theme.bg.base,
             paddingTop: insets.top,
-            paddingBottom: props.bottom ? insets.bottom : 0,
+            paddingBottom: props.bottom
+              ? Math.max(insets.bottom, theme.space.sm) + (fontScale >= 1.6 ? theme.space.sm : 0)
+              : 0,
           },
           props.style,
         ]}>

@@ -103,6 +103,7 @@ export function CombatActions(props: {
                   <Button
                     wrapLabel
                     key={`dash-${zone.zoneId}`}
+                    testID={`combat-dash-${zone.zoneId}`}
                     label={`疾行→${zone.zoneId}（消耗主要行动）`}
                     variant="secondary"
                     onPress={() =>
@@ -152,6 +153,7 @@ export function CombatActions(props: {
                 <Button
                   wrapLabel
                   key={`move-${actor.actorId}-${zone.zoneId}`}
+                  testID={`combat-move-${actor.actorId}-${zone.zoneId}`}
                   label={`${actor.name} 消耗移动行动 →${zone.zoneId}`}
                   variant="chip"
                   onPress={() =>

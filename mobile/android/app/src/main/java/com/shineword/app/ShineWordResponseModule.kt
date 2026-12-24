@@ -19,11 +19,15 @@ class ShineWordResponseModule(private val ctx: ReactApplicationContext) : ReactC
             it.getStreamVolume(AudioManager.STREAM_MUSIC) > 0
     } == true
 
+    private fun hapticAllowed(): Boolean = audio?.let {
+        it.ringerMode != AudioManager.RINGER_MODE_SILENT
+    } == true
+
     @ReactMethod
     fun haptic(kind: String, weight: Double) {
         ctx.runOnUiQueueThread {
             val view = ctx.currentActivity?.window?.decorView ?: return@runOnUiQueueThread
-            if (!view.hasWindowFocus() || !audible()) return@runOnUiQueueThread
+            if (!view.hasWindowFocus() || !hapticAllowed()) return@runOnUiQueueThread
             val feedback = when {
                 Build.VERSION.SDK_INT >= 30 && kind == "error" -> HapticFeedbackConstants.REJECT
                 Build.VERSION.SDK_INT >= 30 && kind == "success" -> HapticFeedbackConstants.CONFIRM

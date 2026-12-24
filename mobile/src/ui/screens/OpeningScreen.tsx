@@ -730,7 +730,7 @@ function Dossier():React.JSX.Element {
             ) : null}
           </>
         ) : quickStep === 0 ? (
-          <QuickOpeningIdentity avatar={avatar} selectAvatar={selectAvatar} anchor={quickAnchorLabel+" · "+locationLabel}
+          <QuickOpeningIdentity avatar={avatar} selectAvatar={selectAvatar} anchor={[quickAnchorLabel, locationLabel].filter(Boolean).join(' · ')}
             setup={setup}
             kind={kind}
             onKindChange={nextKind => {
@@ -817,12 +817,14 @@ function Dossier():React.JSX.Element {
           <Button
             label="上一步"
             variant="secondary"
+            wrapLabel
             onPress={() => setStep(current => Math.max(0, current - 1))}
             disabled={step === 0}
             style={{ flex: 1 }}
           />
           <Button
             label="下一步"
+            wrapLabel
             onPress={() => setStep(current => Math.min(WIZARD_STEPS.length - 1, current + 1))}
             disabled={!canAdvance}
             style={{ flex: 1 }}
@@ -834,7 +836,6 @@ function Dossier():React.JSX.Element {
       {!advancedWizard ? (
         <View
           style={{
-            flexDirection: 'row',
             gap: theme.space.sm,
             paddingHorizontal: theme.space.lg,
             paddingBottom: theme.space.md,
@@ -843,28 +844,33 @@ function Dossier():React.JSX.Element {
             borderTopColor: theme.border.color,
             backgroundColor: theme.bg.base,
           }}>
-          {quickStep === 1 ? (
+          <View style={{ flexDirection: 'row', gap: theme.space.sm }}>
+            {quickStep === 1 ? (
+              <Button
+                label="上一步"
+                variant="secondary"
+                wrapLabel
+                onPress={() => setQuickStep(0)}
+                style={{ flexShrink: 0 }}
+              />
+            ) : null}
             <Button
-              label="上一步"
-              variant="secondary"
-              onPress={() => setQuickStep(0)}
+              label={quickStep === 0 ? '下一步' : busy ? '正在开始…' : '开始故事'}
+              wrapLabel
+              onPress={quickStep === 0 ? advanceQuickStep : startLocal}
+              disabled={quickStep === 0 ? !quickIdentityReady : busy || !quickStartReady || proposal !== null || planningPhase === 'preparing' || planningPhase === 'planning' || planningPhase === 'validating'}
               style={{ flex: 1 }}
+              testID={quickStep === 0 ? 'opening-next' : 'quick-opening-start'}
             />
-          ) : null}
-          <Button
-            label={quickStep === 0 ? '下一步' : busy ? '正在开始…' : '开始故事'}
-            onPress={quickStep === 0 ? advanceQuickStep : startLocal}
-            disabled={quickStep === 0 ? !quickIdentityReady : busy || !quickStartReady || proposal !== null || planningPhase === 'preparing' || planningPhase === 'planning' || planningPhase === 'validating'}
-            style={{ flex: 1 }}
-            testID={quickStep === 0 ? 'opening-next' : 'quick-opening-start'}
-          />
+          </View>
           {quickStep === 1 && !busy ? (
             <Button
               label="AI 定制主线（较慢）"
               variant="secondary"
+              wrapLabel
+              block
               onPress={create}
               disabled={!quickStartReady || proposal !== null}
-              style={{ flex: 1 }}
               testID="quick-opening-start-ai"
             />
           ) : null}

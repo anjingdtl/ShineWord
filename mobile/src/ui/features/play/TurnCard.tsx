@@ -28,8 +28,8 @@ export function TurnCard(props: { turn: TurnView; fresh?: boolean; skip?: boolea
   const animateReveal = Boolean(props.fresh && !props.skip && scale > 0);
   const paragraphs = turn.text.split(/\n+/).filter(Boolean);
   return (
-    <View style={styles.wrapper}>
-      <Card ornament={theme.ornament.corner !== 'hud'}>
+    <View style={[styles.wrapper, theme.id === 'manga' ? styles.mangaWrapper : null]}>
+      <Card ornament={theme.ornament.corner !== 'hud'} padding={theme.id === 'manga' ? theme.space.xl : undefined}>
         <View style={{ gap: theme.space.md }}>
           {turn.choice ? (
             <View style={{ gap: theme.space.xs }}>
@@ -109,7 +109,7 @@ export function TurnCard(props: { turn: TurnView; fresh?: boolean; skip?: boolea
           style={{
             position: 'absolute',
             left: theme.space.xl,
-            bottom: -9,
+            bottom: -5,
             width: theme.space.lg,
             height: theme.space.lg,
             backgroundColor: theme.bg.raised,
@@ -126,5 +126,6 @@ export function TurnCard(props: { turn: TurnView; fresh?: boolean; skip?: boolea
 
 const styles = StyleSheet.create({
   wrapper: { position: 'relative' },
+  mangaWrapper: { marginBottom: 12 },
   inkRule: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 2 },
 });
