@@ -48,6 +48,8 @@ export function PlayHeader(props: {
   onMore: () => void;
   busy?: boolean;
   compact?: boolean;
+  /** When false, renders on solid base background as a fixed bar above the scroll view. */
+  floating?: boolean;
 }): React.JSX.Element {
   const { theme } = useTheme();
   const clock = props.clockSeconds === null ? null : formatWorldClock(theme.id, props.clockSeconds);
@@ -62,7 +64,7 @@ export function PlayHeader(props: {
   ];
   const meta = subtitleParts.join(' · ') || null;
   return (
-    <StoryHeader floating
+    <StoryHeader floating={props.floating ?? true}
       location={primaryTitle}
       onBack={props.onBack}
       onJournal={props.onJournal}

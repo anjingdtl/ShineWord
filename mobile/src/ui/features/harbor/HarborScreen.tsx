@@ -43,6 +43,7 @@ import {
 } from '../../../runtime';
 import { createExportFile, writeExportFile } from '../../../fileBridge';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { LAYOUT_RESIZE_COOLDOWN_MS, resolveHarborStageCollapsed } from '../play/playScrollState';
 import type { RootStackParamList } from '../../navigation/types';
 import { Button } from '../../components/Button';
 import { ScreenShell } from '../../components/ScreenShell';
@@ -104,6 +105,8 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   const oldScene = useRef<SceneId | undefined>(undefined);
   const [beat, setBeat] = useState(4);
   const [scrolled, setScrolled] = useState(false);
+  const scrolledRef = useRef(false);
+  const scrollGuardUntil = useRef(0);
   const [reviewing, setReviewing] = useState(false);
   const ref = useRef<ScrollView>(null);
   const { title: heading, read } = useReadingAnchor();
@@ -140,6 +143,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [contentBoxH, setContentBoxH] = useState<number>();
   const [stageBoxH, setStageBoxH] = useState<number>();
+  const stageBoxHRef = useRef<number | undefined>(undefined);
   const [all, showAll] = useState(false);
   const [blockedOpen, showBlocked] = useState(false);
   const [cues, setCues] = useState(false);
@@ -352,6 +356,8 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       // What the review tab cached belongs to the story before this decision.
       oldScene.current = scene;
       setBeat(scale ? 0 : 4);
+      scrolledRef.current = false;
+      scrollGuardUntil.current = Date.now() + LAYOUT_RESIZE_COOLDOWN_MS;
       setScrolled(false);
       setReviewing(false);
       setScenes(undefined);
@@ -821,8 +827,20 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
           style={flow ? { flexGrow: 0, flexShrink: 0 } : undefined}
           scrollEventThrottle={32}
           onScroll={(e) => {
-            if (e.nativeEvent.contentOffset.y > 48) setScrolled(true);
-            else if (e.nativeEvent.contentOffset.y <= 1) setScrolled(false);
+            const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+            const next = resolveHarborStageCollapsed({
+              currentlyCollapsed: scrolledRef.current,
+              contentOffsetY: contentOffset.y,
+              contentHeight: contentSize.height,
+              viewportHeight: layoutMeasurement.height,
+              nowMs: Date.now(),
+              guardUntilMs: scrollGuardUntil.current,
+            });
+            if (next !== scrolledRef.current) {
+              scrolledRef.current = next;
+              scrollGuardUntil.current = Date.now() + LAYOUT_RESIZE_COOLDOWN_MS;
+              setScrolled(next);
+            }
           }}
           contentContainerStyle={{
             paddingHorizontal: 14,
@@ -1105,7 +1123,16 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
         importantForAccessibility={sub ? 'no-hide-descendants' : 'auto'}
         accessibilityElementsHidden={!!sub}
       >
-        <View onLayout={(e) => setStageBoxH(e.nativeEvent.layout.height)} style={flow ? undefined : { flexShrink: 0 }}>
+        <View
+          onLayout={(e) => {
+            const nextH = Math.round(e.nativeEvent.layout.height);
+            if (stageBoxHRef.current === undefined || Math.abs(nextH - stageBoxHRef.current) >= 4) {
+              stageBoxHRef.current = nextH;
+              setStageBoxH(nextH);
+            }
+          }}
+          style={flow ? undefined : { flexShrink: 0 }}
+        >
         <DynamicStage
           scene={beat < 3 && oldScene.current ? oldScene.current : scene}
           compact={flow ? false : compactStageNow}

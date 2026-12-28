@@ -32,14 +32,18 @@ export function DynamicStage(p: {
   onBag: () => void;
   battle?: React.ReactNode;
   instant?: boolean;
+  /** Fixed banner height override when embedded inside an outer scroll view. */
+  heightOverride?: number;
 }) {
   const { theme: t } = useTheme();
   const { height, fontScale } = useWindowDimensions();
   const rhythm = usePerformance();
   const scale = p.instant ? 0 : rhythm.scale;
   const full = stageBudget(height, fontScale, false);
-  const budget = stageBudget(height, fontScale, p.compact);
-  const style = useAnimatedStyle(() => ({ minHeight: withTiming(budget, { duration: 210 * scale }) }));
+  const budget = p.heightOverride ?? stageBudget(height, fontScale, p.compact);
+  const style = useAnimatedStyle(() => ({
+    minHeight: p.heightOverride != null ? budget : withTiming(budget, { duration: 210 * scale }),
+  }));
   const comic = t.dice.shape === 'comic_block';
   const cell = t.dice.shape === 'holo_counter';
   const coin = t.dice.shape === 'faceted_poly';

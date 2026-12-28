@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {DynamicStage} from '../features/story/DynamicStage';
 import {Echo,StoryTheater} from '../features/story/StoryTheater';
-import {ThumbActionDock} from '../features/story/ThumbActionDock';
+import {computeFitScrollY, ThumbActionDock} from '../features/story/ThumbActionDock';
 import * as spaceBudgetLib from '../features/story/spaceBudget';
 import * as v2ModeLib from '../v2UiMode';
 import {DiceResult} from '../features/story/DiceResult';
@@ -14,14 +14,25 @@ import {BackHandler} from 'react-native';
 /**
  * PlayScreen — the online story surface.
  *
- * Same reading order and same page shape as the offline story: header with
- * 手记 / 更多, the story in the middle, and exactly one action area. The
- * guidance card, the contextual chips and the composer used to be three
- * separate regions that could each submit; they are one list now, and while a
- * conflict is running that list switches to the conflict's own legal moves.
+ * Non-battle play uses a single unified reading flow under a fixed PlayHeader:
+ * atmospheric scene banner → chapter feed → decision dock, so choices never
+ * overlap or crush chapter prose and scrolling never triggers layout jumps.
+ * Editing ("自己写") pins the composer above the soft keyboard; active combat
+ * keeps the dedicated bounded battle board and tactics dock.
  */
-import React, { useEffect, useState } from 'react';
-import { Keyboard, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  Keyboard,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -36,12 +47,14 @@ import { CampaignProgressCard, useCampaignProgress } from '../features/play/Camp
 import { NarrativeFeed } from '../features/play/NarrativeFeed';
 import { formatWorldClock, PlayHeader } from '../features/play/PlayHeader';
 import { PlayActionArea } from '../features/play/PlayActionArea';
+import { computeLandingScrollY, resolveJumpPillVisible } from '../features/play/playScrollState';
 import { GameInfoPanel } from '../features/play/panels/GameInfoPanel';
 import { PlayPanel } from '../features/play/panels/PlayPanel';
 import { StoryHeader } from '../features/story/StoryHeader';
 import { useContextualActions } from '../features/play/hooks/useContextualActions';
 import { usePlayController } from '../features/play/hooks/usePlayController';
 import { recordStartupEvent } from '../../../../src/application/observability/startupTrace';
+import { BackgroundPattern } from '../theme/ornaments/BackgroundPattern';
 import { ThemeScope, useTheme } from '../theme/ThemeContext';
 import { THEMES } from '../theme/tokens';
 import type { RootStackParamList } from '../navigation/types';
@@ -77,17 +90,31 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
     }).catch(()=>undefined);
     return ()=>{live=false;};
   },[campaignId]);
-  const [reviewing,setReviewing]=useState(false);
-  const [jump,setJump]=useState(0);
   const [preview,setPreview]=useState(false);
   const [brought,setBrought]=useState<OnlineItemBringBack|null>(null);
   const broughtArmedAt=React.useRef(0);
   const [contentBoxH,setContentBoxH]=useState<number>();
   const [stageBoxH,setStageBoxH]=useState<number>();
+  const contentBoxHRef=React.useRef<number|undefined>(undefined);
+  const stageBoxHRef=React.useRef<number|undefined>(undefined);
   const [zone,setZone]=useState<string>();
   const [pawn,setPawn]=useState<string>();
   const [skipped,setSkipped]=useState(false);
   const [freshTurnId,setFreshTurnId]=useState<string|null>(null);
+  const [showJumpPill,setShowJumpPill]=useState(false);
+  const showJumpPillRef=React.useRef(false);
+  const readingScrollRef=React.useRef<ScrollView>(null);
+  const readingScrollYRef=React.useRef(0);
+  const readingViewportHRef=React.useRef(0);
+  const readingContentHRef=React.useRef(0);
+  const readingDraggingRef=React.useRef(false);
+  const followingLiveBeatRef=React.useRef(false);
+  const theaterYRef=React.useRef(0);
+  const dockYRef=React.useRef(0);
+  const latestTurnMetaRef=React.useRef<{turnId:string;y:number;height:number}|null>(null);
+  const initialLandedBranchRef=React.useRef<string|null>(null);
+  const lastObservedTurnIdRef=React.useRef<string|null>(null);
+  const fittedExpandedKeyRef=React.useRef<string|null>(null);
   const seenTurnId=React.useRef<string|null>(null);
   const hadBeat=React.useRef(false);
   const beatActiveRef=React.useRef(false);
@@ -102,7 +129,18 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
   useEffect(()=>{
     beatActiveRef.current=false;beatSkippedRef.current=false;
     setSkipped(false);setFreshTurnId(null);seenTurnId.current=null;
+    initialLandedBranchRef.current=null;
+    lastObservedTurnIdRef.current=null;
+    latestTurnMetaRef.current=null;
+    readingScrollYRef.current=0;
+    followingLiveBeatRef.current=false;
+    fittedExpandedKeyRef.current=null;
+    showJumpPillRef.current=false;
+    setShowJumpPill(false);
   },[branchId]);
+  useEffect(()=>{
+    if(!preview)fittedExpandedKeyRef.current=null;
+  },[preview]);
   useEffect(()=>{
     if(beat){
       if(!beatActiveRef.current){
@@ -289,7 +327,7 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
     expanded: preview || Boolean(zone) || Boolean(brought),
     editing,
     keyboardVisible,
-    reviewing,
+    reviewing: false,
     measuredStageHeight: stageBoxH,
   }) ?? ({
     flow: false, compactStage: false, stageNormalHeight: 147, stageCompactHeight: 56,
@@ -297,13 +335,173 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
     dockMaxHeight: Math.max(140, Math.round(winH * 0.44)), theaterMinHeight: 116,
   });
 
+  const unifiedReading = !combat && !recoveryLocked;
+  const dockPinned = unifiedReading && !spaceBudget.flow && editing;
+  const embeddedStageH = fontScale >= 1.6 ? 64 : fontScale >= 1.3 ? 118 : winH < 700 ? 96 : 112;
+
+  const latestVisibleTurnId = useMemo(() => {
+    for (let i = turns.length - 1; i >= 0; i -= 1) {
+      const turn = turns[i];
+      if (turn.text.trim() || turn.choice || turn.result) return turn.turnId;
+    }
+    return null;
+  }, [turns]);
+
+  const syncJumpPill = useCallback(() => {
+    const next = resolveJumpPillVisible({
+      currentlyVisible: showJumpPillRef.current,
+      scrollY: readingScrollYRef.current,
+      viewportHeight: readingViewportHRef.current,
+      contentHeight: readingContentHRef.current,
+      dockY: dockYRef.current,
+    });
+    if (next !== showJumpPillRef.current) {
+      showJumpPillRef.current = next;
+      setShowJumpPill(next);
+    }
+  }, []);
+
+  const scrollToChoices = useCallback(() => {
+    const animated = scale > 0;
+    if (dockYRef.current > 0) {
+      readingScrollRef.current?.scrollTo({ y: Math.max(0, dockYRef.current - 16), animated });
+    } else {
+      readingScrollRef.current?.scrollToEnd?.({ animated });
+    }
+    if (showJumpPillRef.current) {
+      showJumpPillRef.current = false;
+      setShowJumpPill(false);
+    }
+  }, [scale]);
+
+  const tryLandOnLatest = useCallback(() => {
+    if (!unifiedReading || !latestVisibleTurnId || readingDraggingRef.current) return;
+    const meta = latestTurnMetaRef.current;
+    if (!meta || meta.turnId !== latestVisibleTurnId) return;
+    const viewportH = readingViewportHRef.current;
+    const contentH = readingContentHRef.current;
+    if (viewportH <= 0 || contentH <= 0) return;
+
+    const absTurnY = theaterYRef.current + meta.y;
+    if (initialLandedBranchRef.current !== branchId) {
+      initialLandedBranchRef.current = branchId;
+      lastObservedTurnIdRef.current = latestVisibleTurnId;
+      const targetY = computeLandingScrollY(absTurnY, contentH, viewportH);
+      readingScrollRef.current?.scrollTo({ y: targetY, animated: false });
+      readingScrollYRef.current = targetY;
+      syncJumpPill();
+      return;
+    }
+
+    if (lastObservedTurnIdRef.current && latestVisibleTurnId !== lastObservedTurnIdRef.current) {
+      lastObservedTurnIdRef.current = latestVisibleTurnId;
+      const scrollY = readingScrollYRef.current;
+      const wasFollowingBeat = followingLiveBeatRef.current;
+      followingLiveBeatRef.current = false;
+      const turnTopVisible = absTurnY >= scrollY - 24 && absTurnY <= scrollY + viewportH * 0.6;
+      const readerNearLatest = wasFollowingBeat
+        || dockYRef.current <= scrollY + viewportH + 180;
+      if (readerNearLatest && !turnTopVisible) {
+        const targetY = computeLandingScrollY(absTurnY, contentH, viewportH);
+        readingScrollRef.current?.scrollTo({ y: targetY, animated: scale > 0 });
+        readingScrollYRef.current = targetY;
+        syncJumpPill();
+      }
+    }
+  }, [unifiedReading, latestVisibleTurnId, branchId, scale, syncJumpPill]);
+
+  useEffect(() => {
+    if (!unifiedReading || (!busy && !beat)) return;
+    if (readingDraggingRef.current) return;
+    followingLiveBeatRef.current = true;
+    readingScrollRef.current?.scrollToEnd?.({ animated: scale > 0 });
+  }, [unifiedReading, busy, Boolean(beat), scale]);
+
+  const wasEditingRef = React.useRef(false);
+  useEffect(() => {
+    const wasEditing = wasEditingRef.current;
+    wasEditingRef.current = editing;
+    if (wasEditing && !editing && !busy && unifiedReading) {
+      const frame = requestAnimationFrame(() => scrollToChoices());
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [editing, busy, unifiedReading, scrollToChoices]);
+
+  useEffect(() => {
+    if (!dockPinned) return;
+    let settleTimer: ReturnType<typeof setTimeout> | null = null;
+    const timer = setTimeout(() => {
+      if (!readingDraggingRef.current) {
+        readingScrollRef.current?.scrollToEnd?.({ animated: false });
+      }
+      if (keyboardVisible) {
+        settleTimer = setTimeout(() => {
+          if (!readingDraggingRef.current) {
+            readingScrollRef.current?.scrollToEnd?.({ animated: false });
+          }
+        }, 220);
+      }
+    }, 80);
+    return () => {
+      clearTimeout(timer);
+      if (settleTimer) clearTimeout(settleTimer);
+    };
+  }, [dockPinned, keyboardVisible]);
+
+  const handleReadingViewportLayout = useCallback((e: LayoutChangeEvent) => {
+    readingViewportHRef.current = e.nativeEvent.layout.height;
+    tryLandOnLatest();
+    syncJumpPill();
+  }, [tryLandOnLatest, syncJumpPill]);
+
+  const handleReadingContentSizeChange = useCallback((_w: number, h: number) => {
+    readingContentHRef.current = h;
+    if (followingLiveBeatRef.current && !readingDraggingRef.current && (busy || beat)) {
+      readingScrollRef.current?.scrollToEnd?.({ animated: false });
+      return;
+    }
+    if (dockPinned && !readingDraggingRef.current) {
+      readingScrollRef.current?.scrollToEnd?.({ animated: false });
+      return;
+    }
+    tryLandOnLatest();
+    syncJumpPill();
+  }, [busy, beat, dockPinned, tryLandOnLatest, syncJumpPill]);
+
+  const handleReadingScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    readingScrollYRef.current = e.nativeEvent.contentOffset.y;
+    readingViewportHRef.current = e.nativeEvent.layoutMeasurement.height;
+    readingContentHRef.current = e.nativeEvent.contentSize.height;
+    syncJumpPill();
+  }, [syncJumpPill]);
+
+  const handleLatestTurnLayout = useCallback((turnId: string, y: number, height: number) => {
+    latestTurnMetaRef.current = { turnId, y, height };
+    tryLandOnLatest();
+  }, [tryLandOnLatest]);
+
+  const handleExpandedRowLayout = useCallback((key: string, localY: number, height: number) => {
+    if (fittedExpandedKeyRef.current === key) return;
+    fittedExpandedKeyRef.current = key;
+    const viewportH = readingViewportHRef.current;
+    if (viewportH <= 0 || dockYRef.current <= 0) return;
+    const absTop = dockYRef.current + 36 + localY;
+    const target = computeFitScrollY(absTop, height, viewportH, readingScrollYRef.current, 16, 24);
+    if (target != null && target > readingScrollYRef.current) {
+      readingScrollRef.current?.scrollTo({ y: target, animated: scale > 0 });
+    }
+  }, [scale]);
+
   const handleBringBack = (payload: OnlineItemBringBack): void => {
     setInfoOpen(false);
     setPawn(undefined);
-    setReviewing(false);
     broughtArmedAt.current = Date.now();
     setBrought(payload);
-    dock.current?.scrollTo({ y: 0, animated: false });
+    if (unifiedReading) {
+      requestAnimationFrame(() => scrollToChoices());
+    } else {
+      dock.current?.scrollTo({ y: 0, animated: false });
+    }
   };
 
   const handleForkVersion = (targetVersion: number): void => {
@@ -354,9 +552,13 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
     </View>
   ) : null;
 
+  const buildV2UiMode = typeof v2ModeLib.getBuildV2UiMode === 'function' ? v2ModeLib.getBuildV2UiMode() : 'v2';
+  const actionFlow = buildV2UiMode === 'classic' ? flowSpace : unifiedReading ? !dockPinned : spaceBudget.flow;
+
   const actionArea = (
     <PlayActionArea
-      dock={dock} onPreview={setPreview} stateVersion={view?.stateVersion} flow={flowSpace}
+      dock={dock} onPreview={setPreview} stateVersion={view?.stateVersion} flow={actionFlow}
+      onExpandedRowLayout={unifiedReading && !dockPinned ? handleExpandedRowLayout : undefined}
       tactics={combat?<CombatActions controller={controller} zoneId={zone} onCancel={()=>setZone(undefined)} onAttack={attackTarget}/>:null}
       steps={latestGuidance?.steps ?? []}
       allSteps={controller.decision?.steps ?? latestGuidance?.steps ?? []}
@@ -372,6 +574,7 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
       onSubmitIntent={() => void submit()}
       onSubmitStep={controller.submitGuidanceStep}
       onChoose={onChoose}
+      editing={editing}
       onEditingChange={setEditing}
     />
   );
@@ -405,64 +608,112 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
     </>
   ) : null;
 
+  const stageMood = combat
+    ? 'danger'
+    : /集市|商街|人群|市集/.test(turns.at(-1)?.text ?? '')
+      ? 'market'
+      : /清晨|日出|晨曦|休整/.test(turns.at(-1)?.text ?? '')
+        ? 'dawn'
+        : /危险|对峙|追杀/.test(turns.at(-1)?.text ?? '')
+          ? 'danger'
+          : 'night';
+  const stagePaused = infoOpen || moreOpen || progressExpanded || targetPickerOpen || scenePickerOpen;
+
+  const playHeader = (
+    <PlayHeader
+      title={view?.title ?? '故事'}
+      clockSeconds={view?.clockSeconds ?? null}
+      onBack={() => {
+        if (navigation.canGoBack()) navigation.goBack();
+        else navigation.popTo('Tabs', { screen: 'Campaigns' });
+      }}
+      onJournal={() => openInfo(infoTab)}
+      onMore={() => setMoreOpen(true)}
+      busy={busy}
+      compact={keyboardVisible}
+      floating={!unifiedReading}
+    />
+  );
+
   const stageBlock = (
-      <View
-        style={spaceBudget.flow ? undefined : { flexShrink: 0 }}
-        onLayout={(e) => setStageBoxH(e.nativeEvent.layout.height)}
-      >
-        <DynamicStage scene="neutral" portraitSlot={portraitSlot}
-          mood={combat?'danger':/集市|商街|人群|市集/.test(turns.at(-1)?.text??'')?'market':
-            /清晨|日出|晨曦|休整/.test(turns.at(-1)?.text??'')?'dawn':/危险|对峙|追杀/.test(turns.at(-1)?.text??'')?'danger':'night'} paused={infoOpen||moreOpen||progressExpanded||targetPickerOpen||scenePickerOpen}
-          compact={spaceBudget.compactStage || keyboardVisible} actor={view?.player?.name}
-          status="状态" onStatus={()=>openInfo('character')} onBag={()=>openInfo('items')}
-          battle={combat&&!keyboardVisible&&!recoveryLocked?<EncounterHud controller={controller}
+    <View
+      style={spaceBudget.flow ? undefined : { flexShrink: 0 }}
+      onLayout={(e) => {
+        const nextH = Math.round(e.nativeEvent.layout.height);
+        if (stageBoxHRef.current === undefined || Math.abs(nextH - stageBoxHRef.current) >= 4) {
+          stageBoxHRef.current = nextH;
+          setStageBoxH(nextH);
+        }
+      }}
+    >
+      <DynamicStage
+        scene="neutral"
+        portraitSlot={portraitSlot}
+        mood={stageMood}
+        paused={stagePaused}
+        compact={spaceBudget.compactStage || keyboardVisible}
+        actor={view?.player?.name}
+        status="状态"
+        onStatus={() => openInfo('character')}
+        onBag={() => openInfo('items')}
+        battle={combat && !keyboardVisible && !recoveryLocked ? (
+          <EncounterHud
+            controller={controller}
             playerSlot={portraitSlot}
             maxHeight={spaceBudget.flow ? undefined : spaceBudget.boardMaxHeight}
             flow={spaceBudget.flow}
-            onZone={id=>{setZone(id);if(!spaceBudget.flow)dock.current?.scrollTo({y:0,animated:false});}}
-            onSelectActor={id=>{setPawn(id);openInfo('character');}}/>:undefined}
-          header={<PlayHeader
-            title={view?.title ?? '故事'}
-            clockSeconds={view?.clockSeconds ?? null}
-            onBack={() => {
-              if (navigation.canGoBack()) navigation.goBack();
-              else navigation.popTo('Tabs', { screen: 'Campaigns' });
+            onZone={id => {
+              setZone(id);
+              if (!spaceBudget.flow) dock.current?.scrollTo({ y: 0, animated: false });
             }}
-            onJournal={() => openInfo(infoTab)}
-            onMore={() => setMoreOpen(true)}
-            busy={busy}
-            compact={keyboardVisible}
-          />}/>
-      </View>
-      );
-      const skipCallback = (beat||(freshTurnId&&!skipped))&&!reviewing
-        ? ()=>{beatSkippedRef.current=true;setSkipped(true);setFreshTurnId(null);}
-        : undefined;
+            onSelectActor={id => {
+              setPawn(id);
+              openInfo('character');
+            }}
+          />
+        ) : undefined}
+        header={playHeader}
+      />
+    </View>
+  );
 
-      const feedElement = (
-        <NarrativeFeed onReview={spaceBudget.flow ? undefined : setReviewing} jump={jump}
-          flow={spaceBudget.flow}
-          turns={turns}
-          freshTurnId={freshTurnId}
-          skipReveal={skipped}
-          goal={view?.goal ?? ''}
-          busy={busy}
-          header={feedHeader}
-          footer={feedFooter}
-          pinEnd={!spaceBudget.flow && (editing || keyboardVisible || busy)}
-          keyboardVisible={keyboardVisible}
-        />
-      );
+  const skipCallback = beat || (freshTurnId && !skipped)
+    ? () => {
+        beatSkippedRef.current = true;
+        setSkipped(true);
+        setFreshTurnId(null);
+      }
+    : undefined;
 
-      const dockElement = !recoveryLocked ? (
-        <ThumbActionDock flow={spaceBudget.flow} maxHeightOverride={spaceBudget.dockMaxHeight}
-          editing={keyboardVisible||editing} expanded={preview||Boolean(zone)||Boolean(brought)} reviewing={reviewing&&!editing}
-          onReturn={()=>{setReviewing(false);setJump(j=>j+1);}}>
-          {broughtCard ? (
-            <View style={{ flexShrink: 1, minHeight: 0 }}>{broughtCard}{actionArea}</View>
-          ) : actionArea}
-        </ThumbActionDock>
-      ) : null;
+  const feedElement = (
+    <NarrativeFeed
+      flow={unifiedReading || spaceBudget.flow}
+      onLatestTurnLayout={unifiedReading ? handleLatestTurnLayout : undefined}
+      turns={turns}
+      freshTurnId={freshTurnId}
+      skipReveal={skipped}
+      goal={view?.goal ?? ''}
+      busy={busy}
+      header={feedHeader}
+      footer={feedFooter}
+      pinEnd={!spaceBudget.flow && (editing || keyboardVisible || busy)}
+      keyboardVisible={keyboardVisible}
+    />
+  );
+
+  const dockElement = !recoveryLocked ? (
+    <ThumbActionDock
+      flow={actionFlow}
+      seamless={unifiedReading && !dockPinned}
+      maxHeightOverride={actionFlow ? undefined : spaceBudget.dockMaxHeight}
+      editing={keyboardVisible || editing}
+      expanded={preview || Boolean(zone) || Boolean(brought)}
+    >
+      {broughtCard ? (
+        <View style={{ flexShrink: 1, minHeight: 0 }}>{broughtCard}{actionArea}</View>
+      ) : actionArea}
+    </ThumbActionDock>
+  ) : null;
 
       const recoveryElement = recoveryLocked ? (
         <ScrollView style={{ maxHeight: spaceBudget.flow ? undefined : '58%', flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: theme.space.lg, paddingBottom: theme.space.lg, gap: theme.space.sm }}>
@@ -487,7 +738,6 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
         </ScrollView>
       ) : null;
 
-  const buildV2UiMode = typeof v2ModeLib.getBuildV2UiMode === 'function' ? v2ModeLib.getBuildV2UiMode() : 'v2';
   if (buildV2UiMode === 'classic') {
     return (
       <ScreenShell bottom>
@@ -533,7 +783,127 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
     <ScreenShell bottom>
       <View style={{flex:1,maxWidth:560,width:'100%',alignSelf:'center'}} pointerEvents={infoOpen?'none':'auto'}
         importantForAccessibility={infoOpen?'no-hide-descendants':'auto'}>
-        {spaceBudget.flow ? (
+        {unifiedReading ? (
+          <View
+            style={{ flex: 1, minHeight: 0 }}
+            onLayout={(e) => {
+              const nextH = Math.round(e.nativeEvent.layout.height);
+              if (contentBoxHRef.current === undefined || Math.abs(nextH - contentBoxHRef.current) >= 4) {
+                contentBoxHRef.current = nextH;
+                setContentBoxH(nextH);
+              }
+            }}
+          >
+            <View
+              style={{
+                flexShrink: 0,
+                borderBottomWidth: theme.border.hairline,
+                borderBottomColor: theme.border.color,
+              }}
+            >
+              {playHeader}
+            </View>
+            <View style={{ flex: 1, minHeight: 0 }}>
+              <BackgroundPattern style={styles.pattern} />
+              <ScrollView
+                ref={readingScrollRef}
+                testID={spaceBudget.flow ? 'play-flow-scroll' : 'play-reading-scroll'}
+                style={{ flex: 1, minHeight: 0 }}
+                contentContainerStyle={{
+                  paddingBottom: dockPinned ? theme.space.md : insetsBottom + theme.space.xl,
+                  gap: theme.space.sm,
+                }}
+                keyboardShouldPersistTaps="handled"
+                scrollEventThrottle={32}
+                onLayout={handleReadingViewportLayout}
+                onContentSizeChange={handleReadingContentSizeChange}
+                onScroll={handleReadingScroll}
+                onScrollBeginDrag={() => {
+                  readingDraggingRef.current = true;
+                  followingLiveBeatRef.current = false;
+                }}
+                onScrollEndDrag={() => { readingDraggingRef.current = false; }}
+                onMomentumScrollBegin={() => { readingDraggingRef.current = true; }}
+                onMomentumScrollEnd={() => { readingDraggingRef.current = false; }}
+              >
+                <View style={{ flexShrink: 0 }}>
+                  <DynamicStage
+                    scene="neutral"
+                    portraitSlot={portraitSlot}
+                    mood={stageMood}
+                    paused={stagePaused}
+                    compact={false}
+                    heightOverride={embeddedStageH}
+                    actor={view?.player?.name}
+                    status="状态"
+                    onStatus={() => openInfo('character')}
+                    onBag={() => openInfo('items')}
+                    header={null}
+                  />
+                </View>
+                <View
+                  onLayout={(e) => {
+                    theaterYRef.current = e.nativeEvent.layout.y;
+                    tryLandOnLatest();
+                  }}
+                >
+                  <StoryTheater flow skip={skipCallback}>{feedElement}</StoryTheater>
+                </View>
+                {!dockPinned ? (
+                  <View
+                    testID="play-decision-section"
+                    onLayout={(e) => {
+                      dockYRef.current = e.nativeEvent.layout.y;
+                      syncJumpPill();
+                    }}
+                    style={{ paddingTop: theme.space.xs }}
+                  >
+                    <View style={[styles.decisionHeader, { paddingHorizontal: theme.space.md }]}>
+                      <View style={[styles.decisionRule, { backgroundColor: theme.border.color }]} />
+                      <Text style={[typeStyle(theme, theme.type.note), { color: theme.accentOnBase }]}>
+                        当前抉择
+                      </Text>
+                      <View style={[styles.decisionRule, { backgroundColor: theme.border.color }]} />
+                    </View>
+                    {dockElement}
+                  </View>
+                ) : null}
+              </ScrollView>
+              {!dockPinned && !busy && showJumpPill ? (
+                <View
+                  pointerEvents="box-none"
+                  style={[styles.jumpPillWrap, { bottom: Math.max(theme.space.md, insetsBottom) }]}
+                >
+                  <Pressable
+                    testID="return-to-choice"
+                    accessibilityRole="button"
+                    accessibilityLabel="回到当前抉择"
+                    onPress={scrollToChoices}
+                    style={({ pressed }) => [
+                      styles.jumpPill,
+                      {
+                        backgroundColor: theme.bg.raised ?? theme.bg.overlay,
+                        borderColor: theme.accent.primary,
+                        borderRadius: theme.radius.pill ?? 999,
+                        opacity: pressed ? 0.85 : 1,
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        typeStyle(theme, theme.type.choice),
+                        { color: theme.accentText ?? theme.accentOnBase },
+                      ]}
+                    >
+                      回到当前抉择 ↓
+                    </Text>
+                  </Pressable>
+                </View>
+              ) : null}
+            </View>
+            {dockPinned ? dockElement : null}
+          </View>
+        ) : spaceBudget.flow ? (
           <ScrollView
             testID="play-flow-scroll"
             style={{ flex: 1, minHeight: 0 }}
@@ -548,7 +918,13 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
         ) : (
           <View
             style={{ flex: 1, minHeight: 0 }}
-            onLayout={(e) => setContentBoxH(e.nativeEvent.layout.height)}
+            onLayout={(e) => {
+              const nextH = Math.round(e.nativeEvent.layout.height);
+              if (contentBoxHRef.current === undefined || Math.abs(nextH - contentBoxHRef.current) >= 4) {
+                contentBoxHRef.current = nextH;
+                setContentBoxH(nextH);
+              }
+            }}
           >
             {stageBlock}
             {!recoveryLocked ? (
@@ -762,4 +1138,25 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
 
 const styles = StyleSheet.create({
   overlay: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  pattern: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+  decisionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingBottom: 6,
+  },
+  decisionRule: { flex: 1, height: StyleSheet.hairlineWidth },
+  jumpPillWrap: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  jumpPill: {
+    minHeight: 48,
+    paddingHorizontal: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+  },
 });

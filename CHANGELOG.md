@@ -2,6 +2,15 @@
 
 本项目的全部版本变更记录。版本规则见 [docs/VERSIONING.md](docs/VERSIONING.md)。
 
+## [1.4.1] - 2026-12-28
+
+### 移动端游玩页单流阅读与防闪跳修复
+
+- **主章节阅读无遮蔽、去嵌套滚动**：联网非战斗游玩页（`PlayScreen`）改为固定紧凑实底顶栏（`PlayHeader` `floating={false}`）+ 单一纵向阅读流（`play-reading-scroll`），按序呈现紧凑内嵌 `DynamicStage` 氛围条、完整展开的 `NarrativeFeed` 主章节与 `当前抉择` 行动区（`ThumbActionDock` `seamless`、`PlayActionArea` 单流模式），消除上下双滚动区套叠及选项卡压窄/遮蔽主章节正文的问题。
+- **消除滑动闪跳与误回跳**：新增纯滚动状态机 `playScrollState.ts`（宽迟滞区、350ms 布局冷却、最小溢出门槛与首屏落点钳制），`NarrativeFeed` 取消任意 `onLayout`/`onContentSizeChange` 触发 `scrollToIndex` 回跳并去重 `onReview` 回调；`PlayScreen` 上滑历史时改为不改变视口高度的悬浮 `回到当前抉择 ↓` 胶囊（48dp 热区）；`HarborScreen` 同步补齐短溢出防收起振荡与 `stageBoxH` 去抖。
+- **编辑态与演出细节打磨**：`PlayActionArea` 支持受控 `editing` 状态（进入「自己写」吸底贴合软键盘不丢状态，取消编辑自动滚回 `当前抉择`）；单流结算态 `StoryTheater` 补充底部留白避免「轻点快进 »」压住玩家行动回响气泡；战斗态、异常恢复态、2.0× 大字单流与 `classic` 回退模式保持原约束不变。
+- **测试与协议红线**：新增 `tests/play-scroll-and-layout.test.cjs` 覆盖防振荡、防回跳、单流布局与悬浮胶囊；核心与移动端门禁及 `ShineQA` 模拟器 10 秒滑屏压测（0 次剧烈跳变、0 JS 报错）通过，物理真机全键盘贴合度待实机复核。save-10、SQLite 基线 101、ActionContract 主版本与 Keychain-only 策略均未改动；升版本至 1.4.1（versionCode 1040100）。
+
 ## [1.4.0] - 2026-12-28
 
 ### 手游交互 V2 正式收口（动态舞台、四主题、战局沙盘、TXT 文档代理与三轮复测修复）

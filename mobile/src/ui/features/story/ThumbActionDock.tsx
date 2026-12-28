@@ -58,6 +58,7 @@ export function ThumbActionDock({
   editing,
   expanded,
   flow,
+  seamless,
   maxHeightOverride,
 }: {
   children: React.ReactNode;
@@ -68,6 +69,8 @@ export function ThumbActionDock({
   editing?: boolean;
   expanded?: boolean;
   flow?: boolean;
+  /** Omit duplicate top divider and opaque backdrop when nested seamlessly in a unified scroll view. */
+  seamless?: boolean;
   maxHeightOverride?: number;
 }) {
   const { theme: t } = useTheme();
@@ -90,8 +93,8 @@ export function ThumbActionDock({
       style={{
         maxHeight: flow ? undefined : (maxHeightOverride ?? Math.floor(height * ratio)),
         flexShrink: flow ? 0 : 0,
-        backgroundColor: t.bg.base,
-        borderTopWidth: 1,
+        backgroundColor: seamless ? 'transparent' : t.bg.base,
+        borderTopWidth: seamless ? 0 : 1,
         borderColor: t.border.colorStrong,
         ...(flow ? {} : { overflow: 'hidden' as const }),
       }}

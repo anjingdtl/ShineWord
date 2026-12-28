@@ -111,7 +111,7 @@ export function StoryTheater({
       accessible={false}
       disabled={!skip}
       onPress={skip ? () => skip() : undefined}
-      style={flow ? undefined : { flex: 1, minHeight: 0 }}
+      style={flow ? (skip ? { paddingBottom: 60 } : undefined) : { flex: 1, minHeight: 0 }}
     >
       {children}
       {skip ? (

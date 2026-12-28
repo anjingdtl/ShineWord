@@ -1,6 +1,6 @@
 # Shine-TRPG
 
-[![Version](https://img.shields.io/badge/Version-V1.4.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-V1.4.1-blue.svg)](CHANGELOG.md)
 [![Author](https://img.shields.io/badge/作者-ShineHe-orange.svg)](docs/VERSIONING.md)
 
 面向 Android 的轻量文字 TRPG：玩家读故事、点文字行动或输入自己的意图；本地规则确定检定与状态，模型负责受限提案和叙事。作者：**ShineHe**。
@@ -13,7 +13,7 @@
 
 用户导入小说 TXT 后，Shine-TRPG 将原著整理成带证据的世界资料；玩家可以扮演原著角色或原创角色，通过简短文字选择或明确提交的自由行动推进故事。调查、关系日常、探索和冲突共用文字入口。LLM 只能在本地规则给定的边界内提出行动结构与叙事；本地引擎负责资格、骰点、成长、状态与事务结算。
 
-> 当前版本：**V1.4.0** · versionCode 1040000（手游交互 V2 四主题动态舞台、战局沙盘、联网手记因果回看、TXT 文档代理及第三轮复测含 P9 OkHttp/恢复授权与 UI 截字收口；工程门禁与 ShineQA 模拟器复测记录见 [docs/reviews/mobile-ux-v2/r3/](docs/reviews/mobile-ux-v2/r3/)，物理真机/W5 真人试玩尚未开展）。协议不变（save-10 / SQLite 基线 101）。详见 [CHANGELOG](CHANGELOG.md)。
+> 当前版本：**V1.4.1** · versionCode 1040100（在 V1.4.0 基础上完成联网游玩页非战斗单流阅读重构与防滚动闪跳修复，消除选项卡遮蔽主章节、嵌套滚动与 `onLayout` 回跳振荡；本机门禁与 ShineQA 模拟器连续滑屏压测通过，物理真机复核待开展；V1.4.0 完整复测记录见 [docs/reviews/mobile-ux-v2/r3/](docs/reviews/mobile-ux-v2/r3/)）。协议不变（save-10 / SQLite 基线 101）。详见 [CHANGELOG](CHANGELOG.md)。
 >
 > V1.1.0 完成**启动流程收束**：点"开始故事"默认走本地基线（本地编译→同一校验器→原子采用，**零 LLM 请求**，模拟器实测点击到可行动 p95≈1.9s），"AI 定制主线（较慢）"保留为显式入口；向导目标建议本地生成（"AI 换一批"才发请求）；14 种 LLM 请求全部登记使用策略表并有普查测试守卫；冷启动拆分（boot_end p95 2083→1118ms，unknown 恢复保留关键路径）；自由输入高置信本地匹配（零误绑黄金样本）。
 >
@@ -43,7 +43,7 @@
 
 ## 版本管理
 
-版本号、迭代规则与发版清单见 **[docs/VERSIONING.md](docs/VERSIONING.md)**：全仓库统一语义化版本 `MAJOR.MINOR.PATCH`，`versionCode = MAJOR×1,000,000 + MINOR×10,000 + PATCH×100 + BUILD`，`npm run verify:version` 强制六处一致（根/移动 package.json、lockfile、build.gradle、CHANGELOG、README）。完整变更记录见 **[CHANGELOG.md](CHANGELOG.md)**。构建标识：`versionName=1.4.0`，`versionCode=1040000`。
+版本号、迭代规则与发版清单见 **[docs/VERSIONING.md](docs/VERSIONING.md)**：全仓库统一语义化版本 `MAJOR.MINOR.PATCH`，`versionCode = MAJOR×1,000,000 + MINOR×10,000 + PATCH×100 + BUILD`，`npm run verify:version` 强制六处一致（根/移动 package.json、lockfile、build.gradle、CHANGELOG、README）。完整变更记录见 **[CHANGELOG.md](CHANGELOG.md)**。构建标识：`versionName=1.4.1`，`versionCode=1040100`。
 
 ## 安全与隐私
 

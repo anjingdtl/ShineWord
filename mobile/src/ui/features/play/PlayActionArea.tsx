@@ -50,24 +50,28 @@ export function PlayActionArea(props: {
   keyboardVisible: boolean;
   /** Render inside an outer vertical ScrollView without nested ScrollViews. */
   flow?: boolean;
+  /** In flow mode, notifies parent when an expanded preview row finishes layout so it can be nudged into view. */
+  onExpandedRowLayout?: (key: string, y: number, height: number) => void;
   intent: string;
   clarifyIntent?: string | null;
   onChangeIntent: (value: string) => void;
   onSubmitIntent: () => void;
   onSubmitStep: (step: GuidanceStepView) => void;
   onChoose: (choice: ActionChoice) => void;
+  editing?: boolean;
   onEditingChange?: (editing: boolean) => void;
 }): React.JSX.Element {
   const { theme } = useTheme();
   const [openKey, setOpenKey] = useState<string>();
   const [all, showAll] = useState(false);
   const [blockedOpen, showBlocked] = useState(false);
-  const [editing, setEditingState] = useState(false);
+  const [editingLocal, setEditingLocal] = useState(false);
+  const editing = props.editing ?? editingLocal;
   const armedAt = React.useRef(0);
   const openedVersion = React.useRef<number | undefined>(undefined);
 
   const setEditing = (next: boolean): void => {
-    setEditingState(next);
+    setEditingLocal(next);
     props.onEditingChange?.(next);
   };
 
@@ -143,7 +147,10 @@ export function PlayActionArea(props: {
       <View
         key={step.candidateRef}
         onLayout={({ nativeEvent: { layout } }) => {
-          if (openKey === key && viewport.current && !props.flow) {
+          if (openKey !== key) return;
+          if (props.flow) {
+            props.onExpandedRowLayout?.(key, layout.y, layout.height);
+          } else if (viewport.current) {
             const target = computeFitScrollY(layout.y, layout.height, viewport.current, scrollY.current);
             if (target != null) {
               props.dock?.current?.scrollTo({ y: target, animated: false });
@@ -202,7 +209,7 @@ export function PlayActionArea(props: {
     // entering a conflict always previews first. With ANY preview open, every
     // choice row is in preview-switching mode (§4.3).
     const previewMode = !!openKey || choice.kind === 'start_encounter';
-    return (
+    const row = (
       <ChoiceRow
         key={choice.id}
         testID={`story-choice-${choice.id}`}
@@ -266,6 +273,19 @@ export function PlayActionArea(props: {
           />
         ) : null}
       </ChoiceRow>
+    );
+    if (!props.flow) return row;
+    return (
+      <View
+        key={choice.id}
+        onLayout={({ nativeEvent: { layout } }) => {
+          if (openKey === key) {
+            props.onExpandedRowLayout?.(key, layout.y, layout.height);
+          }
+        }}
+      >
+        {row}
+      </View>
     );
   };
 
