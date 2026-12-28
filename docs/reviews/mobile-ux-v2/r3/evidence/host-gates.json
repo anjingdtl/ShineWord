@@ -1,0 +1,61 @@
+{
+  "verify:core": {
+    "path": "test-logs/r3-verify-core-final.log",
+    "sha256": "f4d5e884624cbbf4cb79a2294a5cf33764669a01f65da96ccba68bdc88eada1b",
+    "tests": 1580,
+    "pass": 1580,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "targeted": {
+    "path": "test-logs/r3-targeted-independent.log",
+    "sha256": "6f774c6062c1f093ed4fe0265a9bea7eb8aee57c9ea6fdba2564b04f2a394ccf",
+    "tests": 90,
+    "pass": 90,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "traceTicket": {
+    "path": "test-logs/r3-trace-ticket.log",
+    "sha256": "70b8cf2e1655d17fb466f25f54f099c45c4f4c6fd75f87fdb3599cb87973d82b",
+    "PASS": true,
+    "undecided": 180,
+    "terminal": 457,
+    "undiced": 132,
+    "totals": {
+      "private": 17,
+      "public": 80,
+      "give": 180,
+      "alone": 180
+    }
+  },
+  "version": {
+    "path": "test-logs/v2-r3/close-version.log",
+    "sha256": "0f625be574bc60fe28b8d8d5e755baf613c430cd2ffddc58771f3e51de0fa472",
+    "exit": 0,
+    "output": [
+      "npm warn Unknown user config \"network-concurrency\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "",
+      "> shineword@1.3.2 verify:version",
+      "> node scripts/check-version-consistency.cjs",
+      "",
+      "[verify:version] OK version=1.3.2 versionCode=1030200 (build 0)"
+    ]
+  },
+  "mobile": {
+    "path": "test-logs/v2-r3/close-mobile.log",
+    "sha256": "11f487f3f7dca49250c9ee379a40602f090042e8aa7dbbd3807b4f00a26a69a9",
+    "exit": 0,
+    "output": [
+      "npm warn Unknown user config \"network-concurrency\". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.",
+      "",
+      "> shineword-mobile@1.3.2 typecheck",
+      "> tsc --noEmit -p tsconfig.json",
+      ""
+    ]
+  }
+}

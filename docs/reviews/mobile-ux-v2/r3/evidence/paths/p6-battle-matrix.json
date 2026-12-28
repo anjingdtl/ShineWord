@@ -1,0 +1,67 @@
+{
+  "pass": true,
+  "steps": [
+    {
+      "name": "遭遇战开启且顶舞台切换为战局沙盘",
+      "ok": true,
+      "detail": "branch=camp-my6u03se-main sv=0 dbEncounterActive=True ids=['action_bar_root', 'content', 'story-back', 'play-journal', 'play-menu', 'battle-board', 'pawn-actor-player', 'pawn-tpl-scout-h2', 'pawn-tpl-guard-h1', 'story-theater', 'play-dock', 'combat-grid-row-0', 'combat-attack', 'combat-grid-row-1', 'combat-pass', 'combat-retreat', 'play-composer', 'play-submit']"
+    },
+    {
+      "name": "点敌方棋子直接锁定攻击目标并联动战术卡标签",
+      "ok": true,
+      "detail": "scoutTexts=['攻击 持刃暗哨'] guardTexts=['攻击 巡夜打手']"
+    },
+    {
+      "name": "2×2 战术指令卡并列排布（非通栏单列）",
+      "ok": true,
+      "detail": "attackB=[20, 1136, 382, 1248] passB=[20, 1264, 382, 1376]"
+    },
+    {
+      "name": "360×640@1.0 战局下中层战报区保留 ≥4 行空间（≥110dp）",
+      "ok": true,
+      "detail": "theaterHDp=116.0"
+    },
+    {
+      "name": "360×640@1.0 不唤起键盘滚动底栏即可完整露出提交键且高于手势区",
+      "ok": true,
+      "detail": "submitB=[20, 1096, 700, 1208] hDp=56.0"
+    },
+    {
+      "name": "战局创意战术输入弹起键盘时提交键在键盘上方且完整 ≥48dp、收键盘后键盘关闭",
+      "ok": true,
+      "detail": "subKbB=[20, 498, 700, 610] hDp=56.0 imeTopPx=682 imeAfterBack=False"
+    },
+    {
+      "name": "360×640@2.0 战局单流滚动可达完整提交键",
+      "ok": true,
+      "detail": "flow=[0, 48, 720, 1120] submitB=[20, 868, 700, 1004]"
+    },
+    {
+      "name": "点可达地块弹出置顶移动/疾行确认面板（含消耗说明与取消）",
+      "ok": true,
+      "detail": "panel=[20, 798, 760, 1066] buttons=[([38, 936, 742, 1048], 'LuXing 移动 →空地（耗移动行动）')]"
+    },
+    {
+      "name": "执行移动/疾行后地块或战斗状态在 DB 中实际变化（非空点）",
+      "ok": true,
+      "detail": "zoneBefore={'zone': '巷口', 'band': 'mid'} zoneAfter={'zone': '空地', 'band': 'mid'} hpChanged=False"
+    },
+    {
+      "name": "执行攻击、捕捉受击/反击表现与气血状态变化（DB encounter_actors.hp 对照）",
+      "ok": true,
+      "detail": "branch sv 4->8 enemyUIHP 8/8->6/8 dbHPChanged=True before={'actor-player': 10, 'tpl-guard-h1': 8, 'tpl-scout-h2': 6} after={'actor-player': 8, 'tpl-guard-h1': 6, 'tpl-scout-h2': 6} float=('damage-float-tpl-guard-h1', [390, 514, 455, 566])"
+    },
+    {
+      "name": "战报文案为人名/招式/目标中文人话，无 actor-player/tpl/skill 内部 ID",
+      "ok": true,
+      "detail": "leaks=[] sampleLuXing=['LuXing · D1 00:00', 'LuXing', 'LuXing 用近身搏击攻击 巡夜打手']"
+    },
+    {
+      "name": "撤离冲突路径可执行并退出战局沙盘（DB active encounter 同时结束）",
+      "ok": true,
+      "detail": "battleBoardGone=True dbActiveCleared=True"
+    }
+  ],
+  "branchId": "camp-my6u03se-main",
+  "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988"
+}

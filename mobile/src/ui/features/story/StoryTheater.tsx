@@ -106,12 +106,18 @@ export function StoryTheater({
 }) {
   const { theme: t } = useTheme();
   return (
-    <View style={flow ? undefined : { flex: 1, minHeight: 0 }}>
+    <Pressable
+      testID="story-theater"
+      accessible={false}
+      disabled={!skip}
+      onPress={skip ? () => skip() : undefined}
+      style={flow ? undefined : { flex: 1, minHeight: 0 }}
+    >
       {children}
       {skip ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="跳过演出"
+          accessibilityLabel="跳过演出，也可轻点剧本空白处立即跳过"
           testID="skip-beat"
           onPress={skip}
           style={{
@@ -139,6 +145,6 @@ export function StoryTheater({
           </Text>
         </Pressable>
       ) : null}
-    </View>
+    </Pressable>
   );
 }

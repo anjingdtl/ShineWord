@@ -1,0 +1,2600 @@
+{
+ "nodes": [
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "action_bar_root",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "content",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2274
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-art",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    625
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    625
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    247,
+    730,
+    696
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    460,
+    247,
+    730,
+    482
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    492,
+    288,
+    675,
+    312
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    570,
+    247,
+    620,
+    297
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    580,
+    258,
+    609,
+    287
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    584,
+    262,
+    605,
+    283
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    516,
+    312,
+    651,
+    320
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    460,
+    367,
+    730,
+    415
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    516,
+    312,
+    651,
+    368
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    484,
+    430,
+    659,
+    482
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    495,
+    706,
+    697
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    495,
+    702,
+    575
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    495,
+    706,
+    506
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    574,
+    706,
+    610
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    115,
+    603,
+    137,
+    697
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    273,
+    603,
+    295,
+    697
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    432,
+    603,
+    454,
+    697
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    590,
+    603,
+    612,
+    697
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    329,
+    1080,
+    466
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    466,
+    1080,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    509,
+    1080,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1078,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    25,
+    178,
+    125,
+    265
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    94,
+    63,
+    185,
+    138
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    485,
+    63,
+    572,
+    82
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    232,
+    132,
+    328,
+    216
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    829,
+    63,
+    918,
+    110
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    378,
+    200,
+    463,
+    274
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    967,
+    105,
+    1062,
+    188
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    516,
+    272,
+    606,
+    351
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    723,
+    226,
+    809,
+    302
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    799,
+    414,
+    884,
+    488
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    860,
+    298,
+    953,
+    380
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    64,
+    440,
+    151,
+    517
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    409,
+    467,
+    497,
+    544
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    653,
+    345,
+    750,
+    430
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    998,
+    372,
+    1078,
+    458
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    201,
+    512,
+    294,
+    594
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    634,
+    42,
+    709
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    339,
+    586,
+    437,
+    672
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    546,
+    539,
+    641,
+    622
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    94,
+    706,
+    185,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    485,
+    653,
+    572,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    683,
+    611,
+    784,
+    700
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    830,
+    680,
+    918,
+    711
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    226
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-back",
+   "t": "",
+   "d": "返回。Phase 9.5 synthetic QA world",
+   "b": [
+    42,
+    87,
+    735,
+    213
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    121,
+    100,
+    179
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    63,
+    135,
+    78,
+    164
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    63,
+    135,
+    78,
+    164
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "Phase 9.5 synthetic QA world",
+   "d": "",
+   "b": [
+    110,
+    95,
+    714,
+    153
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "LuXing · D1 01:10",
+   "d": "",
+   "b": [
+    110,
+    153,
+    714,
+    206
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "play-journal",
+   "t": "",
+   "d": "手记",
+   "b": [
+    776,
+    84,
+    902,
+    215
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    813,
+    95,
+    866,
+    147
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    817,
+    101,
+    861,
+    140
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    817,
+    101,
+    861,
+    140
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "手记",
+   "d": "",
+   "b": [
+    804,
+    152,
+    873,
+    205
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "play-menu",
+   "t": "",
+   "d": "更多",
+   "b": [
+    913,
+    84,
+    1039,
+    215
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    950,
+    95,
+    1002,
+    147
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    958,
+    118,
+    993,
+    123
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    958,
+    118,
+    963,
+    123
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    973,
+    118,
+    978,
+    123
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    989,
+    118,
+    994,
+    123
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "更多",
+   "d": "",
+   "b": [
+    941,
+    152,
+    1011,
+    205
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    18,
+    583,
+    258,
+    677
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    18,
+    583,
+    113,
+    677
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "LuXing",
+   "d": "",
+   "b": [
+    128,
+    603,
+    236,
+    656
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    734,
+    567,
+    860,
+    693
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "quay-remaining",
+   "t": "",
+   "d": "状态，查看目标与状态",
+   "b": [
+    734,
+    567,
+    860,
+    693
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "状态",
+   "d": "",
+   "b": [
+    759,
+    602,
+    831,
+    657
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "stage-bag",
+   "t": "",
+   "d": "查看行囊 ",
+   "b": [
+    874,
+    565,
+    1064,
+    695
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    901,
+    605,
+    953,
+    657
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    909,
+    611,
+    943,
+    653
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    909,
+    619,
+    943,
+    653
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    919,
+    611,
+    932,
+    620
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    917,
+    636,
+    934,
+    653
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "行囊",
+   "d": "",
+   "b": [
+    964,
+    601,
+    1036,
+    656
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-theater",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    711,
+    1080,
+    1178
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": false
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    711,
+    1080,
+    1178
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    711,
+    1080,
+    1178
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    711,
+    1080,
+    1178
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    14,
+    725,
+    20,
+    731
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    14,
+    725,
+    20,
+    731
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    711,
+    1080,
+    1178
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    711,
+    1080,
+    1178
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    711,
+    1028,
+    1178
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    50,
+    719,
+    1020,
+    1178
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    61,
+    730,
+    124,
+    793
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    68,
+    737,
+    112,
+    781
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    68,
+    737,
+    112,
+    781
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    68,
+    737,
+    112,
+    781
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    946,
+    730,
+    1009,
+    793
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    978,
+    737,
+    1009,
+    781
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    978,
+    737,
+    1009,
+    781
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    978,
+    737,
+    1009,
+    781
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    68,
+    2093,
+    112,
+    2124
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    68,
+    2093,
+    112,
+    2124
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    68,
+    2093,
+    112,
+    2124
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    978,
+    2093,
+    1009,
+    2124
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    978,
+    2093,
+    1009,
+    2124
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    978,
+    2093,
+    1009,
+    2124
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "你的选择",
+   "d": "",
+   "b": [
+    113,
+    782,
+    958,
+    836
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "Theme check manga",
+   "d": "",
+   "b": [
+    113,
+    845,
+    958,
+    903
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    113,
+    935,
+    946,
+    1178
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    142,
+    964,
+    917,
+    1178
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "目标 ≥ 4 · 取最高",
+   "d": "",
+   "b": [
+    163,
+    964,
+    919,
+    1018
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    163,
+    1038,
+    278,
+    1154
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "2",
+   "d": "",
+   "b": [
+    204,
+    1057,
+    237,
+    1136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    300,
+    1038,
+    416,
+    1154
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "1",
+   "d": "",
+   "b": [
+    341,
+    1056,
+    374,
+    1134
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    436,
+    1038,
+    551,
+    1154
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "4",
+   "d": "",
+   "b": [
+    477,
+    1057,
+    510,
+    1136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "成功，最高 4",
+   "b": [
+    567,
+    1018,
+    784,
+    1172
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    567,
+    1018,
+    784,
+    1172
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    567,
+    1018,
+    784,
+    1172
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    567,
+    1036,
+    772,
+    1173
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    567,
+    1036,
+    772,
+    1173
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "成功!",
+   "d": "",
+   "b": [
+    622,
+    1059,
+    729,
+    1130
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "看骰式",
+   "b": [
+    163,
+    1174,
+    917,
+    1178
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    124,
+    946,
+    958,
+    1178
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    53,
+    722,
+    1038,
+    1178
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    1178,
+    1080,
+    2211
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "play-dock",
+   "t": "",
+   "d": "",
+   "b": [
+    26,
+    1207,
+    1054,
+    2017
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    26,
+    1207,
+    1054,
+    2017
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    26,
+    1207,
+    1054,
+    1404
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    26,
+    1207,
+    1043,
+    1394
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "guidance-step-method:camp-sit-open:baseline-engage",
+   "t": "",
+   "d": "着手处理眼前的事。凭已查到的线索当场处理。看代价。点按展开，尚未执行",
+   "b": [
+    34,
+    1215,
+    1035,
+    1386
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    61,
+    1249,
+    94,
+    1283
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "着手处理眼前的事",
+   "d": "",
+   "b": [
+    121,
+    1234,
+    457,
+    1297
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "看代价",
+   "d": "",
+   "b": [
+    478,
+    1233,
+    629,
+    1300
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "凭已查到的线索当场处理",
+   "d": "",
+   "b": [
+    121,
+    1309,
+    1005,
+    1367
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    37,
+    1218,
+    1054,
+    1404
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    26,
+    1426,
+    1054,
+    1624
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    26,
+    1426,
+    1043,
+    1614
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "guidance-step-method:camp-sit-open:baseline-verify",
+   "t": "",
+   "d": "逐项核实后处理。额外花二十分钟核实，不用检定。看代价。点按展开，尚未执行",
+   "b": [
+    34,
+    1434,
+    1035,
+    1606
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    61,
+    1468,
+    94,
+    1501
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "逐项核实后处理",
+   "d": "",
+   "b": [
+    121,
+    1453,
+    415,
+    1516
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "看代价",
+   "d": "",
+   "b": [
+    436,
+    1452,
+    587,
+    1519
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "额外花二十分钟核实，不用检定",
+   "d": "",
+   "b": [
+    121,
+    1528,
+    1005,
+    1586
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    37,
+    1437,
+    1054,
+    1624
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    26,
+    1644,
+    1054,
+    1838
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    26,
+    1644,
+    1043,
+    1828
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-choice-observe",
+   "t": "",
+   "d": "观察周围环境。。点按即执行",
+   "b": [
+    34,
+    1652,
+    1035,
+    1820
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    61,
+    1686,
+    94,
+    1720
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "观察周围环境",
+   "d": "",
+   "b": [
+    121,
+    1671,
+    373,
+    1734
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "先看办法",
+   "d": "",
+   "b": [
+    394,
+    1670,
+    580,
+    1737
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    37,
+    1655,
+    1054,
+    1838
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "guidance-blocked",
+   "t": "",
+   "d": "还缺什么 · 1",
+   "b": [
+    26,
+    1860,
+    1054,
+    2007
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    26,
+    1860,
+    1049,
+    2002
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "还缺什么 · 1",
+   "d": "",
+   "b": [
+    75,
+    1899,
+    998,
+    1962
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    31,
+    1865,
+    1053,
+    2006
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "guidance-all",
+   "t": "",
+   "d": "更多办法 · 3",
+   "b": [
+    26,
+    2038,
+    524,
+    2185
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    26,
+    2038,
+    519,
+    2180
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "更多办法 · 3",
+   "d": "",
+   "b": [
+    75,
+    2077,
+    468,
+    2140
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    31,
+    2043,
+    523,
+    2185
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "play-write",
+   "t": "",
+   "d": "自己写",
+   "b": [
+    556,
+    2038,
+    1054,
+    2185
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    556,
+    2038,
+    1049,
+    2180
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "自己写",
+   "d": "",
+   "b": [
+    605,
+    2077,
+    998,
+    2140
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    561,
+    2043,
+    1054,
+    2185
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  }
+ ],
+ "texts": [
+  "返回。Phase 9.5 synthetic QA world",
+  "Phase 9.5 synthetic QA world",
+  "LuXing · D1 01:10",
+  "手记",
+  "更多",
+  "LuXing",
+  "状态，查看目标与状态",
+  "状态",
+  "查看行囊 ",
+  "行囊",
+  "你的选择",
+  "Theme check manga",
+  "目标 ≥ 4 · 取最高",
+  "2",
+  "1",
+  "4",
+  "成功，最高 4",
+  "成功!",
+  "看骰式",
+  "着手处理眼前的事。凭已查到的线索当场处理。看代价。点按展开，尚未执行",
+  "着手处理眼前的事",
+  "看代价",
+  "凭已查到的线索当场处理",
+  "逐项核实后处理。额外花二十分钟核实，不用检定。看代价。点按展开，尚未执行",
+  "逐项核实后处理",
+  "额外花二十分钟核实，不用检定",
+  "观察周围环境。。点按即执行",
+  "观察周围环境",
+  "先看办法",
+  "还缺什么 · 1",
+  "更多办法 · 3",
+  "自己写"
+ ]
+}

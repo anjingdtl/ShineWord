@@ -41,7 +41,14 @@ function IconAction(props: {
       testID={props.testID}
       style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}>
       {props.children}
-      <Text style={[typeStyle(t, t.type.note), { color: t.text.secondary }]}>{props.label}</Text>
+      <Text
+        numberOfLines={1}
+        style={[
+          typeStyle(t, t.type.note),
+          { color: t.text.secondary, alignSelf: 'stretch', textAlign: 'center' },
+        ]}>
+        {props.label}
+      </Text>
     </Pressable>
   );
 }
@@ -134,5 +141,5 @@ const styles = StyleSheet.create({
   title: { flexShrink: 1 },
   back: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 48, minWidth: 48, flexShrink: 1, paddingRight: 8 },
   right: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
-  action: { alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 48, minWidth: 48, paddingHorizontal: 6, paddingVertical: 4 },
+  action: { alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 48, minWidth: 54, paddingHorizontal: 6, paddingVertical: 4 },
 });

@@ -1,6 +1,14 @@
 # ShineWord 项目进度
 
-## 当前：V1.3.1 第二轮独立复验与 R2-1～R2-4 收口修复（2026-12-17）
+## 最新进展 · 手游交互 V2 第三轮修复、P9 定点收口与 V1.4.0 发版准备（2026-12-28）
+
+[第三轮及 V1.4.0 补验结论](docs/reviews/mobile-ux-v2/r3/FINAL_ACCEPTANCE.md) · [终包设备记录](docs/reviews/mobile-ux-v2/r3/DEVICE_QA.md)。V1.3.2 冻结包（`87bdcd94…`）在 ShineQA 完成 48 格矩阵（1.0×/1.3× 各 16/16 免滚、风险确认键首屏 ≥48dp 48/48、2.0× 滚后自写 16/16）、D2 PASS 与 9 路径（8 PASS / 1 FAIL）后，针对 P9 两项实测缺陷（Android OkHttp 断连静默重试、恢复页 5 秒轮询清空授权勾选）及「先看办」/「手」两处截字完成定点修复并升版至 **V1.4.0（`versionCode 1040000`）**。V1.4.0 主机门禁全绿（核心 1,585/1,585、当前探针 13/13 / `--compare-r1` 14/14、`verify:version` 与 mobile typecheck 退出 0），Debug 包（`3df62a21…`）在 ShineQA 定点复验 P9 断连零重发、授权跨 7 秒恢复与两处 UI 截字 7/7 PASS，签名 Release 包（`bc85806e…`，58,981,013 B）已构建并通过 v2 签名与 `zipalign` 校验。物理真机、API 24 降级、完整 TalkBack、W5 真人试玩与付费长程仍未开展。
+
+## 当前 · 手游交互 V2 近两轮独立验收（2026-12-24）
+
+[独立验收报告](docs/reviews/mobile-ux-v2/INDEPENDENT_ACCEPTANCE_20261224.md)按[建设方案](docs/mobile-ux/V2_GAME_FEEL_PLAN.md)复核 `0b23a39` 和 `ef536f8`，回溯 `552a2b3`。**不通过，退回修复。** 五项工程门禁通过，核心 1,540/1,540。终包 `338b24b8…` 在 ShineQA 仍有预览误提交、大字战局遮挡、双卡截字、返回丢草稿和轮廓对比度问题。附带 TXT 登记复现同称谓人物错并。真机体验和 W5 未验。本轮只更新验收材料。
+
+## 历史 · V1.3.1 第二轮独立复验与 R2-1～R2-4 收口修复（2026-12-17）
 
 入口：[docs/reviews/mobile-ux-rebuild/10_INDEPENDENT_ACCEPTANCE_R2_20261217.md](docs/reviews/mobile-ux-rebuild/10_INDEPENDENT_ACCEPTANCE_R2_20261217.md)（精选脱敏证据：[evidence/independent-r2-20261217/](docs/reviews/mobile-ux-rebuild/evidence/independent-r2-20261217/)）。基于 `main@57743ca` 完成独立复验并直接修复复验中暴露的 4 项问题，历史 `round2/` 报告与证据保留未动。
 

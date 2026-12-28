@@ -1,0 +1,62 @@
+{
+  "pass": true,
+  "steps": [
+    {
+      "name": "建立干净第2步局面并读取分支坐标",
+      "ok": true,
+      "detail": "branch=quay-my6opvx3-main v=1"
+    },
+    {
+      "name": "自写输入后草稿已按分支+局面落库（既有表持久化）",
+      "ok": true,
+      "detail": "ui=r3draft88 db=[('quay-my6opvx3-main', 1, 'r3draft88')]"
+    },
+    {
+      "name": "第一次系统返回收起软键盘",
+      "ok": true,
+      "detail": "imeShown=False"
+    },
+    {
+      "name": "第二次系统返回退出编辑但保留草稿提示",
+      "ok": true,
+      "detail": "改改我的想法|"
+    },
+    {
+      "name": "第三次系统返回回到大厅",
+      "ok": true,
+      "detail": [
+        "上次停在这里",
+        "雾津，最后一张渡票",
+        "继续这一刻。账房 · 票柜 · 你答应了替阿苇保密 · 封簿之前，你先办什么？。点按即执行",
+        "继续这一刻",
+        "第 1 步",
+        "账房 · 票柜 · 你答应了替阿苇保密 · 封簿之前，你先办什么？",
+        "另开一场冒险",
+        "查看所有旅程与存档",
+        "冒险",
+        "书库"
+      ]
+    },
+    {
+      "name": "大厅重进恢复同一冒险且自写入口显示「改改我的想法」（草稿恢复）",
+      "ok": true,
+      "detail": "改改我的想法|"
+    },
+    {
+      "name": "重新打开自写输入框草稿文本完整恢复",
+      "ok": true,
+      "detail": "value=r3draft88"
+    },
+    {
+      "name": "另开分支后新分支不串用原分支草稿（UI 与 DB 双重核验）",
+      "ok": true,
+      "detail": "newBranch=quay-alt-my6othga old=quay-my6opvx3-main label=自己写| newDrafts=[]"
+    },
+    {
+      "name": "提交成功后对应分支草稿正确清理（且分支状态确实推进，非空转）",
+      "ok": true,
+      "detail": "draftsBefore=[('clear',)] draftsAfterCommit=[] sv 0->1"
+    }
+  ],
+  "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988"
+}

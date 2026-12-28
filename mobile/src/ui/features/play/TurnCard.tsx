@@ -33,10 +33,10 @@ export function TurnCard(props: { turn: TurnView; fresh?: boolean; skip?: boolea
         <View style={{ gap: theme.space.md }}>
           {turn.choice ? (
             <View style={{ gap: theme.space.xs }}>
-              <Text style={[typeStyle(theme, theme.type.micro), { color: theme.onRaised.secondary }]}>
+              <Text style={[typeStyle(theme, theme.type.note), { color: theme.onRaised.secondary }]}>
                 你的选择
               </Text>
-              <Text style={[typeStyle(theme, theme.type.small), { color: theme.onRaised.primary }]}>
+              <Text style={[typeStyle(theme, theme.type.cost), { color: theme.onRaised.primary }]}>
                 {turn.choice}
               </Text>
             </View>
@@ -44,14 +44,14 @@ export function TurnCard(props: { turn: TurnView; fresh?: boolean; skip?: boolea
           {turn.roll?<DiceResult dice={turn.roll}/>:null}
           {turn.result ? (
             <View style={{ gap: theme.space.xs }}>
-              <Text style={[typeStyle(theme, theme.type.micro), { color: theme.onRaised.secondary }]}>
+              <Text style={[typeStyle(theme, theme.type.note), { color: theme.onRaised.secondary }]}>
                 行动结果
               </Text>
-              <Text style={[typeStyle(theme, theme.type.small), { color: theme.onRaised.primary }]}>
+              <Text style={[typeStyle(theme, theme.type.cost), { color: theme.onRaised.primary }]}>
                 {turn.result}
               </Text>
               {turn.resultDetails ? (
-                <Text style={[typeStyle(theme, theme.type.caption), { color: theme.onRaised.secondary }]}>
+                <Text style={[typeStyle(theme, theme.type.note), { color: theme.onRaised.secondary }]}>
                   {turn.resultDetails}
                 </Text>
               ) : null}
@@ -62,7 +62,7 @@ export function TurnCard(props: { turn: TurnView; fresh?: boolean; skip?: boolea
             <View style={{ gap: theme.space.sm,
               ...(turn.choice || turn.result ? { paddingTop: theme.space.sm,
                 borderTopWidth: theme.border.hairline, borderTopColor: theme.border.color } : {}) }}>
-              <Text style={[typeStyle(theme, theme.type.micro), { color: theme.onRaised.secondary }]}>
+              <Text style={[typeStyle(theme, theme.type.note), { color: theme.onRaised.secondary }]}>
                 故事
               </Text>
               {animateReveal
@@ -86,7 +86,7 @@ export function TurnCard(props: { turn: TurnView; fresh?: boolean; skip?: boolea
             </View>
           ) : null}
           {turn.resumed ? (
-            <Text style={[typeStyle(theme, theme.type.caption), { color: theme.semanticText.info }]}>
+            <Text style={[typeStyle(theme, theme.type.note), { color: theme.semanticText.info }]}>
               ⟲ 接续了上次的行动
             </Text>
           ) : null}

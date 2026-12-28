@@ -1,0 +1,2153 @@
+{
+ "nodes": [
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "action_bar_root",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "content",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "journal-sheet",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "关闭手记",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    780,
+    1640
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    780,
+    504
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    780,
+    504
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "ending-art",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    780,
+    504
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    780,
+    504
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    780,
+    504
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    780,
+    504
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    780,
+    504
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    247,
+    507,
+    489
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    346,
+    507,
+    488
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    346,
+    504,
+    402
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    346,
+    507,
+    354
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    402,
+    507,
+    428
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    91,
+    422,
+    107,
+    488
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    202,
+    422,
+    218,
+    488
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    314,
+    422,
+    330,
+    488
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    425,
+    422,
+    441,
+    488
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    164,
+    247,
+    233,
+    403
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    164,
+    274,
+    230,
+    402
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    180,
+    247,
+    215,
+    282
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    209,
+    336,
+    233,
+    368
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    214,
+    350,
+    228,
+    355
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    218,
+    346,
+    224,
+    361
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    269,
+    287,
+    318,
+    403
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    269,
+    307,
+    318,
+    402
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    280,
+    287,
+    306,
+    313
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    235,
+    780,
+    332
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    331,
+    780,
+    504
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    362,
+    780,
+    504
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    410,
+    174,
+    704,
+    468
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    471,
+    235,
+    644,
+    408
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    514,
+    278,
+    601,
+    365
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    780,
+    172
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "harbor-home",
+   "t": "",
+   "d": "返回。当堂正名",
+   "b": [
+    32,
+    66,
+    238,
+    162
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    32,
+    92,
+    76,
+    136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    48,
+    103,
+    59,
+    125
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    48,
+    103,
+    59,
+    125
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "当堂正名",
+   "d": "",
+   "b": [
+    84,
+    92,
+    222,
+    136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-journal",
+   "t": "",
+   "d": "手记",
+   "b": [
+    548,
+    64,
+    644,
+    164
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    576,
+    72,
+    616,
+    112
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    579,
+    77,
+    613,
+    107
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    579,
+    77,
+    613,
+    107
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "手记",
+   "d": "",
+   "b": [
+    570,
+    116,
+    622,
+    156
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-more",
+   "t": "",
+   "d": "更多",
+   "b": [
+    652,
+    64,
+    748,
+    164
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    680,
+    72,
+    720,
+    112
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    686,
+    90,
+    713,
+    94
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    686,
+    90,
+    690,
+    94
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    698,
+    90,
+    702,
+    94
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    710,
+    90,
+    714,
+    94
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "更多",
+   "d": "",
+   "b": [
+    674,
+    116,
+    726,
+    156
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    14,
+    406,
+    166,
+    478
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    14,
+    406,
+    86,
+    478
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "账房",
+   "d": "",
+   "b": [
+    98,
+    422,
+    150,
+    462
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    559,
+    394,
+    655,
+    490
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "quay-remaining",
+   "t": "",
+   "d": "尾声，查看目标与状态",
+   "b": [
+    559,
+    394,
+    655,
+    490
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "尾声",
+   "d": "",
+   "b": [
+    577,
+    422,
+    629,
+    462
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "stage-bag",
+   "t": "",
+   "d": "查看行囊 3",
+   "b": [
+    667,
+    394,
+    766,
+    490
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    685,
+    423,
+    723,
+    461
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    691,
+    426,
+    717,
+    458
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    691,
+    432,
+    717,
+    458
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    699,
+    426,
+    709,
+    433
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    697,
+    445,
+    710,
+    458
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "3",
+   "d": "",
+   "b": [
+    733,
+    422,
+    748,
+    462
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-theater",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    504,
+    780,
+    1640
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": false
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    504,
+    780,
+    1640
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    504,
+    780,
+    1640
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    532,
+    532,
+    752,
+    616
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "我 · 当堂正名",
+   "d": "",
+   "b": [
+    550,
+    550,
+    734,
+    598
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    28,
+    632,
+    752,
+    844
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "quay-result",
+   "t": "你把底联摊在柜台上。两张票都盖了章，阿苇的工牌却被收走了。",
+   "d": "",
+   "b": [
+    28,
+    632,
+    752,
+    748
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "◇ 违背承诺：不公开阿苇的名字 · 当堂正名",
+   "b": [
+    28,
+    748,
+    752,
+    844
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "quay-changes",
+   "t": "◇ 违背承诺：不公开阿苇的名字 · 当堂正名",
+   "d": "",
+   "b": [
+    28,
+    767,
+    752,
+    825
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "尾声",
+   "d": "",
+   "b": [
+    28,
+    864,
+    752,
+    904
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "ending-title",
+   "t": "当堂正名",
+   "d": "",
+   "b": [
+    28,
+    928,
+    752,
+    1004
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "你和小满都过了江。快艇送的药准时到了。",
+   "d": "",
+   "b": [
+    28,
+    1028,
+    752,
+    1086
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    30,
+    1138,
+    46,
+    1154
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    37,
+    1162,
+    39,
+    1234
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "你交出了底联。阿苇停工等候听审，你也得出席。她不再信你，也不再替你私下作证。",
+   "d": "",
+   "b": [
+    72,
+    1118,
+    752,
+    1234
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    30,
+    1278,
+    46,
+    1294
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "阿苇赶上快艇，药比人先到。",
+   "d": "",
+   "b": [
+    72,
+    1258,
+    752,
+    1316
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "quay-cause",
+   "t": "",
+   "d": "回看托她先送药的决定",
+   "b": [
+    28,
+    1348,
+    752,
+    1446
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    28,
+    1348,
+    752,
+    1446
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "回看托她先送药的决定",
+   "d": "",
+   "b": [
+    60,
+    1372,
+    720,
+    1422
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "quay-replay",
+   "t": "",
+   "d": "换成渡工再来",
+   "b": [
+    28,
+    1470,
+    752,
+    1572
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    28,
+    1470,
+    752,
+    1572
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "换成渡工再来",
+   "d": "",
+   "b": [
+    62,
+    1496,
+    718,
+    1546
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "ending-details",
+   "t": "",
+   "d": "完整经历",
+   "b": [
+    28,
+    1596,
+    132,
+    1640
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "完整经历",
+   "d": "",
+   "b": [
+    28,
+    1624,
+    132,
+    1640
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    506,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "收起手记",
+   "b": [
+    0,
+    510,
+    780,
+    606
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    342,
+    554,
+    438,
+    562
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    606,
+    780,
+    1640
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    606,
+    780,
+    726
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "quay-back",
+   "t": "",
+   "d": "返回。手记",
+   "b": [
+    32,
+    622,
+    166,
+    718
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    32,
+    648,
+    76,
+    692
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    48,
+    659,
+    59,
+    681
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    48,
+    659,
+    59,
+    681
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "手记",
+   "d": "",
+   "b": [
+    84,
+    648,
+    150,
+    692
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    32,
+    726,
+    748,
+    842
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    736,
+    738,
+    832
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    736,
+    738,
+    832
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "journal-tabs.people",
+   "t": "",
+   "d": "人物",
+   "b": [
+    42,
+    736,
+    175,
+    832
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "人物",
+   "d": "",
+   "b": [
+    84,
+    764,
+    132,
+    804
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    66,
+    824,
+    151,
+    828
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "journal-tabs.evidence",
+   "t": "",
+   "d": "凭据",
+   "b": [
+    183,
+    736,
+    316,
+    832
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "凭据",
+   "d": "",
+   "b": [
+    225,
+    764,
+    273,
+    804
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    207,
+    824,
+    292,
+    828
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "journal-tabs.goal",
+   "t": "",
+   "d": "目标",
+   "b": [
+    324,
+    736,
+    456,
+    832
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "目标",
+   "d": "",
+   "b": [
+    366,
+    764,
+    414,
+    804
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    348,
+    824,
+    432,
+    828
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "journal-tabs.review",
+   "t": "",
+   "d": "回看",
+   "b": [
+    464,
+    736,
+    597,
+    832
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "回看",
+   "d": "",
+   "b": [
+    506,
+    764,
+    554,
+    804
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    488,
+    824,
+    573,
+    828
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "journal-tabs.quay",
+   "t": "",
+   "d": "渡口",
+   "b": [
+    605,
+    736,
+    738,
+    832
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "渡口",
+   "d": "",
+   "b": [
+    647,
+    764,
+    695,
+    804
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    629,
+    824,
+    714,
+    828
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    858,
+    780,
+    1640
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    858,
+    780,
+    1640
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    50,
+    858,
+    748,
+    1168
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "两张存根都印着十七号。看，连缺角都一样。",
+   "d": "",
+   "b": [
+    82,
+    858,
+    720,
+    966
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "得到查验登记 · 得到重号证据",
+   "d": "",
+   "b": [
+    82,
+    982,
+    720,
+    1022
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "fork-at-2",
+   "t": "",
+   "d": "从这次选择前另开一条路",
+   "b": [
+    82,
+    1038,
+    720,
+    1140
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    82,
+    1038,
+    720,
+    1140
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "从这次选择前另开一条路",
+   "d": "",
+   "b": [
+    116,
+    1064,
+    686,
+    1114
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    50,
+    1168,
+    748,
+    1578
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    50,
+    1208,
+    64,
+    1232
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "取阿苇的具名证词",
+   "d": "",
+   "b": [
+    82,
+    1196,
+    720,
+    1244
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "阿苇把底联折了两折。“签好了。交不交出去，到检票时你再决定。”",
+   "d": "",
+   "b": [
+    82,
+    1260,
+    720,
+    1376
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "得到具名底联",
+   "d": "",
+   "b": [
+    82,
+    1392,
+    720,
+    1432
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "fork-at-3",
+   "t": "",
+   "d": "从这次选择前另开一条路",
+   "b": [
+    82,
+    1448,
+    720,
+    1550
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    82,
+    1448,
+    720,
+    1550
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "从这次选择前另开一条路",
+   "d": "",
+   "b": [
+    116,
+    1474,
+    686,
+    1524
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    50,
+    1578,
+    748,
+    1640
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    50,
+    1618,
+    64,
+    1640
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "托她先送药",
+   "d": "",
+   "b": [
+    82,
+    1606,
+    720,
+    1640
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  }
+ ],
+ "texts": [
+  "关闭手记",
+  "返回。当堂正名",
+  "当堂正名",
+  "手记",
+  "更多",
+  "账房",
+  "尾声，查看目标与状态",
+  "尾声",
+  "查看行囊 3",
+  "3",
+  "我 · 当堂正名",
+  "你把底联摊在柜台上。两张票都盖了章，阿苇的工牌却被收走了。",
+  "◇ 违背承诺：不公开阿苇的名字 · 当堂正名",
+  "你和小满都过了江。快艇送的药准时到了。",
+  "你交出了底联。阿苇停工等候听审，你也得出席。她不再信你，也不再替你私下作证。",
+  "阿苇赶上快艇，药比人先到。",
+  "回看托她先送药的决定",
+  "换成渡工再来",
+  "完整经历",
+  "收起手记",
+  "返回。手记",
+  "人物",
+  "凭据",
+  "目标",
+  "回看",
+  "渡口",
+  "两张存根都印着十七号。看，连缺角都一样。",
+  "得到查验登记 · 得到重号证据",
+  "从这次选择前另开一条路",
+  "取阿苇的具名证词",
+  "阿苇把底联折了两折。“签好了。交不交出去，到检票时你再决定。”",
+  "得到具名底联",
+  "托她先送药"
+ ]
+}

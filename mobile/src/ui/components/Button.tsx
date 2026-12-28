@@ -112,7 +112,7 @@ export function Button(props: ButtonProps): React.JSX.Element {
       accessibilityState={{ disabled, selected: props.selected }}
       testID={props.testID}
       style={({ pressed }) => [
-        props.block ? styles.block : styles.inline,
+        (props.block || props.wrapLabel) ? styles.block : styles.inline,
         props.wrapLabel ? { maxWidth: '100%' } : null,
         { minWidth: theme.touch.min, minHeight: theme.touch.min },
         props.style,
@@ -126,7 +126,7 @@ export function Button(props: ButtonProps): React.JSX.Element {
         borderWidth={borderWidth}
         radius={radius}
         shadow={disabled ? null : theme.effects.controlShadow}
-        style={props.block ? styles.block : undefined}
+        style={(props.block || props.wrapLabel) ? styles.block : undefined}
         contentStyle={{
           flexDirection: 'row',
           alignItems: 'center',
@@ -138,7 +138,7 @@ export function Button(props: ButtonProps): React.JSX.Element {
           borderRadius: radius,
         }}>
         {props.leading ? <View>{props.leading}</View> : null}
-        <Text style={[typeStyle(theme, type), { color: labelColor }, props.wrapLabel ? { flexShrink: 1 } : null]} numberOfLines={props.wrapLabel ? undefined : 1}>
+        <Text style={[typeStyle(theme, type), { color: labelColor }, props.wrapLabel ? { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', textAlign: 'center' } : null]} numberOfLines={props.wrapLabel ? undefined : 1}>
           {props.label}
         </Text>
         {props.trailing ? <View>{props.trailing}</View> : null}

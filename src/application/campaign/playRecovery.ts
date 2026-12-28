@@ -76,3 +76,60 @@ export async function acknowledgePlayReplay(
 ): Promise<void> {
   await ledger.acknowledgePlayReplay({ campaignId, branchId, expectedStateVersion, attemptIds });
 }
+
+/**
+ * UI composer draft persistence (non-frozen text only; never a staged turn).
+ * Keyed by branch PK in play_intent_drafts and guarded by campaign_id +
+ * expected_state_version so drafts never cross branches or game situations.
+ */
+export async function loadScopedIntentDraft(
+  db: SqliteDatabase, campaignId: string, branchId: string, expectedStateVersion: number,
+): Promise<string | null> {
+  const row = await db.queryOne<{ intent_text: string }>(
+    `SELECT d.intent_text FROM play_intent_drafts d
+     JOIN branches b ON b.branch_id = d.branch_id
+     WHERE d.branch_id = ? AND b.campaign_id = ? AND d.expected_state_version = ?`,
+    [branchId, campaignId, expectedStateVersion],
+  );
+  return row && row.intent_text.trim() ? row.intent_text : null;
+}
+
+export async function saveScopedIntentDraft(
+  db: SqliteDatabase, campaignId: string, branchId: string, expectedStateVersion: number, intent: string,
+): Promise<void> {
+  // Throws '战役分支不存在。' if branch does not belong to campaignId.
+  await branchVersion(db as SqliteTransaction, campaignId, branchId);
+  if (!Number.isInteger(expectedStateVersion) || expectedStateVersion < 0) {
+    throw new Error('草稿局面版本无效。');
+  }
+  if (!intent.trim()) {
+    await clearScopedIntentDraft(db, campaignId, branchId);
+    return;
+  }
+  await db.execute(
+    `INSERT INTO play_intent_drafts (branch_id, expected_state_version, intent_text, updated_at)
+     VALUES (?, ?, ?, ?) ON CONFLICT(branch_id) DO UPDATE SET
+     expected_state_version = excluded.expected_state_version,
+     intent_text = excluded.intent_text,
+     updated_at = excluded.updated_at`,
+    [branchId, expectedStateVersion, intent.slice(0, 1000), Date.now()],
+  );
+}
+
+export async function clearScopedIntentDraft(
+  db: SqliteDatabase, campaignId: string, branchId: string, expectedStateVersion?: number,
+): Promise<void> {
+  if (expectedStateVersion !== undefined) {
+    await db.execute(
+      `DELETE FROM play_intent_drafts WHERE branch_id = ? AND expected_state_version = ?
+       AND branch_id IN (SELECT branch_id FROM branches WHERE branch_id = ? AND campaign_id = ?)`,
+      [branchId, expectedStateVersion, branchId, campaignId],
+    );
+    return;
+  }
+  await db.execute(
+    `DELETE FROM play_intent_drafts WHERE branch_id = ?
+     AND branch_id IN (SELECT branch_id FROM branches WHERE branch_id = ? AND campaign_id = ?)`,
+    [branchId, branchId, campaignId],
+  );
+}

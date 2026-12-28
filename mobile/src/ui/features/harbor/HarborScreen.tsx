@@ -34,6 +34,7 @@ import {
   roles,
   type Coordinates,
 } from '../../../adventure';
+import * as harborDraftStore from '../../../adventure';
 import {
   createLocalSession,
   exportCampaignSave,
@@ -41,6 +42,7 @@ import {
   requestAuthoredOutbox,
 } from '../../../runtime';
 import { createExportFile, writeExportFile } from '../../../fileBridge';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { RootStackParamList } from '../../navigation/types';
 import { Button } from '../../components/Button';
 import { ScreenShell } from '../../components/ScreenShell';
@@ -56,6 +58,8 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { DynamicStage } from '../story/DynamicStage';
 import { StoryTheater, Speech, Echo } from '../story/StoryTheater';
 import { ThumbActionDock, computeFitScrollY } from '../story/ThumbActionDock';
+import { computeSpaceBudget } from '../story/spaceBudget';
+import { getBuildV2UiMode } from '../../../ui/v2UiMode';
 import { JournalSheet } from '../story/JournalSheet';
 import { TimelineReview } from '../story/TimelineReview';
 import { usePerformance } from './QuayResponse';
@@ -79,6 +83,13 @@ const KNOWN_SCENES: readonly SceneId[] = [
 ];
 /** A commit button must never appear under the tap that opened it. */
 const ARM_MS = 260;
+export const RISK_GUIDE_STORAGE_KEY = 'shineword.ui.riskGuideSeen.v1';
+
+function persistRiskGuideFlag(): void {
+  try {
+    void Promise.resolve(AsyncStorage.setItem?.(RISK_GUIDE_STORAGE_KEY, '1')).catch(() => {});
+  } catch { /* optional preference storage */ }
+}
 
 export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean }) {
   const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
@@ -120,7 +131,15 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   const [branches, setBranches] = useState<number[]>([]);
   const [scenes, setScenes] = useState<Scenes>();
   const [draft, setDraft] = useState('');
+  const draftWriteChain = useRef<Promise<unknown>>(Promise.resolve());
+  const draftLoadedKey = useRef('');
+  const latestDraftRef = useRef('');
+  const [guideNoteOpen, setGuideNoteOpen] = useState(false);
+  const riskGuideSeenRef = useRef(false);
   const [editing, setEditing] = useState(false);
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+  const [contentBoxH, setContentBoxH] = useState<number>();
+  const [stageBoxH, setStageBoxH] = useState<number>();
   const [all, showAll] = useState(false);
   const [blockedOpen, showBlocked] = useState(false);
   const [cues, setCues] = useState(false);
@@ -129,6 +148,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   const [feedback, setFeedback] = useState('');
   /** A fresh fork says so once, so the new line is never mistaken for the old. */
   const [forkNote, setForkNote] = useState(forked === true);
+  latestDraftRef.current = draft;
   const story = page?.story;
   const previous = page?.previous;
   useEffect(() => {
@@ -142,13 +162,21 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
     const timer = setTimeout(() => setBeat(beat + 1), duration * scale);
     return () => clearTimeout(timer);
   }, [beat, scale, previous]);
-  const home = () => nav.popTo('Tabs', { screen: 'Campaigns' });
+  const home = () => {
+    if (draft.trim()) persistDraftValue(draft);
+    nav.popTo('Tabs', { screen: 'Campaigns' });
+  };
 
   const live = useRef({ editing, open, sub });
   live.current = { editing, open, sub };
 
   useEffect(() => {
     let alive = true;
+    try {
+      void Promise.resolve(AsyncStorage.getItem?.(RISK_GUIDE_STORAGE_KEY))
+        .then((v) => { if (v != null || !riskGuideSeenRef.current) riskGuideSeenRef.current = v === '1'; })
+        .catch(() => {});
+    } catch { /* optional preference storage */ }
     readResponse()
       .then((on) => {
         if (alive) setCues(on);
@@ -167,6 +195,38 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       alive = false;
     };
   }, [at]);
+
+  function persistDraftValue(text: string): void {
+    if (!page) return;
+    const ver = page.version;
+    const writer = harborDraftStore.writeHarborDraft;
+    if (typeof writer !== 'function') return;
+    draftWriteChain.current = draftWriteChain.current
+      .then(() => writer(at, ver, text))
+      .catch(() => undefined);
+  }
+
+  // Restore self-written draft only for the exact same campaign, branch and version.
+  useEffect(() => {
+    if (!page) return;
+    const key = `${at.campaignId}:${at.branchId}:${page.version}`;
+    if (draftLoadedKey.current === key) return;
+    draftLoadedKey.current = key;
+    let alive = true;
+    const loader = harborDraftStore.readHarborDraft;
+    if (typeof loader !== 'function') return () => { alive = false; };
+    void Promise.resolve(loader(at, page.version))
+      .then((saved) => {
+        if (!alive || !saved || saved.version !== page.version || !saved.text) return;
+        setDraft((prev) => {
+          if (prev) return prev;
+          latestDraftRef.current = saved.text;
+          return saved.text;
+        });
+      })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, [at.campaignId, at.branchId, page?.version]);
 
   // A new committed version anchors on its first new result; a re-read at the
   // same version (after a failure) leaves the reader where they were.
@@ -197,6 +257,12 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   }, [open, winH]);
 
   useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+    return () => { show.remove(); hide.remove(); };
+  }, []);
+
+  useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
       if (writing.current) return true;
       const now = live.current;
@@ -210,6 +276,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       if (now.open) {
         setOpen(undefined);
         setOpenContext(undefined);
+        setGuideNoteOpen(false);
         return true;
       }
       if (now.editing) {
@@ -278,6 +345,9 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       showBlocked(false);
       setEditing(false);
       setDraft('');
+      latestDraftRef.current = '';
+      const clearer = harborDraftStore.clearHarborDraft;
+      if (typeof clearer === 'function') await clearer(at).catch(() => undefined);
       setForkNote(false);
       // What the review tab cached belongs to the story before this decision.
       oldScene.current = scene;
@@ -296,7 +366,9 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   const featured = (page?.featuredRefs ?? [])
     .map((ref_) => executable.find((row) => row.step.candidateRef === ref_))
     .filter((row): row is { step: Step; move: MovePreview } => !!row);
-  const others = executable.filter((row) => !featured.includes(row as never));
+  const maxFeaturedShown = fontScale < 1.3 && winH < 800 ? 2 : featured.length;
+  const shownFeatured = featured.slice(0, maxFeaturedShown);
+  const others = executable.filter((row) => !shownFeatured.includes(row as never));
   const blockedRows = rows.filter((row) => row.step.availability !== 'available');
   const lastStep = !!story && !!page && page.version === story.total - 1;
 
@@ -346,10 +418,8 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       });
     }
     if (lastStep) lines.push({ text: '这是最后一次决定，做完故事就落幕。', tone: 'accent' });
-    if (context) {
-      lines.push({
-        text: kind === 'words' ? '只做上面这一件。不同于你的想法，就再改一改。' : '只会办这一件，不会连做别的。',
-      });
+    if (context && kind === 'words') {
+      lines.push({ text: '只做上面这一件。不同于你的想法，就再改一改。' });
     }
     return lines;
   }
@@ -381,6 +451,12 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
     // While one row is expanded, another row only moves the preview — even if
     // it would normally run on a single tap.
     if (open || needsPreview) {
+      const showFirstNote = !riskGuideSeenRef.current;
+      if (showFirstNote) {
+        riskGuideSeenRef.current = true;
+        persistRiskGuideFlag();
+      }
+      setGuideNoteOpen(showFirstNote);
       armedAt.current = Date.now();
       openedVersion.current = page.version;
       setOpen(step.candidateRef);
@@ -412,6 +488,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
   function collapse() {
     setOpen(undefined);
     setOpenContext(undefined);
+    setGuideNoteOpen(false);
   }
 
   function openJournal(tab: JournalTab, focus?: number) {
@@ -550,7 +627,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
             <InlinePreview
               probability={move.check?.probability}
               lines={previewLines(move, step, context, kind)}
-              note={context ? '改字会让这条预览失效。确认前不会花掉机会。' : '收起不会用掉机会。'}
+              note={guideNoteOpen ? '收起不会用掉机会。' : undefined}
               confirmLabel={confirmLabel(move)}
               confirmTestID="harbor-confirm"
               collapseTestID="harbor-cancel"
@@ -634,6 +711,8 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
               value={draft}
               onChangeText={(value) => {
                 setDraft(value);
+                latestDraftRef.current = value;
+                persistDraftValue(value);
                 if (open) collapse();
               }}
               placeholder="用自己的话说出你的打算…"
@@ -659,7 +738,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
           </View>
         ) : (
           <>
-            {featured.map(row)}
+            {shownFeatured.map(row)}
             {all ? others.map(row) : null}
             {!page.steps.length ? (
               <StatusBanner
@@ -716,10 +795,26 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
         )}
       </View>
     ) : null;
+  const estHarborContentH = Math.max(
+    240,
+    Math.round(winH - insets.top - Math.max(insets.bottom, t.space.sm) - (flow ? t.space.sm : 0)),
+  );
+  const harborSpace = computeSpaceBudget({
+    contentHeight: contentBoxH ?? estHarborContentH,
+    windowHeight: winH,
+    fontScale,
+    expanded: !!open,
+    editing,
+    keyboardVisible,
+    reviewing,
+    measuredStageHeight: stageBoxH,
+  });
+  const compactStageNow = !flow && (harborSpace.compactStage || scrolled);
+
   const main = (
     <>
       {' '}
-      <StoryTheater flow={flow} skip={beat < 4 ? () => setBeat(4) : undefined}>
+      <StoryTheater flow={flow} skip={beat < 4 ? () => { setBeat(4); reader.current?.scrollTo({ y: 0, animated: false }); } : undefined}>
         <ScrollView
           ref={reader}
           scrollEnabled={!flow}
@@ -855,6 +950,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
         {page && story && !story.end && !page.recoveryOnly ? (
           <ThumbActionDock
             flow={flow}
+            maxHeightOverride={harborSpace.dockMaxHeight}
             hidden={beat < 4}
             reviewing={reviewing}
             onReturn={() => {
@@ -864,7 +960,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
             editing={editing}
             expanded={!!open}
             rail={
-              !editing && fontScale < 1.6 ? (
+              !editing && !open && fontScale < 1.6 ? (
                 <>
                   {' '}
                   {adventureFeatures.expression && story.identity ? (
@@ -903,7 +999,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
               <ScrollView
                 ref={ref}
                 keyboardShouldPersistTaps="handled"
-                style={{ flexShrink: 1 }}
+                style={{ flexShrink: 1, minHeight: 0 }}
                 testID="decision-scroll"
                 onLayout={(event) => {
                   viewport.current = event.nativeEvent.layout.height;
@@ -921,19 +1017,98 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
       </View>
     </>
   );
+  if (getBuildV2UiMode() === 'classic') {
+    const classicChoices = page && story && !story.end && !page.recoveryOnly ? column : null;
+    return (
+      <ScreenShell bottom>
+        <View style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
+          <StoryHeader
+            location={story?.stage ?? '故事'}
+            backTestID="harbor-home"
+            onBack={home}
+            onJournal={() => openJournal(lastTab.current)}
+            onMore={() => setSub({ kind: 'more' })}
+          />
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 14, gap: 12 }} keyboardShouldPersistTaps="handled">
+            {story ? (
+              <>
+                {forkNote ? <StatusBanner tone="info" message="新路线已开始，原来的结局在「所有进度」里。" /> : null}
+                {previous ? <Text style={prose}>{previous.text}</Text> : null}
+                {story.line ? <Text style={prose}>{story.line.speaker}：{story.line.text}</Text> : null}
+                <Text style={prose}>{story.opening}</Text>
+                {story.end ? (
+                  <EndingView
+                    scene={scene} place="尾声" title={story.end.title} description={story.end.description}
+                    lines={headLines} details={detailLines} anchor={anchor} busy={!!busy}
+                    onReview={(v) => openJournal('review', v)} onFullHistory={() => openJournal('review')}
+                    onReplay={adventureFeatures.newRuns && story.identity ? replay : undefined}
+                    replayLabel={`换成${roles[alternate].name}再来`}
+                  />
+                ) : (
+                  <Text style={[typeStyle(t, t.type.chapter), { color: t.text.primary }]}>{story.objective}</Text>
+                )}
+              </>
+            ) : null}
+            {error ? <StatusBanner tone="error" message={error} /> : null}
+            {busy ? <Text style={caption}>{busy}</Text> : null}
+            {!editing && !open && fontScale < 1.6 ? (
+              <View style={styles.footerRow}>
+                {others.length ? (
+                  <Button {...control} variant="secondary" testID="quay-more" selected={all}
+                    label={all ? '收起其他办法' : `更多办法 · ${others.length}`} onPress={() => showAll(!all)} style={[control.style, styles.half]} />
+                ) : null}
+                <Button {...control} variant="secondary" testID="quay-phrase" label={draft ? '改改我的想法' : '自己写'}
+                  onPress={() => { setEditing(true); collapse(); }} style={[control.style, styles.half]} />
+              </View>
+            ) : null}
+            {classicChoices}
+          </ScrollView>
+          {sub?.kind === 'journal' && page ? (
+            <View style={[StyleSheet.absoluteFill, { backgroundColor: t.bg.base, paddingTop: insets.top }]} accessibilityViewIsModal>
+              <JournalView
+                page={page} tab={sub.tab}
+                onTab={(tab) => { lastTab.current = tab; setSub({ kind: 'journal', tab }); if (tab === 'review') void loadHistory(); }}
+                onClose={() => setSub(undefined)}
+                onShowAll={() => setSub({ kind: 'journal', tab: 'review' })}
+                onPickMove={(step, context) => { setSub(undefined); setEditing(false); setReviewing(false); showAll(true); choose(step, context); }}
+                onFork={fork} canFork={!page.recoveryOnly && !busy} busy={!!busy}
+                branches={branches} scenes={scenes} loading={historyBusy}
+                focusVersion={sub.focus} onLoadHistory={loadHistory}
+              />
+            </View>
+          ) : null}
+          {sub?.kind === 'more' ? (
+            <View style={[styles.overlay, { backgroundColor: t.bg.base, top: insets.top }]} accessibilityViewIsModal>
+              <StoryHeader location="更多" onBack={() => setSub(undefined)} onJournal={() => setSub(undefined)} onMore={() => setSub(undefined)} hideActions />
+              <ScrollView contentContainerStyle={{ padding: t.space.lg, gap: t.space.md }}>
+                <Button {...control} block variant="secondary" testID="quay-cues" selected={cues}
+                  label={cues ? '轻振与铃声：开' : '轻振与铃声：关'}
+                  onPress={() => { void setResponse(!cues).then(() => setCues(!cues)).catch(() => setError('没能保存声音偏好。')); }} />
+                <Button {...control} block variant="secondary" testID="harbor-export" label="导出存档" disabled={!!busy || !!page?.recoveryOnly} onPress={save} />
+                <Button {...control} block variant="secondary" label="回到冒险" onPress={home} />
+              </ScrollView>
+            </View>
+          ) : null}
+        </View>
+      </ScreenShell>
+    );
+  }
+
   return (
     <ScreenShell bottom>
       <View
         style={{ flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' }}
+        onLayout={(e) => setContentBoxH(e.nativeEvent.layout.height)}
         // An overlay owns the screen while it is open: nothing under it may be
         // touched, and nothing under it may be reached by a screen reader.
         pointerEvents={sub ? 'none' : 'auto'}
         importantForAccessibility={sub ? 'no-hide-descendants' : 'auto'}
         accessibilityElementsHidden={!!sub}
       >
+        <View onLayout={(e) => setStageBoxH(e.nativeEvent.layout.height)} style={flow ? undefined : { flexShrink: 0 }}>
         <DynamicStage
           scene={beat < 3 && oldScene.current ? oldScene.current : scene}
-          compact={!!open || editing || reviewing || scrolled || winH < 700}
+          compact={flow ? false : compactStageNow}
           paused={!!sub}
           header={
             <StoryHeader
@@ -952,6 +1127,7 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
           onBag={() => openJournal('evidence')}
           onStatus={() => openJournal('goal')}
         />
+        </View>
         {flow ? (
           <ScrollView
             ref={ref}
@@ -995,6 +1171,11 @@ export function HarborScreen({ at, forked }: { at: Coordinates; forked?: boolean
               setReviewing(false);
               showAll(true);
               if (open === step.candidateRef) {
+                if (!riskGuideSeenRef.current) {
+                  riskGuideSeenRef.current = true;
+                  setGuideNoteOpen(true);
+                  persistRiskGuideFlag();
+                }
                 armedAt.current = Date.now();
                 openedVersion.current = page.version;
                 setOpenKind('pick');

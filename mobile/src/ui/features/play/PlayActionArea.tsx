@@ -1,14 +1,10 @@
 /**
  * PlayActionArea — the one place an online turn offers something to do.
  *
- * Three kinds of entry are deliberately different shapes, because they are not
- * the same promise (mobile-ux §05「长篇游玩与冲突」):
- *   · an action that advances the turn — a diamond, one tap or one inline preview;
- *   · a way to start a conflict — labelled as such, never mixed into story advice;
- *   · anything read-only — not here at all; it lives in 手记.
- *
- * While a conflict is running the area switches source: only this round's legal
- * operations are shown, so story advice can never compete with combat choices.
+ * One shared preview slot (`openKey`) covers BOTH guidance steps and contextual
+ * choices. While any preview is open, touching any other row only moves the
+ * preview; touching the open title only collapses it. Nothing is submitted or
+ * started from a row title while comparing previews (plan §4.3).
  */
 import React, { useEffect, useState } from 'react';
 import { BackHandler, Keyboard, ScrollView, Text, View } from 'react-native';
@@ -23,11 +19,6 @@ import type { ActionChoice } from './types';
 
 const MAX_LENGTH = 500;
 
-/**
- * Filter contextual choices during active combat: when CombatActions + battle
- * board already own target selection, attack, rescue and retreat, drop those
- * duplicates so only genuinely distinct legal moves remain.
- */
 export function filterEncounterOperationalChoices(
   choices: readonly ActionChoice[],
   hasTactics: boolean,
@@ -44,63 +35,74 @@ export function filterEncounterOperationalChoices(
 }
 
 export function PlayActionArea(props: {
-  /** Recommended steps for this decision point. */
   steps: readonly GuidanceStepView[];
-  /** Every step the projection exposes, including ones not recommended. */
   allSteps: readonly GuidanceStepView[];
-  /** Contextual entries; read-only ones are filtered out here. */
   choices: readonly ActionChoice[];
   stale: boolean;
   disabled: boolean;
   busy: boolean;
   encounterActive: boolean;
+  /** Current branch state version; previews bind to the version they opened at. */
+  stateVersion?: number;
   dock?: React.RefObject<ScrollView | null>;
   tactics?: React.ReactNode;
   onPreview?: (open: boolean) => void;
-  /** True while the soft keyboard is up: the legal-move list yields to the field. */
   keyboardVisible: boolean;
+  /** Render inside an outer vertical ScrollView without nested ScrollViews. */
+  flow?: boolean;
   intent: string;
   clarifyIntent?: string | null;
   onChangeIntent: (value: string) => void;
   onSubmitIntent: () => void;
   onSubmitStep: (step: GuidanceStepView) => void;
   onChoose: (choice: ActionChoice) => void;
-  /** Optional hook so PlayScreen can pin the editor into view while writing. */
   onEditingChange?: (editing: boolean) => void;
 }): React.JSX.Element {
   const { theme } = useTheme();
-  const [open, setOpen] = useState<string>();
-  const armed = React.useRef(0);
-  useEffect(() => {
-    props.onPreview?.(!!open);
-  }, [open]);
+  const [openKey, setOpenKey] = useState<string>();
   const [all, showAll] = useState(false);
   const [blockedOpen, showBlocked] = useState(false);
   const [editing, setEditingState] = useState(false);
+  const armedAt = React.useRef(0);
+  const openedVersion = React.useRef<number | undefined>(undefined);
+
   const setEditing = (next: boolean): void => {
     setEditingState(next);
     props.onEditingChange?.(next);
   };
+
+  const stepsSignature =
+    props.steps.map(step => `${step.candidateRef}:${step.availability}`).join('|')
+    + '#' + props.allSteps.map(step => step.candidateRef).join(',');
+
   useEffect(() => {
-    setOpen(undefined);
-    showAll(false);
-    showBlocked(false);
-  }, [props.steps]);
+    props.onPreview?.(!!openKey);
+  }, [openKey]);
+
+  useEffect(() => {
+    setOpenKey(undefined);
+  }, [stepsSignature, props.stateVersion, props.stale]);
+
+  useEffect(() => {
+    if (props.disabled || props.busy) setOpenKey(undefined);
+  }, [props.disabled, props.busy]);
 
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (open) {
-        setOpen(undefined);
+      if (openKey) {
+        setOpenKey(undefined);
         return true;
       }
       if (editing) {
+        Keyboard.dismiss();
         setEditing(false);
         return true;
       }
       return false;
     });
     return () => back.remove();
-  }, [editing, open]);
+  }, [editing, openKey]);
+
   const operational = props.choices.filter(
     (choice) =>
       choice.kind !== 'inspect' || choice.target === 'combatants' || choice.target === 'scene_encounters',
@@ -121,96 +123,168 @@ export function PlayActionArea(props: {
         ? choice.target === 'combatants'
           ? '选目标'
           : '选场景'
-        : undefined;
+        : '先看办法';
+
+  const openPreviewKey = (key: string): void => {
+    armedAt.current = Date.now();
+    openedVersion.current = props.stateVersion;
+    setOpenKey(key);
+  };
+
+  const stepConfirmAllowed = (): boolean =>
+    Date.now() - armedAt.current >= 260
+    && !props.disabled && !props.busy && !props.stale
+    && (props.stateVersion === undefined || openedVersion.current === props.stateVersion);
+
+  const stepRow = (step: GuidanceStepView) => {
+    const key = `s:${step.candidateRef}`;
+    const expanded = openKey === key;
+    return (
+      <View
+        key={step.candidateRef}
+        onLayout={({ nativeEvent: { layout } }) => {
+          if (openKey === key && viewport.current && !props.flow) {
+            const target = computeFitScrollY(layout.y, layout.height, viewport.current, scrollY.current);
+            if (target != null) {
+              props.dock?.current?.scrollTo({ y: target, animated: false });
+            }
+          }
+        }}
+      >
+        <ChoiceRow
+          testID={`guidance-step-${step.candidateRef}`}
+          title={step.title}
+          cost={
+            step.availability === 'available'
+              ? step.tradeoffs || step.firstStepIntent
+              : step.blockers?.join('；') || '还需准备'
+          }
+          mode={step.availability === 'available' ? (props.stale ? 'blocked' : 'preview') : 'blocked'}
+          marker={props.stale ? '局面已变化' : '看代价'}
+          expanded={expanded}
+          disabled={props.disabled || props.busy}
+          onPress={() => {
+            if (props.disabled || props.busy) return;
+            if (openKey === key) setOpenKey(undefined);
+            else openPreviewKey(key);
+          }}
+        >
+          <InlinePreview
+            lines={
+              [
+                { text: `将做的事：${step.firstStepIntent}`, tone: 'accent' },
+                ...(step.tradeoffs ? [{ text: `代价：${step.tradeoffs}` }] : []),
+                ...(step.rationale ? [{ text: `为什么：${step.rationale}` }] : []),
+                ...(props.clarifyIntent ? [{ text: `你的原话：${props.clarifyIntent}` }] : []),
+              ] as PreviewLine[]
+            }
+            note={props.clarifyIntent ? '只按这一步执行；收起不会提交。' : undefined}
+            confirmLabel={props.clarifyIntent ? '确认按此执行' : '提交这一步'}
+            confirmTestID={`guidance-submit-${step.candidateRef}`}
+            collapseTestID="guidance-collapse"
+            busy={props.disabled || props.busy}
+            onCollapse={() => setOpenKey(undefined)}
+            onConfirm={() => {
+              const ok = stepConfirmAllowed();
+              setOpenKey(undefined);
+              if (ok) props.onSubmitStep(step);
+            }}
+          />
+        </ChoiceRow>
+      </View>
+    );
+  };
+
+  const choiceRow = (choice: ActionChoice, inEncounter = false) => {
+    const key = `c:${choice.id}`;
+    const expanded = openKey === key;
+    // With nothing open: contextual non-conflict entries may run directly, while
+    // entering a conflict always previews first. With ANY preview open, every
+    // choice row is in preview-switching mode (§4.3).
+    const previewMode = !!openKey || choice.kind === 'start_encounter';
+    return (
+      <ChoiceRow
+        key={choice.id}
+        testID={`story-choice-${choice.id}`}
+        title={choice.label}
+        cost={choice.kind === 'start_encounter'
+          ? '进入冲突后，这一回合改按冲突规则进行。'
+          : choice.kind === 'inspect'
+            ? '只打开只读信息，不会推进回合。'
+            : ''}
+        mode={previewMode ? 'preview' : 'direct'}
+        marker={previewMode ? choiceMarker(choice) : (inEncounter ? undefined : choiceMarker(choice))}
+        expanded={expanded}
+        disabled={props.disabled || props.busy}
+        onPress={() => {
+          if (props.disabled || props.busy) return;
+          if (openKey) {
+            if (openKey === key) setOpenKey(undefined);
+            else openPreviewKey(key);
+            return;
+          }
+          if (choice.kind === 'start_encounter') {
+            openPreviewKey(key);
+            return;
+          }
+          props.onChoose(choice);
+        }}
+      >
+        {expanded ? (
+          <InlinePreview
+            lines={
+              [
+                { text: `将做的事：${choice.label}`, tone: 'accent' },
+                ...(choice.kind === 'start_encounter'
+                  ? [{ text: '进入后按冲突规则结算，可能落骰或改变气血。' }]
+                  : choice.kind === 'inspect'
+                    ? [{ text: '只查看已有资料，不产生回合提交。' }]
+                    : inEncounter
+                      ? [{ text: '按当前冲突规则执行。' }]
+                      : [{ text: '将提交一次联网行动，可能产生模型费用。' }]),
+              ] as PreviewLine[]
+            }
+            confirmLabel={
+              choice.kind === 'start_encounter'
+                ? '开始冲突'
+                : choice.kind === 'inspect'
+                  ? '打开查看'
+                  : '确认执行'
+            }
+            confirmTestID={`choice-confirm-${choice.id}`}
+            collapseTestID="choice-collapse"
+            busy={props.disabled || props.busy}
+            onCollapse={() => setOpenKey(undefined)}
+            onConfirm={() => {
+              const versionOk = props.stateVersion === undefined || openedVersion.current === props.stateVersion;
+              const ok = Date.now() - armedAt.current >= 260
+                && versionOk && !props.disabled && !props.busy
+                && (choice.kind === 'inspect' || !props.stale);
+              setOpenKey(undefined);
+              if (ok) props.onChoose(choice);
+            }}
+          />
+        ) : null}
+      </ChoiceRow>
+    );
+  };
 
   const viewport = React.useRef(0);
   const scrollY = React.useRef(0);
-  const stepRow = (step: GuidanceStepView) => (
-    <View
-      key={step.candidateRef}
-      onLayout={({ nativeEvent: { layout } }) => {
-        if (open === step.candidateRef && viewport.current) {
-          const target = computeFitScrollY(layout.y, layout.height, viewport.current, scrollY.current);
-          if (target != null) {
-            props.dock?.current?.scrollTo({ y: target, animated: false });
-          }
-        }
-      }}
-    >
-      <ChoiceRow
-        testID={`guidance-step-${step.candidateRef}`}
-        title={step.title}
-        cost={
-          step.availability === 'available'
-            ? step.tradeoffs || step.firstStepIntent
-            : step.blockers?.join('；') || '还需准备'
-        }
-        mode={step.availability === 'available' ? (props.stale ? 'blocked' : 'preview') : 'blocked'}
-        marker={props.stale ? '局面已变化' : '看代价'}
-        expanded={open === step.candidateRef}
-        disabled={props.disabled || props.busy}
-        onPress={() => {
-          armed.current = Date.now();
-          setOpen(open === step.candidateRef ? undefined : step.candidateRef);
-        }}
-      >
-        <InlinePreview
-          lines={
-            [
-              { text: `将做的事：${step.firstStepIntent}`, tone: 'accent' },
-              ...(step.rationale ? [{ text: `为什么：${step.rationale}` }] : []),
-              ...(props.clarifyIntent ? [{ text: `你的原话：${props.clarifyIntent}` }] : []),
-            ] as PreviewLine[]
-          }
-          note="收起不会提交任何行动。"
-          confirmLabel={props.clarifyIntent ? '确认按此执行' : '提交这一步'}
-          confirmTestID={`guidance-submit-${step.candidateRef}`}
-          collapseTestID="guidance-collapse"
-          busy={props.disabled || props.busy}
-          onCollapse={() => setOpen(undefined)}
-          onConfirm={() => {
-            if (Date.now() - armed.current < 260) return;
-            setOpen(undefined);
-            props.onSubmitStep(step);
-          }}
-        />
-      </ChoiceRow>
-    </View>
-  );
 
   if (props.encounterActive) {
     const encounterMoves = filterEncounterOperationalChoices(operational, Boolean(props.tactics));
-    return (
-      <ScrollView
-        testID="play-dock"
-        ref={props.dock}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ gap: theme.space.sm, padding: 10 }}
-        onContentSizeChange={() => {
-          if (props.keyboardVisible) props.dock?.current?.scrollToEnd({ animated: false });
-        }}
-      >
-        {/* While the keyboard is up the list of legal moves steps aside so the
-            field and its submit button stay above the keyboard on short screens. */}
+    const body = (
+      <>
         {!props.keyboardVisible ? (
           <>
             {props.tactics}
             {encounterMoves.length > 0 ? (
               <>
                 <Text style={[typeStyle(theme, theme.type.note), { color: theme.accentOnBase }]}>这一轮你能做的</Text>
-                {encounterMoves.map((choice) => (
-                  <ChoiceRow
-                    key={choice.id}
-                    testID={`story-choice-${choice.id}`}
-                    title={choice.label}
-                    cost=""
-                    mode="direct"
-                    disabled={props.disabled || props.busy}
-                    onPress={() => props.onChoose(choice)}
-                  />
-                ))}
+                {encounterMoves.map(choice => choiceRow(choice, true))}
               </>
-            ) : !props.tactics ? (
+            ) : !props.tactics && !openKey ? (
               <Text style={note}>现在没有可以直接点的操作，写下你的行动。</Text>
             ) : null}
           </>
@@ -219,7 +293,7 @@ export function PlayActionArea(props: {
           value={props.intent}
           onChangeText={props.onChangeIntent}
           multiline
-          minLines={1}
+          minLines={props.keyboardVisible ? 1 : 1}
           maxLength={MAX_LENGTH}
           disabled={props.disabled || props.busy}
           placeholder="写下创意战术…"
@@ -231,28 +305,36 @@ export function PlayActionArea(props: {
           block
           testID="play-submit"
           label={props.busy ? '进行中…' : '提交行动'}
-          onPress={props.onSubmitIntent}
+          onPress={() => {
+            setOpenKey(undefined);
+            props.onSubmitIntent();
+          }}
         />
-      </ScrollView>
+      </>
     );
-  }
-
-  if (editing) {
-    // While writing, the editor is the whole action area: the suggestions step
-    // aside and the composer sits immediately above the action row so pinning
-    // the bottom of the scroll view keeps BOTH the field and submit button
-    // above the keyboard even on 360x640 @2.0 (U04 / R2-3).
+    if (props.flow) {
+      return <View testID="play-dock" style={{ gap: theme.space.sm, padding: 10 }}>{body}</View>;
+    }
     return (
       <ScrollView
         testID="play-dock"
         ref={props.dock}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ gap: theme.space.sm, padding: 10 }}
+        style={{ flexShrink: 1, minHeight: 0 }}
+        contentContainerStyle={{ gap: theme.space.sm, padding: 10, paddingBottom: theme.space.md }}
         onContentSizeChange={() => {
           if (props.keyboardVisible) props.dock?.current?.scrollToEnd({ animated: false });
         }}
       >
-        <Text style={note}>联网故事，提交可能产生模型费用。提交后才会裁定结果。</Text>
+        {body}
+      </ScrollView>
+    );
+  }
+
+  if (editing) {
+    const editorBody = (
+      <>
+        <Text style={note}>联网推演 · 提交后裁定（调用已选模型，可能产生模型费用）</Text>
         <TextField
           value={props.intent}
           onChangeText={props.onChangeIntent}
@@ -290,59 +372,91 @@ export function PlayActionArea(props: {
             style={[control.style, { flex: 1 }]}
           />
         </View>
+      </>
+    );
+    if (props.flow) {
+      return <View testID="play-dock" style={{ gap: theme.space.sm, padding: 10 }}>{editorBody}</View>;
+    }
+    return (
+      <ScrollView
+        testID="play-dock"
+        ref={props.dock}
+        keyboardShouldPersistTaps="handled"
+        style={{ flexShrink: 1, minHeight: 0 }}
+        contentContainerStyle={{ gap: theme.space.sm, padding: 10, paddingBottom: theme.space.md }}
+        onContentSizeChange={() => {
+          if (props.keyboardVisible) props.dock?.current?.scrollToEnd({ animated: false });
+        }}
+      >
+        {editorBody}
       </ScrollView>
     );
   }
 
   return (
-    <View style={{ gap: theme.space.sm, flexShrink: 1, padding: 10 }}>
-      <ScrollView
-        testID="play-dock"
-        ref={props.dock}
-        style={{ flexShrink: 1 }}
-        contentContainerStyle={{ gap: theme.space.sm }}
-        onLayout={(e) => {
-          viewport.current = e.nativeEvent.layout.height;
-        }}
-        onScroll={(e) => {
-          scrollY.current = e.nativeEvent.contentOffset.y;
-        }}
-        scrollEventThrottle={32}
-      >
-        {props.stale ? <Text style={note}>局面已经变化，下面只是当时的建议，只读。</Text> : null}
-        {recommended.map(stepRow)}
-        {all ? others.map(stepRow) : null}
-        {operational.map((choice) => (
-          <ChoiceRow
-            key={choice.id}
-            testID={`story-choice-${choice.id}`}
-            title={choice.label}
-            cost={choice.kind === 'start_encounter' ? '进入冲突后，这一回合改按冲突规则进行。' : ''}
-            mode="direct"
-            marker={choiceMarker(choice)}
-            disabled={props.disabled || props.busy}
-            onPress={() => props.onChoose(choice)}
-          />
-        ))}
-        {!recommended.length && !operational.length ? (
-          <Text style={note}>眼下没有可以直接点的行动。写下你想做的事，或打开手记看看。</Text>
-        ) : null}
+    <View style={{ gap: theme.space.sm, flexShrink: 1, minHeight: 0, padding: 10 }}>
+      {props.flow ? (
+        <View testID="play-dock" style={{ gap: theme.space.sm }}>
+          {props.stale ? <Text style={note}>局面已经变化，下面只是当时的建议，只读。</Text> : null}
+          {recommended.map(stepRow)}
+          {all ? others.map(stepRow) : null}
+          {operational.map(choice => choiceRow(choice))}
+          {!recommended.length && !operational.length ? (
+            <Text style={note}>眼下没有可以直接点的行动。写下你想做的事，或打开手记看看。</Text>
+          ) : null}
+          {blocked.length ? (
+            <>
+              <Button
+                {...control}
+                block
+                variant="secondary"
+                selected={blockedOpen}
+                testID="guidance-blocked"
+                label={blockedOpen ? '收起还缺什么' : `还缺什么 · ${blocked.length}`}
+                onPress={() => showBlocked(!blockedOpen)}
+              />
+              {blockedOpen ? blocked.map(stepRow) : null}
+            </>
+          ) : null}
+        </View>
+      ) : (
+        <ScrollView
+          testID="play-dock"
+          ref={props.dock}
+          style={{ flexShrink: 1, minHeight: 0 }}
+          contentContainerStyle={{ gap: theme.space.sm, paddingBottom: theme.space.xs }}
+          onLayout={(e) => {
+            viewport.current = e.nativeEvent.layout.height;
+          }}
+          onScroll={(e) => {
+            scrollY.current = e.nativeEvent.contentOffset.y;
+          }}
+          scrollEventThrottle={32}
+        >
+          {props.stale ? <Text style={note}>局面已经变化，下面只是当时的建议，只读。</Text> : null}
+          {recommended.map(stepRow)}
+          {all ? others.map(stepRow) : null}
+          {operational.map(choice => choiceRow(choice))}
+          {!recommended.length && !operational.length ? (
+            <Text style={note}>眼下没有可以直接点的行动。写下你想做的事，或打开手记看看。</Text>
+          ) : null}
 
-        {blocked.length ? (
-          <>
-            <Button
-              {...control}
-              block
-              variant="secondary"
-              selected={blockedOpen}
-              testID="guidance-blocked"
-              label={blockedOpen ? '收起还缺什么' : `还缺什么 · ${blocked.length}`}
-              onPress={() => showBlocked(!blockedOpen)}
-            />
-            {blockedOpen ? blocked.map(stepRow) : null}
-          </>
-        ) : null}
-      </ScrollView>
+          {blocked.length ? (
+            <>
+              <Button
+                {...control}
+                block
+                variant="secondary"
+                selected={blockedOpen}
+                testID="guidance-blocked"
+                label={blockedOpen ? '收起还缺什么' : `还缺什么 · ${blocked.length}`}
+                onPress={() => showBlocked(!blockedOpen)}
+              />
+              {blockedOpen ? blocked.map(stepRow) : null}
+            </>
+          ) : null}
+        </ScrollView>
+      )}
       <View style={{ flexDirection: 'row', gap: theme.space.md }}>
         {others.length ? (
           <Button
@@ -361,7 +475,7 @@ export function PlayActionArea(props: {
           testID="play-write"
           label={props.intent ? '改改我的想法' : '自己写'}
           onPress={() => {
-            setOpen(undefined);
+            setOpenKey(undefined);
             setEditing(true);
           }}
           style={[control.style, { flex: 1 }]}

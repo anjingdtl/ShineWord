@@ -1,0 +1,2029 @@
+{
+ "nodes": [
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "action_bar_root",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "content",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    720,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    720,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    720,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-art",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    720,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    720,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    720,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    720,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    720,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    720,
+    385
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    720,
+    385
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    151,
+    720,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    323,
+    720,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    323,
+    720,
+    330
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    19,
+    280,
+    123,
+    328
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    416,
+    151,
+    602,
+    324
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    433,
+    168,
+    584,
+    306
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    433,
+    168,
+    584,
+    306
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    593,
+    229,
+    635,
+    271
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    602,
+    238,
+    627,
+    263
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    605,
+    224,
+    623,
+    255
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    118,
+    272,
+    222,
+    320
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    250,
+    276,
+    393,
+    328
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    269,
+    291,
+    502,
+    307
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    379,
+    276,
+    522,
+    328
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    381,
+    276,
+    390,
+    328
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    426,
+    289,
+    457,
+    320
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    584,
+    306,
+    645,
+    319
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    603,
+    259,
+    625,
+    307
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    605,
+    242,
+    623,
+    260
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    207,
+    720,
+    289
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    289,
+    720,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    315,
+    720,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    720,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    720,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    4,
+    66
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    350,
+    60,
+    358,
+    80
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    91,
+    91,
+    99,
+    115
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    580,
+    75,
+    588,
+    97
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    442,
+    102,
+    452,
+    128
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    183,
+    133,
+    193,
+    163
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    536,
+    145,
+    546,
+    177
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    673,
+    118,
+    683,
+    146
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    45,
+    161,
+    57,
+    195
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    279,
+    176,
+    285,
+    194
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    141,
+    203,
+    149,
+    225
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    508,
+    192,
+    516,
+    212
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    371,
+    219,
+    379,
+    243
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    234,
+    246,
+    244,
+    274
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    601,
+    234,
+    611,
+    260
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    464,
+    261,
+    474,
+    291
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    694,
+    277,
+    704,
+    309
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    69,
+    320,
+    77,
+    340
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    326,
+    289,
+    338,
+    323
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    560,
+    304,
+    566,
+    322
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    299,
+    335,
+    307,
+    357
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    162,
+    362,
+    172,
+    388
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    652,
+    347,
+    660,
+    371
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    25,
+    389,
+    35,
+    419
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    120,
+    432,
+    126,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    255,
+    405,
+    265,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    392,
+    378,
+    402,
+    406
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    485,
+    420,
+    497,
+    436
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    163,
+    372,
+    172,
+    397
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    652,
+    366,
+    661,
+    390
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    720,
+    180
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "harbor-home",
+   "t": "",
+   "d": "返回。票柜",
+   "b": [
+    32,
+    70,
+    186,
+    166
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    32,
+    96,
+    76,
+    140
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    48,
+    107,
+    59,
+    129
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    48,
+    107,
+    59,
+    129
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "票柜",
+   "d": "",
+   "b": [
+    84,
+    93,
+    170,
+    143
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-journal",
+   "t": "",
+   "d": "手记",
+   "b": [
+    488,
+    64,
+    584,
+    172
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    516,
+    72,
+    556,
+    112
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    519,
+    77,
+    553,
+    107
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    519,
+    77,
+    553,
+    107
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "手记",
+   "d": "",
+   "b": [
+    501,
+    116,
+    571,
+    164
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-more",
+   "t": "",
+   "d": "更多",
+   "b": [
+    592,
+    64,
+    688,
+    172
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    620,
+    72,
+    660,
+    112
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    626,
+    90,
+    653,
+    94
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    626,
+    90,
+    630,
+    94
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    638,
+    90,
+    642,
+    94
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    650,
+    90,
+    654,
+    94
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "更多",
+   "d": "",
+   "b": [
+    605,
+    116,
+    675,
+    164
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    14,
+    338,
+    184,
+    410
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    14,
+    338,
+    86,
+    410
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "账房",
+   "d": "",
+   "b": [
+    98,
+    350,
+    168,
+    398
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    374,
+    326,
+    590,
+    422
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "quay-remaining",
+   "t": "",
+   "d": "剩 2 号，查看目标与状态",
+   "b": [
+    374,
+    326,
+    590,
+    422
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    392,
+    353,
+    406,
+    395
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    416,
+    353,
+    430,
+    395
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    440,
+    353,
+    454,
+    395
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "剩 2 号",
+   "d": "",
+   "b": [
+    464,
+    350,
+    572,
+    398
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "stage-bag",
+   "t": "",
+   "d": "查看行囊 1",
+   "b": [
+    602,
+    326,
+    706,
+    422
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    620,
+    355,
+    658,
+    393
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    626,
+    358,
+    652,
+    390
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    626,
+    364,
+    652,
+    390
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    634,
+    358,
+    644,
+    365
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    632,
+    377,
+    645,
+    390
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "1",
+   "d": "",
+   "b": [
+    668,
+    350,
+    688,
+    398
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-theater",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    436,
+    720,
+    730
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": false
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    436,
+    720,
+    730
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    436,
+    720,
+    730
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    28,
+    464,
+    692,
+    730
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "quay-result",
+   "t": "你点了头。阿苇将私印塞进你手心：“找着重号的凭据，我就替你去盖印。”",
+   "d": "",
+   "b": [
+    28,
+    464,
+    692,
+    641
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "◇ 答应：不公开阿苇的名字",
+   "b": [
+    28,
+    641,
+    692,
+    730
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "quay-changes",
+   "t": "◇ 答应：不公开阿苇的名字",
+   "d": "",
+   "b": [
+    28,
+    659,
+    692,
+    718
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    730,
+    720,
+    1392
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "decision-scroll",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    732,
+    720,
+    1270
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    732,
+    720,
+    1270
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "decision-column",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    732,
+    720,
+    1270
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    24,
+    756,
+    696,
+    1008
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    24,
+    756,
+    696,
+    1008
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "move-profession",
+   "t": "",
+   "d": "具结调底账。占一个号。一定能查出重号，但明早你得出庭说明，接不了早班差事。。点按即执行",
+   "b": [
+    26,
+    758,
+    694,
+    1006
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    48,
+    786,
+    74,
+    812
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "具结调底账",
+   "d": "",
+   "b": [
+    94,
+    776,
+    299,
+    829
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "−1 号",
+   "d": "",
+   "b": [
+    315,
+    774,
+    433,
+    832
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "占一个号。一定能查出重号，但明早你得出庭说明，接不了早班差事。",
+   "d": "",
+   "b": [
+    94,
+    839,
+    668,
+    989
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    24,
+    1024,
+    696,
+    1270
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    24,
+    1024,
+    696,
+    1270
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "move-inspect",
+   "t": "",
+   "d": "查票根。占一个号。看清就能证明重号；看不清可凭回执补抄。被拒查就只能申诉，不能再查。。掷骰。点按展开，尚未执行",
+   "b": [
+    26,
+    1026,
+    694,
+    1270
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    48,
+    1054,
+    74,
+    1080
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "查票根",
+   "d": "",
+   "b": [
+    94,
+    1044,
+    217,
+    1097
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "−1 号",
+   "d": "",
+   "b": [
+    233,
+    1042,
+    351,
+    1101
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "75%",
+   "d": "",
+   "b": [
+    366,
+    1042,
+    472,
+    1101
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "占一个号。看清就能证明重号；看不清可凭回执补抄。被拒查就只能申诉，不能再查。",
+   "d": "",
+   "b": [
+    94,
+    1107,
+    668,
+    1257
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "quay-more",
+   "t": "",
+   "d": "更多办法 · 2",
+   "b": [
+    28,
+    1278,
+    348,
+    1384
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    28,
+    1278,
+    348,
+    1384
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "更多办法 · 2",
+   "d": "",
+   "b": [
+    62,
+    1304,
+    314,
+    1358
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "quay-phrase",
+   "t": "",
+   "d": "自己写",
+   "b": [
+    372,
+    1278,
+    692,
+    1384
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    372,
+    1278,
+    692,
+    1384
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "自己写",
+   "d": "",
+   "b": [
+    406,
+    1304,
+    658,
+    1358
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  }
+ ],
+ "texts": [
+  "返回。票柜",
+  "票柜",
+  "手记",
+  "更多",
+  "账房",
+  "剩 2 号，查看目标与状态",
+  "剩 2 号",
+  "查看行囊 1",
+  "1",
+  "你点了头。阿苇将私印塞进你手心：“找着重号的凭据，我就替你去盖印。”",
+  "◇ 答应：不公开阿苇的名字",
+  "具结调底账。占一个号。一定能查出重号，但明早你得出庭说明，接不了早班差事。。点按即执行",
+  "具结调底账",
+  "−1 号",
+  "占一个号。一定能查出重号，但明早你得出庭说明，接不了早班差事。",
+  "查票根。占一个号。看清就能证明重号；看不清可凭回执补抄。被拒查就只能申诉，不能再查。。掷骰。点按展开，尚未执行",
+  "查票根",
+  "75%",
+  "占一个号。看清就能证明重号；看不清可凭回执补抄。被拒查就只能申诉，不能再查。",
+  "更多办法 · 2",
+  "自己写"
+ ]
+}

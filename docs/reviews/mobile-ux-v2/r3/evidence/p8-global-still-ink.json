@@ -1,0 +1,1709 @@
+{
+ "nodes": [
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "action_bar_root",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "content",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    255
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "‹ 返回",
+   "b": [
+    42,
+    95,
+    213,
+    221
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    95,
+    213,
+    221
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "‹ 返回",
+   "d": "",
+   "b": [
+    86,
+    131,
+    168,
+    184
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "外观与头像",
+   "d": "外观与头像",
+   "b": [
+    245,
+    123,
+    1039,
+    192
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    255,
+    1080,
+    2337
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    255,
+    1080,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "open-gallery",
+   "t": "",
+   "d": "主题画廊 · 预览骰盘和决策卡",
+   "b": [
+    42,
+    297,
+    1038,
+    426
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    297,
+    1038,
+    426
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "主题画廊 · 预览骰盘和决策卡",
+   "d": "",
+   "b": [
+    84,
+    328,
+    996,
+    394
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    458,
+    1038,
+    1274
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    503,
+    993,
+    632
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "主题皮肤",
+   "d": "",
+   "b": [
+    87,
+    503,
+    995,
+    561
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "当前：中国古典 · 墨 · 玄色卷轴 · 朱砂泥金",
+   "d": "",
+   "b": [
+    87,
+    561,
+    995,
+    609
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "theme-skin-ink",
+   "t": "",
+   "d": "主题 中国古典 · 墨（当前）",
+   "b": [
+    87,
+    654,
+    530,
+    871
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    654,
+    530,
+    871
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "✓ 中国古典 · 墨",
+   "d": "",
+   "b": [
+    123,
+    690,
+    493,
+    743
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "玄色卷轴 · 朱砂泥金",
+   "d": "",
+   "b": [
+    123,
+    754,
+    493,
+    802
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    124,
+    813,
+    166,
+    834
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    177,
+    813,
+    219,
+    834
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    229,
+    813,
+    271,
+    834
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    282,
+    813,
+    324,
+    834
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "theme-skin-fantasy",
+   "t": "",
+   "d": "主题 欧洲奇幻 · 烛",
+   "b": [
+    551,
+    654,
+    993,
+    871
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    551,
+    654,
+    993,
+    866
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "欧洲奇幻 · 烛",
+   "d": "",
+   "b": [
+    585,
+    688,
+    961,
+    741
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "午夜蓝 · 烛金钢蓝",
+   "d": "",
+   "b": [
+    585,
+    751,
+    961,
+    799
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    585,
+    810,
+    627,
+    831
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    638,
+    810,
+    680,
+    831
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    690,
+    810,
+    732,
+    831
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    743,
+    810,
+    785,
+    831
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "theme-skin-manga",
+   "t": "",
+   "d": "主题 日本漫画 · 漫",
+   "b": [
+    87,
+    892,
+    530,
+    1103
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    892,
+    530,
+    1103
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "日本漫画 · 漫",
+   "d": "",
+   "b": [
+    121,
+    926,
+    497,
+    979
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "网点纸 · 白漫画格",
+   "d": "",
+   "b": [
+    121,
+    989,
+    497,
+    1037
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    121,
+    1048,
+    163,
+    1069
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    174,
+    1048,
+    216,
+    1069
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    226,
+    1048,
+    268,
+    1069
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    279,
+    1048,
+    321,
+    1069
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "theme-skin-scifi",
+   "t": "",
+   "d": "主题 未来科技 · 梭",
+   "b": [
+    551,
+    892,
+    993,
+    1103
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    551,
+    892,
+    993,
+    1103
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "未来科技 · 梭",
+   "d": "",
+   "b": [
+    585,
+    926,
+    961,
+    979
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "HUD 切角 · 青与品红",
+   "d": "",
+   "b": [
+    585,
+    989,
+    961,
+    1037
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    585,
+    1048,
+    627,
+    1069
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    638,
+    1048,
+    680,
+    1069
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    690,
+    1048,
+    732,
+    1069
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    743,
+    1048,
+    785,
+    1069
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "每个世界还可以单独指定皮肤（worldId → 主题）；入口在「世界详情 → 资料」。",
+   "d": "",
+   "b": [
+    87,
+    1133,
+    995,
+    1229
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "scan-toggle",
+   "t": "",
+   "d": "梭 · 扫描线已开启",
+   "b": [
+    42,
+    1305,
+    1038,
+    1439
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    1305,
+    1038,
+    1439
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "梭 · 扫描线已开启",
+   "d": "",
+   "b": [
+    86,
+    1339,
+    994,
+    1405
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    1471,
+    1038,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    1516,
+    993,
+    1646
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "玩家头像",
+   "d": "",
+   "b": [
+    87,
+    1516,
+    995,
+    1574
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "当前：默认字牌（未设置）",
+   "d": "",
+   "b": [
+    87,
+    1574,
+    995,
+    1622
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    1667,
+    993,
+    1819
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    100,
+    1680,
+    980,
+    1806
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    100,
+    1680,
+    980,
+    1806
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-theme-tabs.ink",
+   "t": "",
+   "d": "东方武侠",
+   "b": [
+    100,
+    1680,
+    304,
+    1806
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "东方武侠",
+   "d": "",
+   "b": [
+    138,
+    1716,
+    266,
+    1769
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    132,
+    1796,
+    274,
+    1802
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-theme-tabs.fantasy",
+   "t": "",
+   "d": "欧洲奇幻",
+   "b": [
+    315,
+    1680,
+    519,
+    1806
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "欧洲奇幻",
+   "d": "",
+   "b": [
+    353,
+    1716,
+    481,
+    1769
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    347,
+    1796,
+    488,
+    1802
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-theme-tabs.manga",
+   "t": "",
+   "d": "日系二次元",
+   "b": [
+    530,
+    1680,
+    767,
+    1806
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "日系二次元",
+   "d": "",
+   "b": [
+    568,
+    1716,
+    728,
+    1769
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    562,
+    1796,
+    735,
+    1802
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-theme-tabs.scifi",
+   "t": "",
+   "d": "赛博科幻",
+   "b": [
+    776,
+    1680,
+    980,
+    1806
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "赛博科幻",
+   "d": "",
+   "b": [
+    814,
+    1716,
+    942,
+    1769
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    808,
+    1796,
+    949,
+    1802
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "男",
+   "d": "",
+   "b": [
+    87,
+    1850,
+    995,
+    1890
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    1901,
+    993,
+    2090
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    1901,
+    993,
+    2090
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-option-ink-m-1",
+   "t": "",
+   "d": "东方武侠 · 男 · 侠客",
+   "b": [
+    87,
+    1912,
+    255,
+    2080
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    98,
+    1923,
+    245,
+    2070
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    101,
+    1926,
+    243,
+    2067
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-option-ink-m-2",
+   "t": "",
+   "d": "东方武侠 · 男 · 弓手",
+   "b": [
+    272,
+    1912,
+    440,
+    2080
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    283,
+    1923,
+    430,
+    2070
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    286,
+    1926,
+    428,
+    2067
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-option-ink-m-3",
+   "t": "",
+   "d": "东方武侠 · 男 · 谋士",
+   "b": [
+    456,
+    1912,
+    624,
+    2080
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    467,
+    1923,
+    614,
+    2070
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    470,
+    1926,
+    612,
+    2067
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-option-ink-m-4",
+   "t": "",
+   "d": "东方武侠 · 男 · 刺客",
+   "b": [
+    641,
+    1912,
+    809,
+    2080
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    652,
+    1923,
+    799,
+    2070
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    655,
+    1926,
+    797,
+    2067
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-option-ink-m-5",
+   "t": "",
+   "d": "东方武侠 · 男 · 雅士",
+   "b": [
+    826,
+    1912,
+    993,
+    2080
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    837,
+    1923,
+    984,
+    2070
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    840,
+    1926,
+    981,
+    2067
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "女",
+   "d": "",
+   "b": [
+    87,
+    2121,
+    995,
+    2161
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    2172,
+    993,
+    2337
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    2172,
+    993,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-option-ink-f-1",
+   "t": "",
+   "d": "东方武侠 · 女 · 侠客",
+   "b": [
+    87,
+    2183,
+    255,
+    2337
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    98,
+    2194,
+    245,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    101,
+    2197,
+    243,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-option-ink-f-2",
+   "t": "",
+   "d": "东方武侠 · 女 · 弓手",
+   "b": [
+    272,
+    2183,
+    440,
+    2337
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    283,
+    2194,
+    430,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    286,
+    2197,
+    428,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-option-ink-f-3",
+   "t": "",
+   "d": "东方武侠 · 女 · 谋士",
+   "b": [
+    456,
+    2183,
+    624,
+    2337
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    467,
+    2194,
+    614,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    470,
+    2197,
+    612,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-option-ink-f-4",
+   "t": "",
+   "d": "东方武侠 · 女 · 刺客",
+   "b": [
+    641,
+    2183,
+    809,
+    2337
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    652,
+    2194,
+    799,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    655,
+    2197,
+    797,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "avatar-option-ink-f-5",
+   "t": "",
+   "d": "东方武侠 · 女 · 雅士",
+   "b": [
+    826,
+    2183,
+    993,
+    2337
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    837,
+    2194,
+    984,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    840,
+    2197,
+    981,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  }
+ ],
+ "texts": [
+  "‹ 返回",
+  "外观与头像",
+  "主题画廊 · 预览骰盘和决策卡",
+  "主题皮肤",
+  "当前：中国古典 · 墨 · 玄色卷轴 · 朱砂泥金",
+  "主题 中国古典 · 墨（当前）",
+  "✓ 中国古典 · 墨",
+  "玄色卷轴 · 朱砂泥金",
+  "主题 欧洲奇幻 · 烛",
+  "欧洲奇幻 · 烛",
+  "午夜蓝 · 烛金钢蓝",
+  "主题 日本漫画 · 漫",
+  "日本漫画 · 漫",
+  "网点纸 · 白漫画格",
+  "主题 未来科技 · 梭",
+  "未来科技 · 梭",
+  "HUD 切角 · 青与品红",
+  "每个世界还可以单独指定皮肤（worldId → 主题）；入口在「世界详情 → 资料」。",
+  "梭 · 扫描线已开启",
+  "玩家头像",
+  "当前：默认字牌（未设置）",
+  "东方武侠",
+  "欧洲奇幻",
+  "日系二次元",
+  "赛博科幻",
+  "男",
+  "东方武侠 · 男 · 侠客",
+  "东方武侠 · 男 · 弓手",
+  "东方武侠 · 男 · 谋士",
+  "东方武侠 · 男 · 刺客",
+  "东方武侠 · 男 · 雅士",
+  "女",
+  "东方武侠 · 女 · 侠客",
+  "东方武侠 · 女 · 弓手",
+  "东方武侠 · 女 · 谋士",
+  "东方武侠 · 女 · 刺客",
+  "东方武侠 · 女 · 雅士"
+ ]
+}

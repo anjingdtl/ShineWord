@@ -1345,6 +1345,15 @@ async function runExtractionInternal(
       concurrency: effectiveProfile.concurrency ?? 2,
       tpmTokensPerMinute: effectiveProfile.tpm,
       budget: runBudget,
+      // TxtDocumentAgent local closure verification at build end (0 extra LLM calls):
+      // verifies planned window coverage, entity consolidation and persisted quote spans.
+      // Multi-window Pass-0 registry separately runs TxtDocumentAgent.analyzeDocument.
+      documentAgentVerify: {
+        factSpans: async () => runtime.db.queryAll<{ startOffset: number; endOffset: number; quote: string }>(
+          'SELECT start_offset AS startOffset, end_offset AS endOffset, quote FROM fact_sources WHERE world_id = ? LIMIT 100',
+          [run.worldId],
+        ),
+      },
       ...(segmentRecord ? { prepareContext: async ({ fencingToken, owner }: { fencingToken: number; owner: string }) => {
         if (segmentRecord.intent.reason !== 'bootstrap') {
           const texts = await Promise.all(segmentRecord.intent.ranges.map(range => runtime.sourceCatalog.readRange(range)));

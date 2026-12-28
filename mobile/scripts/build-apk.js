@@ -79,7 +79,8 @@ if (!fs.existsSync(gradleScript) || !fs.existsSync(wrapperJar)) {
 
 const gradleTask = variant === 'debug' ? 'assembleDebug' : 'assembleRelease';
 const gradleArgs = [gradleTask, '--stacktrace',
-  ...(variant === 'debug' ? ['-PshinewordStandaloneDebug=true'] : [])];
+  ...(variant === 'debug' ? ['-PshinewordStandaloneDebug=true'] : []),
+  ...(process.env.SHINE_V2_UI ? [`-PshineV2Ui=${process.env.SHINE_V2_UI}`] : [])];
 const build = process.platform === 'win32'
   ? spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/c', gradleScript, ...gradleArgs], {
     cwd: androidDir,

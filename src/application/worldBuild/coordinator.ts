@@ -19,9 +19,9 @@ import type { SourceStore } from '../ports/sourceStore';
 import type { BuildRunPhase, BuildRunRecord, BuildRunStore, BuildUnitRecord } from '../ports/worldBuildStore';
 import type { WorldStore, WorldRecord } from '../ports/worldStore';
 import { mirrorSourceId, StaleBuildCommitError, type CommitChunkResultInput, type WorldJobRecord } from '../ports/worldStore';
-import { applyExtraction, eventIdFor, type EvidenceSource, type Sha256Hex } from '../world/extraction';
+import { applyExtraction, entityIdFor, eventIdFor, type EvidenceSource, type Sha256Hex } from '../world/extraction';
 import type { ExtractionResult } from '../../domain/world/types';
-import { LlmRequestFailure } from '../llm/types';
+import { LlmRequestFailure, type LlmRequest, type LlmResponse } from '../llm/types';
 import { OutcomeUnknownReplayError, classifyLlmFailure } from '../llm/requestLedger';
 import { observedReasoningTokensFromFailure } from '../llm/reasoningFeedback';
 import { REASONING_ONLY_RESERVE_MULTIPLIER } from '../llm/reasoningPolicy';
@@ -55,7 +55,14 @@ import {
   createAgentWorkingMemory,
   serializeWorkingMemory,
   updateWorkingMemoryFromExtraction,
+  TxtDocumentAgent,
+  TXT_DOCUMENT_AGENT_VERSION,
+  type AgentWindowPlanOptions,
+  type TxtDocumentAgentResumeState,
+  type AgentBuildClosureReport,
 } from './txtDocumentAgent';
+import { registrySummaryFor } from '../world/bookRegistry';
+import type { WorldBuildRequestGovernance } from './llmRequest';
 import { frozenConfigIdentity, reviveRunConfig, revivePlanState, type FrozenRunConfig, type RunPlanState } from './runConfig';
 import type { GroupExtractionResult, GroupSegmentInput, LlmGroupExtractor } from '../world/llmGroupExtractor';
 import { deriveSafetyMargin } from '../context/modelEnvelope';
@@ -157,6 +164,32 @@ export interface CoordinatorDeps {
   }) => Promise<string | undefined>;
   /** Bounded opening planning under the SAME renewed execution lease. */
   prepareContext?: (input: { run: BuildRunRecord; fencingToken: number; owner: string }) => Promise<string | undefined>;
+  /**
+   * Multi-step TxtDocumentAgent pre-read (stage 1-5): builds a budget-bounded
+   * cross-window glossary with local lookup tools, persists resumable window
+   * checkpoints, seeds global entities and injects verified fact hints into
+   * extraction units, and records a deterministic closure verification job.
+   */
+  documentAgentVerify?: {
+    factSpans?: () => Promise<ReadonlyArray<{ startOffset: number; endOffset: number; quote: string }>>;
+    onClosure?: (report: AgentBuildClosureReport) => void | Promise<void>;
+  };
+  documentAgent?: {
+    complete: (request: LlmRequest) => Promise<LlmResponse>;
+    budget?: ModelBudget;
+    governance?: WorldBuildRequestGovernance;
+    windowOptions?: AgentWindowPlanOptions;
+    maxRequests?: number;
+    reconcileWithLlm?: boolean;
+    onProgress?: (message: string) => void;
+    onClosure?: (report: {
+      coverageComplete: boolean;
+      extractionCoverageComplete: boolean;
+      uncoveredChunkIds: string[];
+      entitySeedCount: number;
+      verifiedFactCount: number;
+    }) => void | Promise<void>;
+  };
   /**
    * Pass 3 (plan §4.3): whole-book timeline ordering/dependencies BEFORE the
    * local resolver runs - the model proposes, resolveEventProposals stays as
@@ -736,6 +769,8 @@ export async function executeRun(deps: CoordinatorDeps, runId: string): Promise<
   let bookSegments: readonly GroupSegmentInput[] | null = null;
   let bookPromptTokens = 0;
   let registrySummary: string | undefined;
+  const agentFactHintsByChunkId = new Map<string, string>();
+  const agentHolder: { prepass: { chunkIds: string[]; entitySeedCount: number; verifiedFactCount: number; coverageComplete: boolean } | null } = { prepass: null };
   if (resident) {
     if (!deps.groupExtractor) {
       throw new Error('Resident run planned but no group extractor was provided.');
@@ -758,7 +793,7 @@ export async function executeRun(deps: CoordinatorDeps, runId: string): Promise<
 
     // Pass 0 (plan §4.3): one registry request over the same byte-stable
     // prefix; failure degrades to a registry-free run, never blocks it.
-    if (deps.buildRegistry) {
+    if (deps.buildRegistry && !deps.documentAgent) {
       try {
         const segmentBody = segments.map((segment, index) => {
           const header = `[S${index + 1} ${segment.chapterTitle}]`;
@@ -1279,7 +1314,17 @@ export async function executeRun(deps: CoordinatorDeps, runId: string): Promise<
               );
             }
           }
-          const agentMemorySummary = serializeWorkingMemory(agentWorkingMemory, 1_200) || undefined;
+          const baseAgentMemory = serializeWorkingMemory(agentWorkingMemory, 1_200);
+          const unitFactHints: string[] = [];
+          let unitFactHintLen = 0;
+          for (const seg of segments) {
+            const hint = agentFactHintsByChunkId.get(seg.chunkId);
+            if (hint && unitFactHintLen + hint.length <= 1_200) {
+              unitFactHints.push(hint);
+              unitFactHintLen += hint.length;
+            }
+          }
+          const agentMemorySummary = [baseAgentMemory, ...unitFactHints].filter(Boolean).join('\n') || undefined;
           const makeRequest = async (elastic?: ElasticReserve): Promise<GroupExtractionResult> =>
             deps.groupExtractor!.extract({
               unitId: unit.unitId, segments, worldId: run.worldId,
@@ -1572,10 +1617,194 @@ export async function executeRun(deps: CoordinatorDeps, runId: string): Promise<
     }
   };
 
+  const runAgentPrepass = async (): Promise<'ok' | ExecuteRunResult> => {
+    const agentCfg = deps.documentAgent;
+    if (!agentCfg) return 'ok';
+    const agentBudget = agentCfg.budget ?? deps.budget ?? DEFAULT_MODEL_BUDGET;
+    const agentSourceStore = new Proxy(deps.sourceStore, {
+      get(target, prop, receiver) {
+        if (prop === 'getChapters') {
+          return async () => {
+            const ids = new Set(bookChunks.map(chunk => chunk.chapterId));
+            return chapters
+              .filter(ch => ids.has(ch.chapterId))
+              .map(ch => {
+                const own = bookChunks.filter(c => c.chapterId === ch.chapterId);
+                const startOffset = own[0]?.startOffset ?? ch.startOffset;
+                const endOffset = own[own.length - 1]?.endOffset ?? ch.endOffset;
+                return { ...ch, startOffset, endOffset, charCount: Math.max(0, endOffset - startOffset) };
+              });
+          };
+        }
+        if (prop === 'getChunks') return async () => bookChunks;
+        if (prop === 'readRange') {
+          return async (_id: string, start: number, end: number) => {
+            const from = Math.max(start, runScope?.startCp ?? start);
+            const to = Math.min(end, runScope?.endCp ?? end);
+            return to > from ? target.readRange(run.sourceId, from, to) : '';
+          };
+        }
+        const value = Reflect.get(target, prop, receiver);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    const jobId = `job-txt-agent-${runId}`;
+    const agentContentHash = await deps.sha256Hex(JSON.stringify([
+      TXT_DOCUMENT_AGENT_VERSION, run.sourceId, runScope,
+      bookChunks.map(chunk => `${chunk.chunkId}:${chunk.contentHash}`).join('|'),
+      agentBudget.contextWindowTokens, agentCfg.windowOptions ?? null,
+    ]));
+    const existingAgentJob = await deps.worldStore.getJob(run.worldId, jobId);
+    let resumeState: TxtDocumentAgentResumeState | null = null;
+    if (existingAgentJob?.contentHash === agentContentHash
+      && existingAgentJob.extractorVersion === TXT_DOCUMENT_AGENT_VERSION
+      && existingAgentJob.resultJson) {
+      try {
+        const parsed = JSON.parse(existingAgentJob.resultJson) as { checkpoint?: TxtDocumentAgentResumeState };
+        if (parsed.checkpoint?.version === TXT_DOCUMENT_AGENT_VERSION) resumeState = parsed.checkpoint;
+      } catch { /* unreadable checkpoint ignored; run fails safely or restarts cleanly */ }
+    }
+    if (resumeState?.done) {
+      // Fall through to analyzeDocument with resume so closure state is rebuilt
+      // deterministically with zero LLM calls.
+    }
+
+    const writeAgentJob = async (
+      status: WorldJobRecord['status'],
+      resultJson: string,
+      error: string | null = null,
+    ): Promise<void> => {
+      const current = await deps.worldStore.getJob(run.worldId, jobId);
+      await deps.worldStore.upsertJob({
+        worldId: run.worldId,
+        jobId,
+        kind: 'rule_mapping',
+        targetId: run.sourceId,
+        status,
+        attempts: current?.attempts ?? 1,
+        contentHash: agentContentHash,
+        extractorVersion: TXT_DOCUMENT_AGENT_VERSION,
+        modelFingerprint: run.modelFingerprint,
+        usageJson: current?.usageJson ?? null,
+        resultJson,
+        error,
+        createdAt: current?.createdAt ?? now(),
+        updatedAt: now(),
+      }, now());
+    };
+
+    try {
+      const agent = new TxtDocumentAgent();
+      const agentResult = await agent.analyzeDocument({
+        sourceStore: agentSourceStore,
+        sourceId: run.sourceId,
+        worldId: run.worldId,
+        complete: agentCfg.complete,
+        budget: agentBudget,
+        governance: agentCfg.governance,
+        windowOptions: agentCfg.windowOptions,
+        maxRequests: agentCfg.maxRequests,
+        reconcileWithLlm: agentCfg.reconcileWithLlm,
+        signal: deps.signal,
+        resume: resumeState,
+        onCheckpoint: async state => {
+          await writeAgentJob(
+            state.done ? 'done' : 'pending',
+            JSON.stringify({ checkpoint: { ...state, facts: state.facts.slice(0, 600) } }),
+          );
+        },
+        onStepProgress: info => agentCfg.onProgress?.(info.message),
+      });
+      if (!await confirmLeaseAfterRequest()) {
+        lostLease = true;
+        return {
+          runId, completed: false, unitsDone: run.unitsDone, unitsTotal: run.unitsTotal,
+          unitsFailed: run.unitsFailed, lostLease: true,
+        };
+      }
+      if (!agentResult.metrics.coverageComplete) {
+        throw new Error('TxtDocumentAgent closure coverage incomplete');
+      }
+
+      for (const entity of agentResult.entities) {
+        await deps.worldStore.upsertEntity({
+          worldId: run.worldId,
+          entityId: entityIdFor(run.worldId, entity.entityKey),
+          type: entity.type,
+          name: entity.name,
+          firstSeenChapterId: null,
+          aliases: [entity.name, ...(entity.aliases ?? [])],
+        }, now());
+      }
+      const glossary = registrySummaryFor(agentResult.entities.map(entity => ({
+        entityKey: entity.entityKey,
+        type: entity.type,
+        name: entity.name,
+        aliases: entity.aliases ?? [],
+      })));
+      registrySummary = [registrySummary, glossary].filter(Boolean).join('\n') || undefined;
+      updateWorkingMemoryFromExtraction(
+        agentWorkingMemory,
+        { entities: agentResult.entities.slice(0, 40).map(e => ({ ...e, aliases: e.aliases ?? [] })) },
+        { label: '全文预读实体' },
+      );
+      const hintsBySourceChunk = new Map<string, string[]>();
+      for (const fact of agentResult.facts) {
+        const list = hintsBySourceChunk.get(fact.chunkId) ?? [];
+        if (list.length < 5) {
+          list.push(`${fact.predicate}=${JSON.stringify(fact.value).slice(0, 60)}（原文「${fact.quote.slice(0, 40)}」）`);
+          hintsBySourceChunk.set(fact.chunkId, list);
+        }
+      }
+      for (const chunk of bookChunks) {
+        const list = hintsBySourceChunk.get(chunk.chunkId);
+        if (!list?.length) continue;
+        const text = `【预读核验线索·${chunk.chunkId}（非授权，仅供实体与事实对齐）】${list.join('；')}`;
+        agentFactHintsByChunkId.set(chunk.chunkId, text);
+        agentFactHintsByChunkId.set(mirrorSourceId(sourceOrdinal, chunk.chunkId), text);
+      }
+      agentHolder.prepass = {
+        chunkIds: bookChunks.map(chunk => chunk.chunkId),
+        entitySeedCount: agentResult.entities.length,
+        verifiedFactCount: agentResult.facts.length,
+        coverageComplete: agentResult.metrics.coverageComplete,
+      };
+      return 'ok';
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      const paused = deps.signal?.aborted || deps.signal?.stopRequested
+        || (error && typeof error === 'object' && (error as { code?: string }).code === 'TXT_AGENT_PAUSED');
+      if (paused) return await interruptedResultAfterRequest();
+      const unknown = error instanceof OutcomeUnknownReplayError || /outcome_unknown|timeout_unknown/i.test(reason);
+      if (unknown) {
+        await deps.runStore.setRunStatus(runId, 'needs_review', now(), 'outcome_unknown',
+          '预读文档代理请求的云端结果未知，可能已计费；禁止自动重发，请在请求账本确认后继续。');
+        return {
+          runId, completed: false, unitsDone: run.unitsDone, unitsTotal: run.unitsTotal,
+          unitsFailed: run.unitsFailed, lostLease: false,
+        };
+      }
+      const budgetCap = !!error && typeof error === 'object'
+        && (error as { code?: string }).code === 'TXT_AGENT_REQUEST_BUDGET_EXCEEDED';
+      await deps.runStore.setRunStatus(runId, 'failed_retryable', now(),
+        budgetCap ? 'txt_agent_budget_cap' : 'txt_agent_read_failed',
+        budgetCap
+          ? '全文预读达到本次请求次数预算上限已停止，未超预算发送；已完成窗口检查点已保留，可继续构建恢复。'
+          : '全文预读未完成，已完成窗口检查点已保留；继续构建将从中断窗口恢复，不重复已完成窗口请求。');
+      return {
+        runId, completed: false, unitsDone: run.unitsDone, unitsTotal: run.unitsTotal,
+        unitsFailed: run.unitsFailed, lostLease: false,
+      };
+    }
+  };
+
   try {
+    const agentOutcome = await runAgentPrepass();
+    if (agentOutcome !== 'ok') return agentOutcome;
     if (deps.prepareContext) {
       try {
-        registrySummary = await deps.prepareContext({ run, fencingToken, owner });
+        const preparedContext = await deps.prepareContext({ run, fencingToken, owner });
+        registrySummary = [registrySummary, preparedContext].filter(Boolean).join('\n') || undefined;
         if (!await confirmLeaseAfterRequest()) return { runId, completed: false, unitsDone: run.unitsDone,
           unitsTotal: run.unitsTotal, unitsFailed: run.unitsFailed, lostLease: true };
       } catch (error) {
@@ -1683,6 +1912,64 @@ export async function executeRun(deps: CoordinatorDeps, runId: string): Promise<
             unitsTotal: fresh.unitsTotal, unitsFailed: fresh.unitsFailed, lostLease: false,
           };
         }
+      }
+      try {
+        const completedSourceChunkIds = new Set<string>();
+        for (const unit of allUnits) {
+          if (unit.status !== 'completed') continue;
+          for (const range of parseUnitRanges(unit.sourceRangesJson).ranges) {
+            completedSourceChunkIds.add(range.chunkId);
+          }
+        }
+        const agentCfg = deps.documentAgent;
+        const closureBudget = agentCfg?.budget ?? deps.budget ?? DEFAULT_MODEL_BUDGET;
+        const factSpans = deps.documentAgentVerify?.factSpans
+          ? await deps.documentAgentVerify.factSpans().catch(() => [])
+          : [];
+        const prepass = agentHolder.prepass;
+        const storedEntities = await deps.worldStore.listEntities(run.worldId).catch(() => []);
+        const closure = await new TxtDocumentAgent().verifyBuildClosure({
+          sourceStore: deps.sourceStore,
+          sourceId: run.sourceId,
+          worldId: run.worldId,
+          budget: closureBudget,
+          scope: runScope,
+          entities: storedEntities.map(e => ({ name: e.name, type: e.type, aliases: e.aliases })),
+          extractedChunkIds: [...completedSourceChunkIds],
+          factSpans,
+        });
+        const report = {
+          ...closure,
+          coverageComplete: closure.coverageComplete && (prepass ? prepass.coverageComplete : true),
+          entitySeedCount: prepass ? prepass.entitySeedCount : closure.consolidatedEntityCount,
+          verifiedFactCount: prepass ? prepass.verifiedFactCount : closure.verifiedFactSpans,
+        };
+        await deps.worldStore.upsertJob({
+          worldId: run.worldId,
+          jobId: `job-txt-agent-verify-${runId}`,
+          kind: 'rule_mapping',
+          targetId: run.sourceId,
+          status: 'done',
+          attempts: 1,
+          contentHash: await deps.sha256Hex(JSON.stringify(report.uncoveredChunkIds)),
+          extractorVersion: TXT_DOCUMENT_AGENT_VERSION,
+          modelFingerprint: run.modelFingerprint,
+          usageJson: null,
+          resultJson: JSON.stringify({ ...report, verifiedAt: now() }),
+          error: null,
+          createdAt: now(),
+          updatedAt: now(),
+        }, now());
+        await deps.documentAgentVerify?.onClosure?.(closure);
+        await deps.documentAgent?.onClosure?.({
+          coverageComplete: report.coverageComplete,
+          extractionCoverageComplete: report.extractionCoverageComplete,
+          uncoveredChunkIds: report.uncoveredChunkIds,
+          entitySeedCount: report.entitySeedCount,
+          verifiedFactCount: report.verifiedFactCount,
+        });
+      } catch {
+        // Local closure diagnostics are additive and never block a published build.
       }
       await deps.worldStore.setWorldStatus(run.worldId, 'ready', now());
       await deps.runStore.setRunStatus(runId, 'completed', now());

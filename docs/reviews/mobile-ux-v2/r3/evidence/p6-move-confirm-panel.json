@@ -1,0 +1,1944 @@
+{
+ "nodes": [
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "action_bar_root",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "content",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1688
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    780,
+    1184
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    48,
+    780,
+    172
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-back",
+   "t": "",
+   "d": "返回。青石巷演武（合成测试）",
+   "b": [
+    32,
+    66,
+    450,
+    162
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    32,
+    92,
+    76,
+    136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    48,
+    103,
+    59,
+    125
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    48,
+    103,
+    59,
+    125
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "青石巷演武（合成测试）",
+   "d": "",
+   "b": [
+    84,
+    72,
+    434,
+    116
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "LuXing · D1 00:00",
+   "d": "",
+   "b": [
+    84,
+    116,
+    434,
+    156
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "play-journal",
+   "t": "",
+   "d": "手记",
+   "b": [
+    548,
+    64,
+    644,
+    164
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    576,
+    72,
+    616,
+    112
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    579,
+    77,
+    613,
+    107
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    579,
+    77,
+    613,
+    107
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "手记",
+   "d": "",
+   "b": [
+    570,
+    116,
+    622,
+    156
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "play-menu",
+   "t": "",
+   "d": "更多",
+   "b": [
+    652,
+    64,
+    748,
+    164
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    680,
+    72,
+    720,
+    112
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    686,
+    90,
+    713,
+    94
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    686,
+    90,
+    690,
+    94
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    698,
+    90,
+    702,
+    94
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    710,
+    90,
+    714,
+    94
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "更多",
+   "d": "",
+   "b": [
+    674,
+    116,
+    726,
+    156
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "battle-board",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    172,
+    780,
+    544
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    172,
+    780,
+    544
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    172,
+    780,
+    252
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    172,
+    359,
+    252
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "第 1 轮",
+   "d": "",
+   "b": [
+    16,
+    192,
+    95,
+    232
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "持刃暗哨",
+   "b": [
+    111,
+    182,
+    171,
+    242
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    115,
+    186,
+    167,
+    238
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "当前行动，LuXing",
+   "b": [
+    187,
+    172,
+    267,
+    252
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    191,
+    176,
+    263,
+    248
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "巡夜打手",
+   "b": [
+    283,
+    182,
+    343,
+    242
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    287,
+    186,
+    339,
+    238
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    260,
+    780,
+    544
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    260,
+    732,
+    544
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    16,
+    260,
+    360,
+    544
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "巷口, 通往 空地",
+   "b": [
+    34,
+    278,
+    342,
+    374
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": false
+  },
+  {
+   "id": "",
+   "t": "巷口",
+   "d": "",
+   "b": [
+    34,
+    281,
+    342,
+    321
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "通往 空地",
+   "d": "",
+   "b": [
+    34,
+    321,
+    342,
+    361
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "pawn-actor-player",
+   "t": "",
+   "d": "LuXing · 气血 10/10",
+   "b": [
+    34,
+    378,
+    246,
+    474
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    394,
+    106,
+    458
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "LuXing",
+   "d": "",
+   "b": [
+    126,
+    380,
+    246,
+    420
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "10/10",
+   "d": "",
+   "b": [
+    126,
+    422,
+    246,
+    462
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    126,
+    466,
+    246,
+    472
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    126,
+    466,
+    246,
+    472
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "查看LuXing角色卡",
+   "b": [
+    246,
+    378,
+    342,
+    474
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    274,
+    406,
+    314,
+    446
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    277,
+    409,
+    311,
+    443
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    277,
+    409,
+    311,
+    443
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "pawn-tpl-scout-h2",
+   "t": "",
+   "d": "持刃暗哨 · 气血 6/6 · 已动",
+   "b": [
+    34,
+    482,
+    246,
+    544
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    498,
+    106,
+    544
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "持刃暗哨",
+   "d": "",
+   "b": [
+    126,
+    484,
+    246,
+    524
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "6/6 · 已动",
+   "d": "",
+   "b": [
+    126,
+    526,
+    246,
+    544
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "查看持刃暗哨角色卡",
+   "b": [
+    246,
+    482,
+    342,
+    544
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    274,
+    510,
+    314,
+    544
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    277,
+    513,
+    311,
+    547
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    277,
+    513,
+    311,
+    547
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    372,
+    260,
+    716,
+    496
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "可移 → 空地, 通往 巷口",
+   "b": [
+    390,
+    278,
+    698,
+    374
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "可移 → 空地",
+   "d": "",
+   "b": [
+    390,
+    281,
+    698,
+    321
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "通往 巷口",
+   "d": "",
+   "b": [
+    390,
+    321,
+    698,
+    361
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "pawn-tpl-guard-h1",
+   "t": "",
+   "d": "巡夜打手 · 气血 8/8",
+   "b": [
+    390,
+    378,
+    602,
+    474
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    390,
+    382,
+    474,
+    470
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    390,
+    384,
+    472,
+    468
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    395,
+    391,
+    465,
+    461
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    395,
+    391,
+    465,
+    461
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    398,
+    394,
+    462,
+    458
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "巡夜打手",
+   "d": "",
+   "b": [
+    482,
+    380,
+    602,
+    420
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "8/8",
+   "d": "",
+   "b": [
+    482,
+    422,
+    602,
+    462
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    482,
+    466,
+    602,
+    472
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    482,
+    466,
+    602,
+    472
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "查看巡夜打手角色卡",
+   "b": [
+    602,
+    378,
+    698,
+    474
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    630,
+    406,
+    670,
+    446
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    633,
+    409,
+    667,
+    443
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    633,
+    409,
+    667,
+    443
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-theater",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    544,
+    780,
+    776
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": false
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    544,
+    780,
+    776
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    544,
+    780,
+    776
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    544,
+    780,
+    776
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    10,
+    554,
+    15,
+    559
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    10,
+    554,
+    15,
+    559
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    544,
+    780,
+    776
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    544,
+    780,
+    776
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    32,
+    544,
+    740,
+    776
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    38,
+    550,
+    734,
+    776
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    46,
+    558,
+    94,
+    606
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    52,
+    564,
+    85,
+    597
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    52,
+    564,
+    85,
+    597
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    52,
+    564,
+    85,
+    597
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    678,
+    558,
+    726,
+    606
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    703,
+    564,
+    726,
+    597
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    703,
+    564,
+    726,
+    597
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    703,
+    564,
+    726,
+    597
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    52,
+    823,
+    85,
+    846
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    52,
+    823,
+    85,
+    846
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    52,
+    823,
+    85,
+    846
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    703,
+    823,
+    726,
+    846
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    703,
+    823,
+    726,
+    846
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    703,
+    823,
+    726,
+    846
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "你的选择",
+   "d": "",
+   "b": [
+    86,
+    598,
+    686,
+    638
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "进入冲突",
+   "d": "",
+   "b": [
+    86,
+    646,
+    686,
+    690
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "行动结果",
+   "d": "",
+   "b": [
+    86,
+    714,
+    686,
+    754
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "成功",
+   "d": "",
+   "b": [
+    86,
+    762,
+    686,
+    776
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    40,
+    552,
+    748,
+    776
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    776,
+    780,
+    1136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "play-dock",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    778,
+    780,
+    1136
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    778,
+    780,
+    1136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "move-confirm-panel",
+   "t": "",
+   "d": "",
+   "b": [
+    20,
+    798,
+    760,
+    1066
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "前往 空地",
+   "d": "",
+   "b": [
+    38,
+    852,
+    590,
+    892
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "combat-cancel-zone",
+   "t": "",
+   "d": "取消",
+   "b": [
+    606,
+    816,
+    742,
+    928
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    606,
+    816,
+    738,
+    924
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "取消",
+   "d": "",
+   "b": [
+    644,
+    846,
+    700,
+    894
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    610,
+    820,
+    742,
+    928
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "LuXing 移动 →空地（耗移动行动）",
+   "b": [
+    38,
+    936,
+    742,
+    1048
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    38,
+    936,
+    738,
+    1044
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "LuXing 移动 →空地（耗移动行动）",
+   "d": "",
+   "b": [
+    76,
+    966,
+    700,
+    1014
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    940,
+    742,
+    1048
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "combat-grid-row-0",
+   "t": "",
+   "d": "",
+   "b": [
+    20,
+    1082,
+    760,
+    1136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "combat-attack",
+   "t": "",
+   "d": "攻击 巡夜打手",
+   "b": [
+    20,
+    1082,
+    382,
+    1136
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    20,
+    1082,
+    378,
+    1136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "攻击 巡夜打手",
+   "d": "",
+   "b": [
+    58,
+    1112,
+    340,
+    1136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    24,
+    1086,
+    382,
+    1136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "暂无待援",
+   "b": [
+    398,
+    1082,
+    760,
+    1136
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": false
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    398,
+    1082,
+    760,
+    1136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "暂无待援",
+   "d": "",
+   "b": [
+    434,
+    1110,
+    724,
+    1136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  }
+ ],
+ "texts": [
+  "返回。青石巷演武（合成测试）",
+  "青石巷演武（合成测试）",
+  "LuXing · D1 00:00",
+  "手记",
+  "更多",
+  "第 1 轮",
+  "持刃暗哨",
+  "当前行动，LuXing",
+  "巡夜打手",
+  "巷口, 通往 空地",
+  "巷口",
+  "通往 空地",
+  "LuXing · 气血 10/10",
+  "LuXing",
+  "10/10",
+  "查看LuXing角色卡",
+  "持刃暗哨 · 气血 6/6 · 已动",
+  "6/6 · 已动",
+  "查看持刃暗哨角色卡",
+  "可移 → 空地, 通往 巷口",
+  "可移 → 空地",
+  "通往 巷口",
+  "巡夜打手 · 气血 8/8",
+  "8/8",
+  "查看巡夜打手角色卡",
+  "你的选择",
+  "进入冲突",
+  "行动结果",
+  "成功",
+  "前往 空地",
+  "取消",
+  "LuXing 移动 →空地（耗移动行动）",
+  "攻击 巡夜打手",
+  "暂无待援"
+ ]
+}

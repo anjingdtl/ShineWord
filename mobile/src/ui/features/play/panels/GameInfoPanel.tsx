@@ -22,6 +22,8 @@ import { CompanionCharacterSheet } from '../character/CompanionCharacterSheet';
 import { NpcCharacterSheet } from '../character/NpcCharacterSheet';
 import { PlayerCharacterSheet } from '../character/PlayerCharacterSheet';
 import { InventoryPanel } from './InventoryPanel';
+import { OnlineReviewPanel } from './OnlineReviewPanel';
+import type { OnlineItemBringBack } from '../../../../../../src/application/campaign/onlineItemIdeas';
 import { KnowledgePanel } from './KnowledgePanel';
 import { PartyPanel } from './PartyPanel';
 import {JournalSheet} from '../../story/JournalSheet';
@@ -36,6 +38,7 @@ const TABS = [
   { value: 'quests' as const, label: '任务' },
   { value: 'items' as const, label: '物品' },
   { value: 'knowledge' as const, label: '知识' },
+  { value: 'review' as const, label: '回看' },
 ];
 
 type PanelTab = (typeof TABS)[number]['value'];
@@ -46,6 +49,8 @@ export function GameInfoPanel(props: {
   initialTab?: PanelTab;
   actor?:string;
   remember?:(tab:PanelTab)=>void;
+  onBringBack?: (payload: OnlineItemBringBack) => void;
+  onForkVersion?: (stateVersionBeforeChoice: number) => void;
   onClose: () => void;
 }): React.JSX.Element {
   const { theme } = useTheme();
@@ -171,7 +176,8 @@ export function GameInfoPanel(props: {
 
       {tab === 'party' ? <PartyPanel controller={props.controller} /> : null}
       {tab === 'quests' ? <QuestPanel quests={projection?.quests ?? []} /> : null}
-      {tab === 'items' ? <InventoryPanel controller={props.controller} /> : null}
+      {tab === 'items' ? <InventoryPanel controller={props.controller} onBringBack={props.onBringBack} /> : null}
+      {tab === 'review' ? <OnlineReviewPanel controller={props.controller} onForkVersion={props.onForkVersion} /> : null}
       {tab === 'knowledge' ? <KnowledgePanel discoveries={projection?.discoveries ?? []} /> : null}
       </ScrollView>
     </JournalSheet>

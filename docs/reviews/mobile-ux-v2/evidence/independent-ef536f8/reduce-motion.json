@@ -1,0 +1,10 @@
+{
+  "initial": "normal",
+  "zeroscales": "reduced",
+  "restored": {
+    "animator_duration_scale": "1.0",
+    "transition_animation_scale": "1.0"
+  },
+  "final": "normal",
+  "display": "Physical size: 1080x2400\r\nPhysical density: 420\r\n1.0"
+}

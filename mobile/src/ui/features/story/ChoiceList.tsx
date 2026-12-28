@@ -95,22 +95,32 @@ export function ChoiceRow(props: {
                 {props.title}
               </Text>
               {(props.badges?.length ? props.badges : props.marker ? [props.marker] : []).map((badge) => (
-                <Text
+                <View
                   key={badge}
                   style={[
-                    typeStyle(t, t.type.note),
                     styles.marker,
                     {
-                      color: t.accentText,
-                      fontFamily: t.font.numeric,
-                      fontVariant: ['tabular-nums'],
                       borderColor: t.stage.outline,
                       backgroundColor: comic ? t.accent.tertiary : t.bg.overlay,
                     },
                   ]}
                 >
-                  {badge}
-                </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      typeStyle(t, t.type.note),
+                      {
+                        color: t.accentText,
+                        paddingHorizontal: 2,
+                      },
+                      /\d/.test(badge)
+                        ? { fontFamily: t.font.numeric, fontVariant: ['tabular-nums'] }
+                        : null,
+                    ]}
+                  >
+                    {badge}
+                  </Text>
+                </View>
               ))}
             </View>
             {!!props.cost && (
@@ -151,7 +161,9 @@ export function InlinePreview(props: {
   const amount = useSharedValue(0);
   const charge = useAnimatedStyle(() => ({ width: (amount.value * 100 + '%') as `${number}%` }));
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const fired = useRef(false);
+  const openedAt = useRef(Date.now());
+  const longPressFired = useRef(false);
+  const submittedOnce = useRef(false);
   const stop = () => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
@@ -159,13 +171,20 @@ export function InlinePreview(props: {
   };
   useEffect(() => stop, []);
   const submit = () => {
-    if (!props.busy && !fired.current) {
-      fired.current = true;
-      props.onConfirm();
-    }
+    if (props.busy || submittedOnce.current) return;
+    submittedOnce.current = true;
+    stop();
+    props.onConfirm();
+  };
+  const onTapConfirm = () => {
+    // 260ms anti-double-tap guard lives inside InlinePreview itself so every
+    // caller (online, offline, fallback) is protected even on bare onPress().
+    if (Date.now() - openedAt.current < 260) return;
+    if (longPressFired.current) return;
+    submit();
   };
   return (
-    <View style={[styles.preview, { gap: t.space.sm }]}>
+    <View style={[styles.preview, { gap: t.space.xs }]}>
       {props.probability != null ? (
         <View
           accessibilityLabel={'成功率 ' + Math.round(props.probability * 100) + '%'}
@@ -217,17 +236,19 @@ export function InlinePreview(props: {
             testID={props.confirmTestID ?? 'preview-confirm'}
             disabled={props.busy}
             onPressIn={() => {
-              fired.current = false;
+              longPressFired.current = false;
+              stop();
               if (scale) {
                 amount.value = withTiming(1, { duration: 450 });
                 timers.current = [70, 210, 350].map((ms) => setTimeout(() => cue('charge_tick'), ms));
               }
             }}
             onPressOut={stop}
-            onLongPress={submit}
-            onPress={() => {
-              if (!fired.current) props.onConfirm();
+            onLongPress={() => {
+              longPressFired.current = true;
+              submit();
             }}
+            onPress={onTapConfirm}
             wrapLabel
             block
           />
@@ -248,8 +269,8 @@ const styles = StyleSheet.create({
   bar: { width: 3, alignSelf: 'stretch', borderRadius: 2 },
   text: { flex: 1, gap: 4 },
   titleLine: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  marker: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  preview: { paddingBottom: 16, paddingHorizontal: 12 },
+  marker: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, flexShrink: 0 },
+  preview: { paddingBottom: 10, paddingHorizontal: 12 },
   actions: { flexDirection: 'row', alignItems: 'center' },
   collapse: { minWidth: 88 },
   confirm: { flex: 1 },

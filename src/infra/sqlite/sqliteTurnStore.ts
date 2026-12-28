@@ -364,7 +364,7 @@ export class SqliteTurnStore implements TurnStore, TurnRollJournal {
   async listStoryEntries(branchId: string): Promise<Array<StoryEntry & {
     stateVersion: number; rollRecord: RollRecord | null;
   }>> {
-    const [turns, rows] = await Promise.all([
+    const [turns, rows, skillRows] = await Promise.all([
       this.listCommittedTurns(branchId),
       this.db.queryAll<SqliteRow & {
         turn_id: string; action_contract_json: string;
@@ -375,7 +375,19 @@ export class SqliteTurnStore implements TurnStore, TurnRollJournal {
              LEFT JOIN snapshots b ON b.branch_id = t.branch_id AND b.state_version = t.expected_state_version
              LEFT JOIN snapshots a ON a.branch_id = t.branch_id AND a.state_version = t.committed_state_version
             WHERE t.branch_id = ? AND t.status = 'Committed'`, [branchId]),
+      this.db.queryAll<SqliteRow & { entry_id: string; definition_json: string }>(
+        `SELECT entry_id, definition_json FROM package_entries
+          WHERE kind = 'skill' AND world_id = (SELECT world_id FROM branches WHERE branch_id = ?)
+          ORDER BY revision`, [branchId],
+      ).catch(() => []),
     ]);
+    const skillNames: Record<string, string> = {};
+    for (const row of skillRows) {
+      try {
+        const def = JSON.parse(row.definition_json) as { name?: unknown };
+        if (typeof def.name === 'string' && def.name.trim()) skillNames[row.entry_id] = def.name.trim();
+      } catch { /* malformed definition ignored */ }
+    }
     const metadata = new Map(rows.map(row => [row.turn_id, row]));
     const optionalJson = <T>(value: string | null | undefined): T | null => {
       if (!value) return null;
@@ -387,6 +399,7 @@ export class SqliteTurnStore implements TurnStore, TurnRollJournal {
         turnId: turn.turnId, narrativeText: turn.narrativeText, narrativeStatus: turn.narrativeStatus,
         outcomeGrade: turn.rollRecord?.grade ?? turn.outcomeGrade,
         action: optionalJson<import('../../domain/turns/types').ActionContract>(row?.action_contract_json),
+        skillNames,
         beforeState: optionalJson<GameStateSnapshot>(row?.before_json),
         afterState: optionalJson<GameStateSnapshot>(row?.after_json),
       });

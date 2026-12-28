@@ -1,0 +1,201 @@
+[
+  {
+    "name": "preview -> observe requires separate confirmation",
+    "status": "PASS",
+    "actual": {
+      "controllerCalls": [],
+      "guidanceStillExpanded": false,
+      "matchedByFreeformConfirmation": false
+    }
+  },
+  {
+    "name": "preview -> enter-scene-conflict requires separate confirmation",
+    "status": "PASS",
+    "actual": {
+      "controllerCalls": [],
+      "guidanceStillExpanded": false
+    }
+  },
+  {
+    "name": "ink TextField normal outline on raised surface",
+    "status": "PASS",
+    "actual": {
+      "borderColor": "#AC905F",
+      "backgroundColor": "#2A241B",
+      "ratios": {
+        "fill": 5.055,
+        "raised": 5.754,
+        "base": 6.251
+      }
+    }
+  },
+  {
+    "name": "ink TextField focused outline on raised surface",
+    "status": "PASS",
+    "actual": {
+      "borderColor": "#C9A063",
+      "backgroundColor": "#2A241B",
+      "ratios": {
+        "fill": 6.36,
+        "raised": 7.239,
+        "base": 7.865
+      }
+    }
+  },
+  {
+    "name": "fantasy TextField normal outline on raised surface",
+    "status": "PASS",
+    "actual": {
+      "borderColor": "#7B9BB8",
+      "backgroundColor": "#1A2438",
+      "ratios": {
+        "fill": 5.337,
+        "raised": 6.104,
+        "base": 6.623
+      }
+    }
+  },
+  {
+    "name": "fantasy TextField focused outline on raised surface",
+    "status": "PASS",
+    "actual": {
+      "borderColor": "#D9A441",
+      "backgroundColor": "#1A2438",
+      "ratios": {
+        "fill": 6.899,
+        "raised": 7.89,
+        "base": 8.561
+      }
+    }
+  },
+  {
+    "name": "manga TextField normal outline on raised surface",
+    "status": "PASS",
+    "actual": {
+      "borderColor": "#000000",
+      "backgroundColor": "#FFFDF5",
+      "ratios": {
+        "fill": 20.621,
+        "raised": 21,
+        "base": 1.168
+      }
+    }
+  },
+  {
+    "name": "manga TextField focused outline on raised surface",
+    "status": "PASS",
+    "actual": {
+      "borderColor": "#196CF4",
+      "backgroundColor": "#FFFDF5",
+      "ratios": {
+        "fill": 4.59,
+        "raised": 4.674,
+        "base": 3.848
+      }
+    }
+  },
+  {
+    "name": "scifi TextField normal outline on raised surface",
+    "status": "PASS",
+    "actual": {
+      "borderColor": "#2E8FA8",
+      "backgroundColor": "#111A2B",
+      "ratios": {
+        "fill": 4.65,
+        "raised": 5.081,
+        "base": 5.381
+      }
+    }
+  },
+  {
+    "name": "scifi TextField focused outline on raised surface",
+    "status": "PASS",
+    "actual": {
+      "borderColor": "#35E0FF",
+      "backgroundColor": "#111A2B",
+      "ratios": {
+        "fill": 10.989,
+        "raised": 12.007,
+        "base": 12.715
+      }
+    }
+  },
+  {
+    "name": "missing context is marked fallback",
+    "status": "PASS",
+    "actual": {
+      "defaulted": true,
+      "context": 1048576,
+      "source": "fallback"
+    }
+  },
+  {
+    "name": "window budget includes segment header",
+    "status": "PASS",
+    "actual": {
+      "budget": 1024,
+      "estimated": [
+        10,
+        1023
+      ]
+    }
+  },
+  {
+    "name": "R1 registry preserves distinct people sharing a title",
+    "status": "PASS",
+    "actual": {
+      "stored": [
+        "陈青",
+        "周白"
+      ],
+      "seeds": [
+        {
+          "entityKey": "陈青",
+          "type": "character",
+          "name": "陈青",
+          "aliases": [
+            "掌柜"
+          ]
+        },
+        {
+          "entityKey": "周白",
+          "type": "character",
+          "name": "周白",
+          "aliases": [
+            "掌柜"
+          ]
+        }
+      ],
+      "status": "done"
+    }
+  },
+  {
+    "name": "current registry preserves distinct people sharing a title",
+    "status": "PASS",
+    "actual": {
+      "stored": [
+        "陈青",
+        "周白"
+      ],
+      "seeds": [
+        {
+          "entityKey": "陈青",
+          "type": "character",
+          "name": "陈青",
+          "aliases": [
+            "掌柜"
+          ]
+        },
+        {
+          "entityKey": "周白",
+          "type": "character",
+          "name": "周白",
+          "aliases": [
+            "掌柜"
+          ]
+        }
+      ],
+      "status": "done"
+    }
+  }
+]

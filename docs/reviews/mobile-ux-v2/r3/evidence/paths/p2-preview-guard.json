@@ -1,0 +1,57 @@
+{
+  "pass": true,
+  "steps": [
+    {
+      "name": "联网非战斗冒险页打开且存在建议预览卡",
+      "ok": true,
+      "detail": "branch=camp-my18ovpf-main guidanceIds=['guidance-step-method:camp-sit-open:baseline-survey', 'guidance-step-method:camp-sit-open:baseline-verify']"
+    },
+    {
+      "name": "展开建议预览不触发提交/模型请求",
+      "ok": true,
+      "detail": "conf=True narratorDelta=0 plannerDelta=0"
+    },
+    {
+      "name": "预览展开时点「观察周围环境」只切换预览对象，不提交",
+      "ok": true,
+      "detail": "obsConfirm=True oldClosed=True branchTupleUnchanged=True"
+    },
+    {
+      "name": "预览展开时点「进入冲突」也只切换预览不开战（设备实测）",
+      "ok": null,
+      "detail": "当前场景未提供单一冲突入口（story-choice-enter-scene-conflict 不在屏），该子项 N/A 不计 PASS"
+    },
+    {
+      "name": "从其他预览切回建议卡同样只切换预览",
+      "ok": true,
+      "detail": "mockDelta=0 branchUnchanged=True"
+    },
+    {
+      "name": "点收起按钮只收起预览，零提交",
+      "ok": true,
+      "detail": "submitNodes=0 branchUnchanged=True"
+    },
+    {
+      "name": "硬件返回收起预览且不产生提交",
+      "ok": true,
+      "detail": "confirmGone=True stillOnPlay=True"
+    },
+    {
+      "name": "同一建议标题连续两次点击，未提交也未新增请求",
+      "ok": true,
+      "detail": "tap=(390,962) twice, state=('camp-my18ovpf-main', 4, 5, 5), plannerDelta=0 narratorDelta=0"
+    },
+    {
+      "name": "快速连点与跨卡切换全程分支 stateVersion、回合行数与提交数不变（DB）",
+      "ok": true,
+      "detail": "before=('camp-my18ovpf-main', 4, 5, 5) after=('camp-my18ovpf-main', 4, 5, 5)"
+    },
+    {
+      "name": "明确单击拍板后只提交一次（stateVersion +1、提交回合 +1、3s 静默期无二次写入、预览关闭）",
+      "ok": true,
+      "detail": "stateTuple ('camp-my18ovpf-main', 4, 5, 5)->('camp-my18ovpf-main', 5, 6, 6) narratorDelta=1"
+    }
+  ],
+  "branchId": "camp-my18ovpf-main",
+  "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988"
+}

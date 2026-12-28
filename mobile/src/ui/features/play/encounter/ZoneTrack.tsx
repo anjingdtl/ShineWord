@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { useTheme } from '../../../theme';
+import { typeStyle } from '../../../components/typography';
 import type { PlayController } from '../hooks/usePlayController';
 import { CombatantCard } from './CombatantCard';
 import { boardState } from './board';
@@ -17,11 +18,13 @@ export function ZoneTrack({
   playerSlot?: number;
 }) {
   const { theme: t } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const view = c.encounter!;
   const { tiles, portraitSlots } = boardState(view, c.combat.target?.actorId, playerSlot);
   const surface = t.battle.zoneSurface;
+  const tileWidth = fontScale >= 1.6 ? 216 : 172;
   return (
-    <ScrollView horizontal contentContainerStyle={{ gap: 6, paddingHorizontal: 8 }}>
+    <ScrollView horizontal contentContainerStyle={{ gap: 6, paddingHorizontal: 8, alignItems: 'flex-start' }}>
       {tiles.map(({ zone, occupants, reachable }) => {
         const movable = c.combat.movementOptions.some((x) => x.zone.zoneId === zone.zoneId);
         const enabled = movable || (reachable && c.combat.dashZones.some((x) => x.zoneId === zone.zoneId));
@@ -29,8 +32,8 @@ export function ZoneTrack({
           <View
             key={zone.zoneId}
             style={{
-              width: 154,
-              padding: 5,
+              width: tileWidth,
+              padding: 6,
               backgroundColor: t.bg.raised,
               borderWidth: t.effects.cardBorderWidth,
               borderColor: enabled ? t.accent.primary : t.stage.outline,
@@ -48,13 +51,14 @@ export function ZoneTrack({
                 justifyContent: 'center',
                 borderBottomWidth: surface === 'parchment_board' ? 2 : 1,
                 borderColor: t.stage.outline,
+                paddingBottom: 4,
               }}
             >
-              <Text style={{ color: t.accentText, fontWeight: '800', fontFamily: t.font.numeric }}>
+              <Text style={[typeStyle(t, t.type.note), { color: t.accentText, fontWeight: '800' }]}>
                 {enabled ? '可移 → ' : ''}
                 {zone.zoneId}
               </Text>
-              <Text style={{ color: t.onRaised.secondary, fontSize: 13 }}>
+              <Text style={[typeStyle(t, t.type.note), { color: t.onRaised.secondary }]}>
                 通往 {zone.exits.join(' · ') || '无'}
               </Text>
             </Pressable>

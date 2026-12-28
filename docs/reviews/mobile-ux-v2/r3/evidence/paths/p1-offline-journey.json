@@ -1,0 +1,104 @@
+{
+  "pass": true,
+  "steps": [
+    {
+      "name": "大厅→双身份开局卡同时可见（账房/渡工）",
+      "ok": true,
+      "detail": [
+        "离线可玩 · 约 8 分钟 · 5 次决定",
+        "雾津，最后一张渡票",
+        "让药赶上天亮前的渡船，决定谁能过江、谁承担代价。",
+        "选一个身份，即刻入场",
+        "账房, ◆ 签名调账, 查底账，明早由我出庭。",
+        "账房",
+        "◆ 签名调账",
+        "查底账，明早由我出庭。"
+      ]
+    },
+    {
+      "name": "渡工身份可入场开局",
+      "ok": true,
+      "detail": [
+        [
+          [
+            "quay-my6pdts6-main",
+            "渡工"
+          ]
+        ],
+        "move-pledge",
+        "move-reserve"
+      ]
+    },
+    {
+      "name": "第1步落子节拍轻点剧本空白可跳过且只前进1步",
+      "ok": true,
+      "detail": "skippedTap=True committedDelta=1 (DB 128->129)"
+    },
+    {
+      "name": "第2步风险预览展开仅展开不提交（受理号仍2号）",
+      "ok": true,
+      "detail": "before=剩 2 号，查看目标与状态 afterCancel=剩 2 号，查看目标与状态 totalsBefore={'sumSv': 91, 'totalTurns': 129, 'committedTurns': 129, 'branchCount': 38} during={'sumSv': 91, 'totalTurns': 129, 'committedTurns': 129, 'branchCount': 38} reopened={'sumSv': 91, 'totalTurns': 129, 'committedTurns': 129, 'branchCount': 38}"
+    },
+    {
+      "name": "第2步长按确认只前进一幕且骰盘落定可见",
+      "ok": true,
+      "detail": "committedDelta=1 (DB 129->130) diceTokens=['2', '6'] db=[('[2,6]',)] result=两张存根都印着十七号。看，连缺角都一样。"
+    },
+    {
+      "name": "第3步冒险推进（DB 核验恰好 1 次提交、无连点穿透）",
+      "ok": true,
+      "detail": "committedDelta=1 reachedEnd=False remLabel=[]"
+    },
+    {
+      "name": "第4步冒险推进（DB 核验恰好 1 次提交、无连点穿透）",
+      "ok": true,
+      "detail": "committedDelta=1 reachedEnd=False remLabel=[]"
+    },
+    {
+      "name": "第5步冒险推进（DB 核验恰好 1 次提交、无连点穿透）",
+      "ok": true,
+      "detail": "committedDelta=1 reachedEnd=True remLabel=[]"
+    },
+    {
+      "name": "五步冒险自然到达结局",
+      "ok": true,
+      "detail": [
+        "返回。当堂正名",
+        "当堂正名",
+        "手记",
+        "更多",
+        "账房",
+        "尾声，查看目标与状态",
+        "尾声",
+        "查看行囊 3",
+        "3",
+        "我 · 当堂正名",
+        "你把底联摊在柜台上。两张票都盖了章，阿苇的工牌却被收走了。",
+        "◇ 违背承诺：不公开阿苇的名字 · 当堂正名",
+        "你和小满都过了江。快艇送的药准时到了。",
+        "你交出了底联。阿苇停工等候听审，你也得出席。她不再信你，也不再替你私下作证。"
+      ]
+    },
+    {
+      "name": "结局「回看关键决定」打开因果时间线并可另开分支",
+      "ok": true,
+      "detail": "forkVersions=[1, 2, 3]"
+    },
+    {
+      "name": "从历史节点另开分支成功且明确提示原结局保留",
+      "ok": true,
+      "detail": "targetV=0 ['返回。票口', '票口', '手记', '更多', '阿苇', '目标，查看目标与状态', '目标', '查看行囊 0']"
+    },
+    {
+      "name": "另开分支未改写原分支已提交历史（DB只读核验）",
+      "ok": true,
+      "detail": "origBranches=38 newBranches=1"
+    }
+  ],
+  "rolledStep2": [
+    "2",
+    "6"
+  ],
+  "endingRoll": [],
+  "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988"
+}

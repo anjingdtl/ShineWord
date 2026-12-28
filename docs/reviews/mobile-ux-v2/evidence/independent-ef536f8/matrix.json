@@ -1,0 +1,244 @@
+[
+  {
+    "size": "360x640-1.0",
+    "art": 62.0,
+    "dock": 215.0,
+    "choices": [
+      [
+        "move-profession",
+        89.0
+      ],
+      [
+        "move-inspect",
+        89.0
+      ],
+      [
+        "move-testify",
+        12.0
+      ]
+    ],
+    "rail": 51.0,
+    "beforeScroll": [
+      89.0,
+      29.0
+    ],
+    "afterScroll": 49.0
+  },
+  {
+    "size": "360x640-1.3",
+    "art": 66.0,
+    "dock": 213.0,
+    "choices": [
+      [
+        "move-profession",
+        124.0
+      ],
+      [
+        "move-inspect",
+        72.0
+      ]
+    ],
+    "rail": 53.0,
+    "beforeScroll": [
+      124.0,
+      0.0
+    ],
+    "afterScroll": 51.0
+  },
+  {
+    "size": "360x640-2.0",
+    "art": 68.0,
+    "dock": 500.0,
+    "choices": [],
+    "rail": 0.0,
+    "beforeScroll": [
+      199.0,
+      25.0
+    ],
+    "afterScroll": 60.5
+  },
+  {
+    "size": "360x720-1.0",
+    "art": 151.0,
+    "dock": 184.0,
+    "choices": [
+      [
+        "move-profession",
+        89.0
+      ],
+      [
+        "move-inspect",
+        72.0
+      ]
+    ],
+    "rail": 51.0,
+    "beforeScroll": [
+      89.0,
+      49.0
+    ],
+    "afterScroll": 49.0
+  },
+  {
+    "size": "360x720-1.3",
+    "art": 151.0,
+    "dock": 182.0,
+    "choices": [
+      [
+        "move-profession",
+        124.0
+      ],
+      [
+        "move-inspect",
+        35.0
+      ]
+    ],
+    "rail": 53.0,
+    "beforeScroll": [
+      124.0,
+      39.5
+    ],
+    "afterScroll": 51.0
+  },
+  {
+    "size": "360x720-2.0",
+    "art": 68.0,
+    "dock": 580.0,
+    "choices": [],
+    "rail": 0.0,
+    "beforeScroll": [
+      199.0,
+      97.0
+    ],
+    "afterScroll": 97.0
+  },
+  {
+    "size": "390x844-1.0",
+    "art": 177.0,
+    "dock": 226.0,
+    "choices": [
+      [
+        "move-profession",
+        89.0
+      ],
+      [
+        "move-inspect",
+        89.0
+      ],
+      [
+        "move-testify",
+        15.0
+      ]
+    ],
+    "rail": 51.0,
+    "beforeScroll": [
+      89.0,
+      49.0
+    ],
+    "afterScroll": 49.0
+  },
+  {
+    "size": "390x844-1.3",
+    "art": 177.0,
+    "dock": 224.0,
+    "choices": [
+      [
+        "move-profession",
+        99.0
+      ],
+      [
+        "move-inspect",
+        102.0
+      ]
+    ],
+    "rail": 53.0,
+    "beforeScroll": [
+      124.0,
+      2.5
+    ],
+    "afterScroll": 51.0
+  },
+  {
+    "size": "390x844-2.0",
+    "art": 68.0,
+    "dock": 704.0,
+    "choices": [
+      [
+        "move-profession",
+        144.0
+      ]
+    ],
+    "rail": 0.0,
+    "beforeScroll": [
+      199.0,
+      60.5
+    ],
+    "afterScroll": 60.5
+  },
+  {
+    "size": "412x915-1.0",
+    "art": 188.0,
+    "dock": 251.0,
+    "choices": [
+      [
+        "move-profession",
+        89.0
+      ],
+      [
+        "move-inspect",
+        89.0
+      ],
+      [
+        "move-testify",
+        40.0
+      ]
+    ],
+    "rail": 51.0,
+    "beforeScroll": [
+      89.0,
+      49.0
+    ],
+    "afterScroll": 49.0
+  },
+  {
+    "size": "412x915-1.3",
+    "art": 188.0,
+    "dock": 249.0,
+    "choices": [
+      [
+        "move-profession",
+        99.0
+      ],
+      [
+        "move-inspect",
+        124.0
+      ]
+    ],
+    "rail": 53.0,
+    "beforeScroll": [
+      124.0,
+      43.5
+    ],
+    "afterScroll": 51.0
+  },
+  {
+    "size": "412x915-2.0",
+    "art": 68.0,
+    "dock": 775.0,
+    "choices": [
+      [
+        "move-profession",
+        164.0
+      ],
+      [
+        "move-inspect",
+        41.0
+      ]
+    ],
+    "rail": 0.0,
+    "beforeScroll": [
+      164.0,
+      60.5
+    ],
+    "afterScroll": 60.5
+  }
+]

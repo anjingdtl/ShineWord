@@ -1,0 +1,61 @@
+{
+  "pass": true,
+  "steps": [
+    {
+      "name": "资料页成功选中世界主题覆盖 fantasy",
+      "ok": true,
+      "detail": "buttonLabel=烛 effective=当前生效：欧洲奇幻 · 烛（世界覆盖）"
+    },
+    {
+      "name": "世界覆盖为 fantasy 后非战斗游玩页舞台与世界时钟同步切换",
+      "ok": true,
+      "detail": "clockHit=LuXing · 第 1 日 · 00:40 clockRegex=第\\s*\\d+\\s*日 stagePresent=True"
+    },
+    {
+      "name": "世界覆盖为 fantasy 后骰盘印章语汇切换为 fantasy 专属语汇（与其他主题不混用）",
+      "ok": true,
+      "detail": "sv=5->6 committed=6->7 stamps=[('成功', [595, 1029, 683, 1096])] targetCount=1 otherCount=0 narratorDelta=1"
+    },
+    {
+      "name": "资料页成功选中世界主题覆盖 scifi",
+      "ok": true,
+      "detail": "buttonLabel=梭 effective=当前生效：未来科技 · 梭（世界覆盖）"
+    },
+    {
+      "name": "世界覆盖为 scifi 后非战斗游玩页舞台与世界时钟同步切换",
+      "ok": true,
+      "detail": "clockHit=LuXing · T+000:00:50 clockRegex=T\\+\\d{3}: stagePresent=True"
+    },
+    {
+      "name": "世界覆盖为 scifi 后骰盘印章语汇切换为 scifi 专属语汇（与其他主题不混用）",
+      "ok": true,
+      "detail": "sv=6->7 committed=7->8 stamps=[('[PASS · 成功]', [573, 1029, 818, 1092])] targetCount=1 otherCount=0 narratorDelta=1"
+    },
+    {
+      "name": "资料页成功选中世界主题覆盖 manga",
+      "ok": true,
+      "detail": "buttonLabel=漫 effective=当前生效：日本漫画 · 漫（世界覆盖）"
+    },
+    {
+      "name": "世界覆盖为 manga 后非战斗游玩页舞台与世界时钟同步切换",
+      "ok": true,
+      "detail": "clockHit=LuXing · D1 01:00 clockRegex=D\\d+\\s*\\d{2}:\\d{2} stagePresent=True"
+    },
+    {
+      "name": "世界覆盖为 manga 后骰盘印章语汇切换为 manga 专属语汇（与其他主题不混用）",
+      "ok": true,
+      "detail": "sv=7->8 committed=8->9 stamps=[('成功!', [622, 1059, 729, 1130])] targetCount=1 otherCount=0 narratorDelta=1"
+    },
+    {
+      "name": "合成项目恢复为跟随全局",
+      "ok": true,
+      "detail": "effective=当前生效：中国古典 · 墨（跟随全局）"
+    },
+    {
+      "name": "退出世界游玩页且恢复跟随后，全局主题仍为「墨」未受世界覆盖污染",
+      "ok": true,
+      "detail": "theme-skin-ink desc=主题 中国古典 · 墨（当前）"
+    }
+  ],
+  "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988"
+}

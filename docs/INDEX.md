@@ -22,7 +22,10 @@
 | [ANDROID_APK_BUILD.md](ANDROID_APK_BUILD.md)、[USER_GUIDE_IMPORT_BUILD.md](USER_GUIDE_IMPORT_BUILD.md) | 构建/导入操作参考 |
 | [reviews/phase9-5/](reviews/phase9-5/) | 阶段 9/9.5 的权威验收证据目录（含各 HANDOFF、L1 等价门、模块所有权）；其 PARTIAL 结论仍有效，未闭合项见各报告 |
 | [reviews/mobile-ux-rebuild/round2/](reviews/mobile-ux-rebuild/round2/) | 移动端第二轮 UI/UX 修复与验收（U01–U07 修前修后、A–F 逐项矩阵、12 格屏幕×字号、E1/E2 性能、剩余风险、真人试玩模板） |
-| [reviews/mobile-ux-rebuild/10_INDEPENDENT_ACCEPTANCE_R2_20261217.md](reviews/mobile-ux-rebuild/10_INDEPENDENT_ACCEPTANCE_R2_20261217.md) | V1.3.1 独立复验报告与 R2-1～R2-4 实机修复收口（当前最新验收入口） |
+| [reviews/mobile-ux-rebuild/10_INDEPENDENT_ACCEPTANCE_R2_20261217.md](reviews/mobile-ux-rebuild/10_INDEPENDENT_ACCEPTANCE_R2_20261217.md) | 历史基线，V1.3.1 独立复验与 R2-1～R2-4 修复 |
+| [手游交互 V2 建设方案](mobile-ux/V2_GAME_FEEL_PLAN.md) | P0–P2 舞台、战局、四主题及验收门禁 |
+| [手游交互 V2 近两轮独立验收](reviews/mobile-ux-v2/INDEPENDENT_ACCEPTANCE_20261224.md) | 当前验收入口。ef536f8 不通过，含 12 格设备矩阵、交互反例和 TXT 变更复核 |
+| [手游交互 V2 第三轮修复与 V1.4.0 复测收口](reviews/mobile-ux-v2/r3/FINAL_ACCEPTANCE.md) | [终包设备记录](reviews/mobile-ux-v2/r3/DEVICE_QA.md) · V1.3.2 48 格 + 9 路径复测与 V1.4.0 P9/截字定点补验（核心 1,585/1,585，Release APK 已签名校验；物理真机与 W5 未验） |
 
 ## 历史（各阶段施工方案与 agent 提示词——结论已被吸收或取代）
 

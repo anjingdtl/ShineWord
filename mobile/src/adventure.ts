@@ -2,6 +2,7 @@ import { currentAdventure, openAdventure } from '../../src/application/campaignP
 import { roles, type HarborRole } from '../../src/application/content/adventures/harbor';
 import { getDatabaseRuntime } from './database';
 import { createLocalSession, loadPlayRecovery } from './runtime';
+import { loadScopedIntentDraft, saveScopedIntentDraft, clearScopedIntentDraft } from '../../src/application/campaign/playRecovery';
 
 export { roles, currentAdventure };
 export { ticketTitle, ticketSource } from '../../src/application/content/adventures/ticket';
@@ -35,9 +36,10 @@ export async function lastAdventure() {
   const local = await session.isAuthoredBranch(coords.branchId);
   // One verified read gives the continue card what it needs to say where the
   // player stopped: who they are, what just happened and what is still open.
-  const view = local && !pending ? await session.readAuthoredAdventure(coords).catch(() => null) : null;
+  const recoverLocked = !!pending && (pending.frozen || pending.unknownAttemptIds.length > 0);
+  const view = local && !recoverLocked ? await session.readAuthoredAdventure(coords).catch(() => null) : null;
   return { coords, local, version: row.state_version, title: row.title,
-    recover: !!pending && (pending.frozen || !!pending.unknownAttemptIds.length),
+    recover: recoverLocked,
     story: view?.story, previous: view?.previous ?? null };
 }
 
@@ -56,4 +58,21 @@ export async function forkPoints(at: Coordinates) {
       AND p.committed_state_version=c.committed_state_version AND p.status='Committed'
     WHERE b.campaign_id=? AND b.parent_branch_id=? GROUP BY b.branch_id`,[at.campaignId,at.branchId]);
   return rows.map(row=>row.fork);
+}
+
+/** Offline self-written draft isolated by campaign + branch + state version. */
+export async function readHarborDraft(at: Coordinates, version: number): Promise<{ version: number; text: string } | null> {
+  const { db } = await getDatabaseRuntime();
+  const text = await loadScopedIntentDraft(db, at.campaignId, at.branchId, version);
+  return text ? { version, text } : null;
+}
+
+export async function writeHarborDraft(at: Coordinates, version: number, text: string): Promise<void> {
+  const { db } = await getDatabaseRuntime();
+  await saveScopedIntentDraft(db, at.campaignId, at.branchId, version, text);
+}
+
+export async function clearHarborDraft(at: Coordinates): Promise<void> {
+  const { db } = await getDatabaseRuntime();
+  await clearScopedIntentDraft(db, at.campaignId, at.branchId);
 }

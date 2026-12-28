@@ -1,0 +1,37 @@
+{
+  "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988",
+  "totalCells": 48,
+  "1.0": {
+    "count": 16,
+    "twoCardsFullInViewport": 16,
+    "phraseVisible48": 16,
+    "twoCardsAndPhraseAllOnScreen": 16,
+    "riskConfirmFirstScreen48": 16,
+    "riskConfirmAfterScroll48": 16,
+    "noConsumptionDB": 16,
+    "concreteCostPresent": 16
+  },
+  "1.3": {
+    "count": 16,
+    "twoCardsFullInViewport": 16,
+    "phraseVisible48": 16,
+    "twoCardsAndPhraseAllOnScreen": 16,
+    "riskConfirmFirstScreen48": 16,
+    "riskConfirmAfterScroll48": 16,
+    "noConsumptionDB": 16,
+    "concreteCostPresent": 16
+  },
+  "2.0": {
+    "count": 16,
+    "twoCardsFullInViewport": 4,
+    "phraseVisible48": 0,
+    "twoCardsAndPhraseAllOnScreen": 0,
+    "riskConfirmFirstScreen48": 16,
+    "riskConfirmAfterScroll48": 16,
+    "noConsumptionDB": 16,
+    "concreteCostPresent": 16
+  },
+  "riskGuideNoteShownCells": 0,
+  "riskGuideNoteMeasuredCells": 48,
+  "riskProbLineShownCells": 48
+}

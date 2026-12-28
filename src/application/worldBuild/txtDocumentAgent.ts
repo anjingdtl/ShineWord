@@ -347,9 +347,41 @@ function normalizeAliasKey(value: string): string {
   return value.trim().toLowerCase();
 }
 
+const GENERIC_APPELLATIONS = new Set([
+  '掌柜', '掌櫃', '老板', '老闆', '店主', '东家', '東家', '伙计', '夥計', '小二', '跑堂', '堂倌', '账房', '帳房',
+  '先生', '女士', '小姐', '夫人', '太太', '娘子', '姑娘', '公子', '少爷', '少爺', '老爷', '老爺', '大人', '阁下', '閣下',
+  '师父', '師父', '师傅', '師傅', '师伯', '師伯', '师叔', '師叔', '师祖', '師祖', '师兄', '師兄', '师姐', '師姐', '师弟', '師弟', '师妹', '師妹',
+  '徒弟', '徒儿', '徒兒', '长老', '長老', '掌门', '掌門', '帮主', '幫主', '门主', '門主', '宗主', '楼主', '樓主', '岛主', '島主',
+  '城主', '庄主', '莊主', '寨主', '盟主', '教主', '会长', '會長', '社长', '社長', '局长', '局長', '处长', '處長',
+  '院长', '院長', '校长', '校長', '队长', '隊長', '组长', '組長', '主任', '首领', '首領', '头目', '頭目', '老大', '头儿', '頭兒',
+  '医生', '醫生', '大夫', '郎中', '护士', '護士', '药师', '藥師', '律师', '律師', '警官', '警察', '捕快', '衙役',
+  '士兵', '卫兵', '衛兵', '守卫', '守衛', '侍卫', '侍衛', '骑士', '騎士', '爵士', '男爵', '子爵', '伯爵', '侯爵', '公爵',
+  '领主', '領主', '陛下', '殿下', '国王', '國王', '女王', '王子', '公主', '施主', '道友', '居士', '真人', '前辈', '前輩', '同道',
+  'the innkeeper', 'innkeeper', 'shopkeeper', 'boss', 'bossman', 'sir', 'madam', 'mister', 'mr.', 'mrs.', 'ms.', 'doctor', 'dr.', 'captain', 'chief',
+]);
+
 /**
- * Find an existing entity in working memory that matches either by canonical
- * key/name or alias overlap within the same entity type.
+ * Generic role/honorific appellations (e.g. 掌柜, 老板, 师父) identify a role,
+ * not a unique person. They must never drive cross-window entity merging.
+ */
+export function isGenericAppellation(value: string): boolean {
+  const clean = value.trim().replace(/^[\s"'“”‘’《》〈〉「」『』【】[\]()（）·]+|[\s"'“”‘’《》〈〉「」『』【】[\]()（）·]+$/gu, '').toLowerCase();
+  return clean.length === 0 || GENERIC_APPELLATIONS.has(clean);
+}
+
+function hasNonGenericAliasContaining(aliases: readonly string[], targetNorm: string): boolean {
+  if (!targetNorm || isGenericAppellation(targetNorm)) return false;
+  return aliases.some(alias => normalizeAliasKey(alias) === targetNorm);
+}
+
+/**
+ * Find an existing entity in working memory for the same entity type using only
+ * positive identity links:
+ *   1. Identical `entityKey` (explicit model key reuse);
+ *   2. One side's `entityKey` explicitly listed in the other's aliases;
+ *   3. A non-generic canonical `name` explicitly listed in the other's aliases.
+ * Arbitrary shared aliases (especially role titles like 掌柜) NEVER merge two
+ * entries, so different keys sharing a title or sharing a bare name stay apart.
  */
 function findMatchingMemoryEntity(
   memory: AgentWorkingMemory,
@@ -357,16 +389,16 @@ function findMatchingMemoryEntity(
 ): CompactEntityMemory | null {
   const direct = memory.entities.get(`${candidate.type}:${candidate.entityKey}`);
   if (direct) return direct;
-  const candidateNames = new Set<string>([
-    normalizeAliasKey(candidate.entityKey),
-    normalizeAliasKey(candidate.name),
-    ...candidate.aliases.map(normalizeAliasKey),
-  ]);
+  const keyNorm = normalizeAliasKey(candidate.entityKey);
+  const nameNorm = normalizeAliasKey(candidate.name);
   for (const existing of memory.entities.values()) {
     if (existing.type !== candidate.type) continue;
-    if (candidateNames.has(normalizeAliasKey(existing.entityKey))
-      || candidateNames.has(normalizeAliasKey(existing.name))
-      || existing.aliases.some(alias => candidateNames.has(normalizeAliasKey(alias)))) {
+    const exKeyNorm = normalizeAliasKey(existing.entityKey);
+    const exNameNorm = normalizeAliasKey(existing.name);
+    if (hasNonGenericAliasContaining(existing.aliases, keyNorm)
+      || hasNonGenericAliasContaining(candidate.aliases, exKeyNorm)
+      || hasNonGenericAliasContaining(existing.aliases, nameNorm)
+      || hasNonGenericAliasContaining(candidate.aliases, exNameNorm)) {
       return existing;
     }
   }
@@ -559,85 +591,114 @@ export interface SegmentBodyWindow {
  * the model context window. If a single segment alone exceeds `maxWindowTokens`,
  * it is split cleanly along newline/codepoint boundaries.
  */
+function isCjkCodeUnit(code: number): boolean {
+  return (code >= 0x2e80 && code <= 0x9fff)
+    || (code >= 0x3000 && code <= 0x303f)
+    || (code >= 0xff00 && code <= 0xffef)
+    || (code >= 0x3400 && code <= 0x4dbf);
+}
+
+/**
+ * Exact contiguous-codepoint window splitter. Every window's estimatedTokens is
+ * estimateTokens(w.body) and includes headers and newlines; concatenating all
+ * window bodies with '' reconstructs segmentBody byte-for-byte (no lost or
+ * duplicated separators, no trim drift).
+ */
 export function splitSegmentBodyIntoWindows(
   segmentBody: string,
   maxWindowTokens: number,
 ): SegmentBodyWindow[] {
-  const safeLimit = Math.max(512, Math.floor(maxWindowTokens));
-  const rawBlocks = segmentBody
-    .split(/(?=\[S\d+\s[^\n]*\])/)
-    .map(part => part.trim())
-    .filter(Boolean);
-  const blocks = rawBlocks.length > 0 ? rawBlocks : (segmentBody.trim() ? [segmentBody.trim()] : []);
+  const safeLimit = Math.max(64, Math.floor(maxWindowTokens));
+  if (!segmentBody) return [];
+  const cps = Array.from(segmentBody);
+  const n = cps.length;
+  if (n === 0) return [];
 
-  // Break any single oversized block into bounded pieces first.
-  const atomicPieces: string[] = [];
-  for (const block of blocks) {
-    if (estimateTokens(block) <= safeLimit) {
-      atomicPieces.push(block);
+  // UTF-16 code-unit integer weight prefix matching estimateTokens exactly
+  // (CJK = 10, other code unit = 3; tokens = ceil(sum/10)).
+  const unitWeights = new Float64Array(segmentBody.length + 1);
+  for (let i = 0; i < segmentBody.length; i += 1) {
+    unitWeights[i + 1] = unitWeights[i]! + (isCjkCodeUnit(segmentBody.charCodeAt(i)) ? 10 : 3);
+  }
+  const unitStartOfCp = new Int32Array(n + 1);
+  let uPos = 0;
+  for (let i = 0; i < n; i += 1) {
+    unitStartOfCp[i] = uPos;
+    uPos += cps[i]!.length;
+  }
+  unitStartOfCp[n] = segmentBody.length;
+  const tokensBetween = (a: number, b: number): number =>
+    Math.ceil((unitWeights[unitStartOfCp[b]!]! - unitWeights[unitStartOfCp[a]!]!) / 10);
+
+  const cleanSet = new Set<number>([0, n]);
+  for (let i = 1; i < n; i += 1) {
+    if (cps[i - 1] === '\n') {
+      cleanSet.add(i);
       continue;
     }
-    const lines = block.split('\n');
-    const header = lines[0]?.startsWith('[S') ? lines[0] : '';
-    const bodyLines = header ? lines.slice(1) : lines;
-    let current = header;
-    let currentTokens = estimateTokens(header);
-    for (const line of bodyLines) {
-      const lineTokens = estimateTokens(line) + 1;
-      if (lineTokens > safeLimit) {
-        // Hard slice very long single-line paragraphs safely by codepoints.
-        if (current && current !== header) {
-          atomicPieces.push(current);
-          current = header;
-          currentTokens = estimateTokens(header);
-        }
-        const chars = Array.from(line);
-        const step = Math.max(256, Math.floor(safeLimit * 0.7));
-        for (let offset = 0; offset < chars.length; offset += step) {
-          const slice = chars.slice(offset, offset + step).join('');
-          atomicPieces.push(header ? `${header}\n${slice}` : slice);
-        }
-        continue;
-      }
-      if (current && current !== header && currentTokens + lineTokens > safeLimit) {
-        atomicPieces.push(current);
-        current = header ? `${header}\n${line}` : line;
-        currentTokens = estimateTokens(current);
+    const u0 = unitStartOfCp[i]!;
+    if (segmentBody[u0] === '[' && segmentBody[u0 + 1] === 'S') {
+      const head = segmentBody.slice(u0, u0 + 16);
+      if (/^\[S\d+\s/.test(head)) cleanSet.add(i);
+    }
+  }
+  const cleanPoints = [...cleanSet].sort((a, b) => a - b);
+
+  const ranges: Array<[number, number]> = [];
+  let start = 0;
+  while (start < n) {
+    // Furthest clean break position > start fitting the budget.
+    let lo = 0;
+    let hi = cleanPoints.length - 1;
+    let bestClean = -1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const point = cleanPoints[mid]!;
+      if (point <= start) { lo = mid + 1; continue; }
+      if (tokensBetween(start, point) <= safeLimit) {
+        bestClean = point;
+        lo = mid + 1;
       } else {
-        current = current ? `${current}\n${line}` : line;
-        currentTokens += lineTokens;
+        hi = mid - 1;
       }
     }
-    if (current && current !== header) {
-      atomicPieces.push(current);
+    if (bestClean > start) {
+      ranges.push([start, bestClean]);
+      start = bestClean;
+      continue;
     }
+    // No clean break point fits: hard slice along codepoint boundaries up to the
+    // largest prefix within budget (always >= 1 codepoint since safeLimit >= 64).
+    let upper = n;
+    for (const point of cleanPoints) {
+      if (point > start) { upper = point; break; }
+    }
+    let left = start + 1;
+    let right = upper;
+    let best = start + 1;
+    while (left <= right) {
+      const mid = (left + right) >> 1;
+      if (tokensBetween(start, mid) <= safeLimit) {
+        best = mid;
+        left = mid + 1;
+      } else {
+        right = mid - 1;
+      }
+    }
+    ranges.push([start, best]);
+    start = best;
   }
 
-  const windows: SegmentBodyWindow[] = [];
-  let acc: string[] = [];
-  let accTokens = 0;
-  const flush = () => {
-    if (acc.length === 0) return;
-    const body = acc.join('\n\n');
-    windows.push({
-      ord: windows.length,
+  return ranges.map(([a, b], ord) => {
+    const body = cps.slice(a, b).join('');
+    const headerCount = (body.match(/\[S\d+\s/g) ?? []).length;
+    return {
+      ord,
       body,
-      segmentCount: acc.length,
+      segmentCount: Math.max(1, headerCount),
       estimatedTokens: estimateTokens(body),
-    });
-    acc = [];
-    accTokens = 0;
-  };
-  for (const piece of atomicPieces) {
-    const pieceTokens = estimateTokens(piece) + 4;
-    if (acc.length > 0 && accTokens + pieceTokens > safeLimit) {
-      flush();
-    }
-    acc.push(piece);
-    accTokens += pieceTokens;
-  }
-  flush();
-  return windows;
+    };
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -672,6 +733,20 @@ export interface AgentDocumentAnalysisInput {
   maxToolRoundsPerWindow?: number;
   /** Optional bounded summary-only LLM alias reconciliation when >1 window. */
   reconcileWithLlm?: boolean;
+  signal?: { aborted: boolean; stopRequested?: boolean };
+  /** Hard cap on total physical `complete` invocations (window + tool + reconcile). */
+  maxRequests?: number;
+  /** Optional prompt/role overrides for reusing the agent loop inside Pass-0 registry. */
+  windowSystemPrompt?: string;
+  maxOutputTokensPerWindow?: number;
+  reasoningEffortPerWindow?: LlmRequest['reasoningEffort'];
+  requestRole?: LlmRequest['role'];
+  governanceRequestKind?: LlmRequest['requestKind'];
+  logicalRequestPrefix?: string;
+  /** Previously persisted checkpoint to resume from without re-requesting completed windows. */
+  resume?: TxtDocumentAgentResumeState | null;
+  /** Persisted after every completed window and after every binary split. */
+  onCheckpoint?: (state: TxtDocumentAgentResumeState) => Promise<void> | void;
   onStepProgress?: (info: {
     stage: 'index' | 'window' | 'tool' | 'split' | 'reconcile' | 'verify';
     windowsDone: number;
@@ -680,12 +755,36 @@ export interface AgentDocumentAnalysisInput {
   }) => void;
 }
 
+export interface TxtDocumentAgentResumeState {
+  version: string;
+  fingerprint: string;
+  done: boolean;
+  reconciled: boolean;
+  pendingQueue: AgentReadingWindow[];
+  windowsPlanned: number;
+  windowsExecuted: number;
+  splitsPerformed: number;
+  toolCallsExecuted: number;
+  rejectedQuotes: number;
+  peakEstimatedInputTokens: number;
+  requestsUsed: number;
+  memory: {
+    step: number;
+    entities: CompactEntityMemory[];
+    recentDigests: CompactWindowDigest[];
+    earlierSynopsis: string;
+  };
+  facts: AgentVerifiedFact[];
+  coveredChunkIds: string[];
+}
+
 export interface AgentDocumentAnalysisResult {
   version: typeof TXT_DOCUMENT_AGENT_VERSION;
   structure: DocumentStructureIndex;
   entities: EntityProposal[];
   facts: AgentVerifiedFact[];
   digests: CompactWindowDigest[];
+  lastUsage?: LlmResponse['usage'];
   metrics: {
     windowsPlanned: number;
     windowsExecuted: number;
@@ -695,7 +794,44 @@ export interface AgentDocumentAnalysisResult {
     peakEstimatedInputTokens: number;
     reconciled: boolean;
     coverageComplete: boolean;
+    requestsUsed: number;
   };
+}
+
+export const REGISTRY_GLOSSARY_CAP = 80;
+
+export interface AgentBuildClosureInput {
+  sourceStore: SourceStore;
+  sourceId: string;
+  worldId: string;
+  budget?: ModelBudget;
+  scope?: { startCp: number; endCp: number } | null;
+  windowOptions?: AgentWindowPlanOptions;
+  entities: ReadonlyArray<{ name: string; type: EntityProposal['type']; aliases?: readonly string[] }>;
+  extractedChunkIds: readonly string[];
+  factSpans?: ReadonlyArray<{ startOffset: number; endOffset: number; quote: string }>;
+  signal?: { aborted: boolean; stopRequested?: boolean };
+}
+
+export interface AgentBuildClosureReport {
+  version: typeof TXT_DOCUMENT_AGENT_VERSION;
+  totalChunks: number;
+  plannedChunkCount: number;
+  coverageComplete: boolean;
+  extractedChunkCount: number;
+  extractionCoverageComplete: boolean;
+  uncoveredChunkIds: string[];
+  consolidatedEntityCount: number;
+  glossary: string;
+  verifiedFactSpans: number;
+  rejectedFactSpans: number;
+  windowsWithinBudget: boolean;
+}
+
+export function estimateAgentPromptTokens(
+  request: Pick<LlmRequest, 'system' | 'user' | 'followUpUserMessages'>,
+): number {
+  return estimateTokens(`${request.system}\n${request.user}\n${(request.followUpUserMessages ?? []).join('\n')}`);
 }
 
 interface RawAgentWindowResponse {
@@ -839,12 +975,50 @@ async function executeLocalAgentTool(
  * windows, rolling compacted working memory, local read-only lookup tools,
  * automatic binary overflow splitting, and cross-window entity reconciliation.
  */
+function isAgentBudgetError(error: unknown): boolean {
+  return !!error && typeof error === 'object' && (error as { code?: string }).code === 'TXT_AGENT_REQUEST_BUDGET_EXCEEDED';
+}
+
+function isAgentPauseError(error: unknown): boolean {
+  return !!error && typeof error === 'object' && (error as { code?: string }).code === 'TXT_AGENT_PAUSED';
+}
+
+function compactMemory(memory: AgentWorkingMemory): TxtDocumentAgentResumeState['memory'] {
+  return {
+    step: memory.step,
+    entities: [...memory.entities.values()].map(item => ({ ...item, aliases: [...item.aliases] })),
+    recentDigests: memory.recentDigests.map(item => ({ ...item })),
+    earlierSynopsis: memory.earlierSynopsis,
+  };
+}
+
+function reviveMemory(saved: TxtDocumentAgentResumeState['memory']): AgentWorkingMemory {
+  return {
+    step: saved.step,
+    entities: new Map(saved.entities.map(item => [
+      `${item.type}:${item.entityKey}`,
+      { ...item, aliases: [...item.aliases] },
+    ])),
+    recentDigests: saved.recentDigests.map(item => ({ ...item })),
+    earlierSynopsis: saved.earlierSynopsis,
+  };
+}
+
+function assertAgentActive(signal?: { aborted: boolean; stopRequested?: boolean }): void {
+  if (signal?.aborted || signal?.stopRequested) {
+    const err = new Error('TxtDocumentAgent 已暂停或取消，已完成窗口保留在检查点中。');
+    (err as Error & { code?: string }).code = 'TXT_AGENT_PAUSED';
+    throw err;
+  }
+}
+
 export class TxtDocumentAgent {
   readonly version = TXT_DOCUMENT_AGENT_VERSION;
 
   async analyzeDocument(input: AgentDocumentAnalysisInput): Promise<AgentDocumentAnalysisResult> {
     const budget = input.budget ?? DEFAULT_MODEL_BUDGET;
     const maxToolRounds = Math.max(0, Math.min(4, input.maxToolRoundsPerWindow ?? DEFAULT_AGENT_MAX_TOOL_ROUNDS));
+    assertAgentActive(input.signal);
 
     // Stage 1: Local structural TOC indexing (0 LLM tokens).
     const [chapters, chunks] = await Promise.all([
@@ -864,180 +1038,267 @@ export class TxtDocumentAgent {
       message: `已完成本地结构索引：${structure.chapterCount} 章 / ${structure.totalCodePoints} 字`,
     });
 
-    // Stage 2: Budget-governed reading window planning.
-    const initialWindows = planAgentReadingWindows(structure, budget, input.windowOptions);
-    const queue: AgentReadingWindow[] = [...initialWindows];
-    const memory = createAgentWorkingMemory();
-    const facts: AgentVerifiedFact[] = [];
-    const coveredChunkIds = new Set<string>();
+    const fingerprint = JSON.stringify([
+      this.version, input.worldId, input.sourceId,
+      budget.contextWindowTokens, budget.maxContentOutputTokens,
+      input.windowOptions?.sourceRatio ?? null,
+      input.windowOptions?.maxWindowInputTokens ?? null,
+      input.windowOptions?.respectArtifactLimit ?? null,
+      structure.orderedChunks.map(chunk => `${chunk.chunkId}:${chunk.contentHash}`).join(','),
+    ]);
 
+    const initialWindows = planAgentReadingWindows(structure, budget, input.windowOptions);
+    let memory = createAgentWorkingMemory();
+    let queue: AgentReadingWindow[] = initialWindows.map(item => ({ ...item, chunks: [...item.chunks] }));
+    let facts: AgentVerifiedFact[] = [];
+    let coveredChunkIds = new Set<string>();
     let windowsExecuted = 0;
     let splitsPerformed = 0;
     let toolCallsExecuted = 0;
     let rejectedQuotes = 0;
     let peakEstimatedInputTokens = 0;
+    let requestsUsed = 0;
+    let lastUsage: LlmResponse['usage'] | undefined;
+    let reconciled = false;
+    let resumeDone = false;
 
-    // Stage 3: Iterative multi-step reading + bounded local tool loop.
-    while (queue.length > 0) {
-      const current = queue.shift()!;
-      const loadedSegments: Array<{ chunkId: string; chapterTitle: string; text: string }> = [];
-      for (const chunk of current.chunks) {
-        const text = await input.sourceStore.readRange(input.sourceId, chunk.startOffset, chunk.endOffset);
-        loadedSegments.push({
-          chunkId: chunk.chunkId,
-          chapterTitle: titleByChapter.get(chunk.chapterId) ?? chunk.chapterId,
-          text,
-        });
-      }
-      const segmentBody = loadedSegments
-        .map((seg, idx) => `[S${idx + 1} ${seg.chapterTitle}]\n${seg.text}`)
-        .join('\n\n');
-      const memoryBlock = serializeWorkingMemory(
-        memory,
-        input.windowOptions?.workingMemoryTokens ?? DEFAULT_AGENT_WORKING_MEMORY_TOKENS,
-      );
-      const userPromptParts = [
-        tocOutline,
-        memoryBlock ? `【跨窗口工作记忆】\n${memoryBlock}` : '',
-        `【当前阅读窗口 ${current.windowId}（${current.chapterTitles.slice(0, 3).join(' / ')}）】\n${segmentBody}`,
-      ].filter(Boolean);
-      const baseUserPrompt = userPromptParts.join('\n\n');
-
-      input.onStepProgress?.({
-        stage: 'window',
-        windowsDone: windowsExecuted,
-        windowsTotal: windowsExecuted + queue.length + 1,
-        message: `多步解析窗口 ${current.windowId}（${current.chunks.length} 段）`,
-      });
-
-      try {
-        const followUps: string[] = [];
-        let parsed: RawAgentWindowResponse | null = null;
-        for (let round = 0; round <= maxToolRounds; round += 1) {
-          const totalPromptText = `${AGENT_WINDOW_SYSTEM}\n${baseUserPrompt}\n${followUps.join('\n')}`;
-          peakEstimatedInputTokens = Math.max(peakEstimatedInputTokens, estimateTokens(totalPromptText));
-
-          const baseRequest: LlmRequest = {
-            role: 'Extractor',
-            system: AGENT_WINDOW_SYSTEM,
-            user: baseUserPrompt,
-            ...(followUps.length > 0 ? { followUpUserMessages: [...followUps] } : {}),
-            maxOutputTokens: Math.min(budget.maxContentOutputTokens, 16_384),
-            jsonMode: true,
-          };
-          const request = input.governance
-            ? governWorldBuildRequest({
-              request: baseRequest,
-              requestKind: 'world_extract',
-              logicalRequestId: `txt-agent:${input.governance.runId}:${current.windowId}:r${round}`,
-              governance: input.governance,
-            })
-            : baseRequest;
-          const response = await input.complete(request);
-          parsed = parseStructuredOutput<RawAgentWindowResponse>(response.text, {
-            label: `TxtDocumentAgent(${current.windowId})`,
-          }).value;
-
-          const calls = round < maxToolRounds ? parseToolCalls(parsed.toolCalls) : [];
-          if (calls.length === 0) break;
-
-          // Execute bounded local read-only tools and continue the same window.
-          const toolOutputs: string[] = [];
-          let toolTokens = 0;
-          for (const call of calls) {
-            const output = await executeLocalAgentTool(call, input.sourceStore, input.sourceId, structure);
-            toolCallsExecuted += 1;
-            const cost = estimateTokens(output);
-            if (toolTokens + cost > DEFAULT_AGENT_TOOL_RESULT_BUDGET_TOKENS) break;
-            toolOutputs.push(output);
-            toolTokens += cost;
-          }
-          input.onStepProgress?.({
-            stage: 'tool',
-            windowsDone: windowsExecuted,
-            windowsTotal: windowsExecuted + queue.length + 1,
-            message: `窗口 ${current.windowId} 调用本地查证工具 ${calls.length} 次`,
-          });
-          followUps.push(
-            `【本地工具查证结果（仅作消歧参考，事实引用仍须来自当前窗口正文）】\n${toolOutputs.join('\n\n')}\n请输出当前窗口的最终 JSON 抽取结果（不要再输出 toolCalls）。`,
-          );
-        }
-
-        // Validate & commit window outputs into rolling memory.
-        const windowEntities: EntityProposal[] = [];
-        for (const candidate of parsed?.entities ?? []) {
-          const key = typeof candidate.key === 'string' ? candidate.key.trim() : '';
-          const name = typeof candidate.name === 'string' ? candidate.name.trim() : '';
-          const type = typeof candidate.type === 'string' ? candidate.type.trim() : '';
-          if (!key || !name || !ALLOWED_ENTITY_TYPES.has(type as EntityProposal['type'])) continue;
-          const aliases = Array.isArray(candidate.aliases)
-            ? candidate.aliases.filter((a): a is string => typeof a === 'string' && a.trim().length > 0).map(a => a.trim())
-            : [];
-          windowEntities.push({
-            entityKey: key,
-            type: type as EntityProposal['type'],
-            name,
-            aliases,
-          });
-        }
-        updateWorkingMemoryFromEntities(memory, windowEntities);
-
-        for (const fact of parsed?.facts ?? []) {
-          const subject = typeof fact.subject === 'string' ? fact.subject.trim() : '';
-          const predicate = typeof fact.predicate === 'string' ? fact.predicate.trim() : '';
-          const quote = typeof fact.quote === 'string' ? fact.quote.trim() : '';
-          const segIndex = typeof fact.segment === 'number' ? fact.segment : 0;
-          const value = fact.value && typeof fact.value === 'object' && !Array.isArray(fact.value)
-            ? fact.value as Record<string, unknown>
-            : null;
-          const seg = loadedSegments[segIndex - 1];
-          if (!subject || !predicate || !quote || !value || !seg || !seg.text.includes(quote)) {
-            rejectedQuotes += 1;
-            continue;
-          }
-          facts.push({
-            subject,
-            predicate,
-            value,
-            segment: segIndex,
-            chunkId: seg.chunkId,
-            quote,
-          });
-        }
-
-        const label = current.chapterTitles.length <= 2
-          ? current.chapterTitles.join(' / ')
-          : `${current.chapterTitles[0]}..${current.chapterTitles[current.chapterTitles.length - 1]}`;
-        const summary = typeof parsed?.windowSummary === 'string' && parsed.windowSummary.trim()
-          ? parsed.windowSummary.trim()
-          : windowEntities.slice(0, 5).map(e => e.name).join('、');
-        appendWorkingMemoryDigest(memory, label, summary);
-
-        for (const chunk of current.chunks) coveredChunkIds.add(chunk.chunkId);
-        windowsExecuted += 1;
-      } catch (error) {
-        if (isSplittableOverflowError(error) && current.chunks.length > 1) {
-          const halves = splitReadingWindow(current, titleByChapter);
-          if (halves) {
-            splitsPerformed += 1;
-            queue.unshift(halves[0], halves[1]);
-            input.onStepProgress?.({
-              stage: 'split',
-              windowsDone: windowsExecuted,
-              windowsTotal: windowsExecuted + queue.length,
-              message: `窗口 ${current.windowId} 触发上下文/截断保护，自动二分拆分为两个子窗口重试`,
-            });
-            continue;
-          }
-        }
-        throw error;
-      }
+    const canResume = input.resume
+      && input.resume.version === this.version
+      && input.resume.fingerprint === fingerprint;
+    if (canResume && input.resume) {
+      const saved = input.resume;
+      memory = reviveMemory(saved.memory);
+      queue = saved.pendingQueue.map(item => ({ ...item, chunks: [...item.chunks] }));
+      facts = saved.facts.map(item => ({ ...item, value: { ...item.value } }));
+      coveredChunkIds = new Set(saved.coveredChunkIds);
+      windowsExecuted = saved.windowsExecuted;
+      splitsPerformed = saved.splitsPerformed;
+      toolCallsExecuted = saved.toolCallsExecuted;
+      rejectedQuotes = saved.rejectedQuotes;
+      peakEstimatedInputTokens = saved.peakEstimatedInputTokens;
+      requestsUsed = saved.requestsUsed;
+      reconciled = saved.reconciled;
+      resumeDone = saved.done;
     }
 
-    // Stage 4: Cross-window entity reconciliation (deterministic + optional bounded LLM summary pass).
-    let reconciled = false;
-    if (windowsExecuted > 1 && input.reconcileWithLlm && memory.entities.size > 1) {
-      reconciled = await this.reconcileEntitiesWithLlm(memory, input);
+    const persistCheckpoint = async (done: boolean): Promise<void> => {
+      if (!input.onCheckpoint) return;
+      await input.onCheckpoint({
+        version: this.version,
+        fingerprint,
+        done,
+        reconciled,
+        pendingQueue: queue.map(item => ({ ...item, chunks: [...item.chunks] })),
+        windowsPlanned: initialWindows.length,
+        windowsExecuted,
+        splitsPerformed,
+        toolCallsExecuted,
+        rejectedQuotes,
+        peakEstimatedInputTokens,
+        requestsUsed,
+        memory: compactMemory(memory),
+        facts: facts.map(item => ({ ...item, value: { ...item.value } })),
+        coveredChunkIds: [...coveredChunkIds],
+      });
+    };
+
+    const callModel = async (request: LlmRequest): Promise<LlmResponse> => {
+      assertAgentActive(input.signal);
+      const effectiveMax = input.maxRequests ?? Math.min(240, Math.max(8, initialWindows.length * 2 + 4));
+      if (requestsUsed >= effectiveMax) {
+        const err = new Error(`TXT agent request budget exhausted (maxRequests=${effectiveMax}, requestsUsed=${requestsUsed}).`);
+        (err as Error & { code?: string }).code = 'TXT_AGENT_REQUEST_BUDGET_EXCEEDED';
+        throw err;
+      }
+      requestsUsed += 1;
+      return input.complete(request);
+    };
+
+    // Stage 3: Iterative multi-step reading + bounded local tool loop.
+    if (!resumeDone) {
+      while (queue.length > 0) {
+        assertAgentActive(input.signal);
+        const current = queue.shift()!;
+        const loadedSegments: Array<{ chunkId: string; chapterTitle: string; text: string }> = [];
+        for (const chunk of current.chunks) {
+          const text = await input.sourceStore.readRange(input.sourceId, chunk.startOffset, chunk.endOffset);
+          loadedSegments.push({
+            chunkId: chunk.chunkId,
+            chapterTitle: titleByChapter.get(chunk.chapterId) ?? chunk.chapterId,
+            text,
+          });
+        }
+        const segmentBody = loadedSegments
+          .map((seg, idx) => `[S${idx + 1} ${seg.chapterTitle}]\n${seg.text}`)
+          .join('\n\n');
+        const memoryBlock = serializeWorkingMemory(
+          memory,
+          input.windowOptions?.workingMemoryTokens ?? DEFAULT_AGENT_WORKING_MEMORY_TOKENS,
+        );
+        const userPromptParts = [
+          tocOutline,
+          memoryBlock ? `【跨窗口工作记忆】\n${memoryBlock}` : '',
+          `【当前阅读窗口 ${current.windowId}（${current.chapterTitles.slice(0, 3).join(' / ')}）】\n${segmentBody}`,
+        ].filter(Boolean);
+        const baseUserPrompt = userPromptParts.join('\n\n');
+
+        input.onStepProgress?.({
+          stage: 'window',
+          windowsDone: windowsExecuted,
+          windowsTotal: windowsExecuted + queue.length + 1,
+          message: `多步解析窗口 ${current.windowId}（${current.chunks.length} 段）`,
+        });
+
+        try {
+          const followUps: string[] = [];
+          let followUpTokens = 0;
+          let parsed: RawAgentWindowResponse | null = null;
+          for (let round = 0; round <= maxToolRounds; round += 1) {
+            const maxOut = input.maxOutputTokensPerWindow ?? Math.min(budget.maxContentOutputTokens, 16_384);
+            const systemPrompt = input.windowSystemPrompt ?? AGENT_WINDOW_SYSTEM;
+            const baseRequest: LlmRequest = {
+              role: input.requestRole ?? 'Extractor',
+              system: systemPrompt,
+              user: baseUserPrompt,
+              ...(followUps.length > 0 ? { followUpUserMessages: [...followUps] } : {}),
+              maxOutputTokens: maxOut,
+              ...(input.reasoningEffortPerWindow ? { reasoningEffort: input.reasoningEffortPerWindow } : {}),
+              jsonMode: true,
+            };
+            // Local pre-dispatch budget ceiling: never send an HTTP request whose
+            // actual prompt exceeds the model context input budget.
+            const promptTokens = estimateAgentPromptTokens(baseRequest);
+            peakEstimatedInputTokens = Math.max(peakEstimatedInputTokens, promptTokens);
+            const inputCeiling = budget.contextWindowTokens
+              - maxOut
+              - (budget.reasoningReserveTokens ?? 0)
+              - (budget.reserveTokens ?? 0)
+              - 128;
+            if (inputCeiling <= 0 || promptTokens > inputCeiling) {
+              throw new Error(`input_too_large: estimated prompt ${promptTokens} tokens exceeds input budget ${inputCeiling}`);
+            }
+
+            const request = input.governance
+              ? governWorldBuildRequest({
+                request: baseRequest,
+                requestKind: input.governanceRequestKind ?? 'world_extract',
+                logicalRequestId: `${input.logicalRequestPrefix ?? `txt-agent:${input.governance.runId}`}:${current.windowId}:r${round}`,
+                governance: input.governance,
+              })
+              : baseRequest;
+            const response = await callModel(request);
+            lastUsage = response.usage ?? lastUsage;
+            parsed = parseStructuredOutput<RawAgentWindowResponse>(response.text, {
+              label: `TxtDocumentAgent(${current.windowId})`,
+            }).value;
+
+            const calls = round < maxToolRounds ? parseToolCalls(parsed.toolCalls) : [];
+            if (calls.length === 0) break;
+
+            const toolOutputs: string[] = [];
+            let toolTokens = 0;
+            for (const call of calls) {
+              const output = await executeLocalAgentTool(call, input.sourceStore, input.sourceId, structure);
+              toolCallsExecuted += 1;
+              const cost = estimateTokens(output);
+              if (toolTokens + cost > DEFAULT_AGENT_TOOL_RESULT_BUDGET_TOKENS) break;
+              toolOutputs.push(output);
+              toolTokens += cost;
+            }
+            const followUp = `【本地工具查证结果（仅作消歧参考，事实引用仍须来自当前窗口正文）】\n${toolOutputs.join('\n\n')}\n请输出当前窗口的最终 JSON 抽取结果（不要再输出 toolCalls）。`;
+            followUps.push(followUp);
+            followUpTokens += estimateTokens(followUp);
+            // Keep cumulative follow-up history bounded across tool rounds.
+            while (followUps.length > 1 && followUpTokens > DEFAULT_AGENT_TOOL_RESULT_BUDGET_TOKENS * 2) {
+              const removed = followUps.shift()!;
+              followUpTokens -= estimateTokens(removed);
+            }
+            input.onStepProgress?.({
+              stage: 'tool',
+              windowsDone: windowsExecuted,
+              windowsTotal: windowsExecuted + queue.length + 1,
+              message: `窗口 ${current.windowId} 调用本地查证工具 ${calls.length} 次`,
+            });
+          }
+
+          const windowEntities: EntityProposal[] = [];
+          for (const candidate of parsed?.entities ?? []) {
+            const key = typeof candidate.key === 'string' ? candidate.key.trim() : '';
+            const name = typeof candidate.name === 'string' ? candidate.name.trim() : '';
+            const type = typeof candidate.type === 'string' ? candidate.type.trim() : '';
+            if (!key || !name || !ALLOWED_ENTITY_TYPES.has(type as EntityProposal['type'])) continue;
+            const aliases = Array.isArray(candidate.aliases)
+              ? candidate.aliases.filter((a): a is string => typeof a === 'string' && a.trim().length > 0).map(a => a.trim())
+              : [];
+            windowEntities.push({
+              entityKey: key,
+              type: type as EntityProposal['type'],
+              name,
+              aliases,
+            });
+          }
+          updateWorkingMemoryFromEntities(memory, windowEntities);
+
+          for (const fact of parsed?.facts ?? []) {
+            const subject = typeof fact.subject === 'string' ? fact.subject.trim() : '';
+            const predicate = typeof fact.predicate === 'string' ? fact.predicate.trim() : '';
+            const quote = typeof fact.quote === 'string' ? fact.quote.trim() : '';
+            const segIndex = typeof fact.segment === 'number' ? fact.segment : 0;
+            const value = fact.value && typeof fact.value === 'object' && !Array.isArray(fact.value)
+              ? fact.value as Record<string, unknown>
+              : null;
+            const seg = loadedSegments[segIndex - 1];
+            if (!subject || !predicate || !quote || !value || !seg || !seg.text.includes(quote)) {
+              rejectedQuotes += 1;
+              continue;
+            }
+            facts.push({
+              subject,
+              predicate,
+              value,
+              segment: segIndex,
+              chunkId: seg.chunkId,
+              quote,
+            });
+          }
+
+          const label = current.chapterTitles.length <= 2
+            ? current.chapterTitles.join(' / ')
+            : `${current.chapterTitles[0]}..${current.chapterTitles[current.chapterTitles.length - 1]}`;
+          const summary = typeof parsed?.windowSummary === 'string' && parsed.windowSummary.trim()
+            ? parsed.windowSummary.trim()
+            : windowEntities.slice(0, 5).map(e => e.name).join('、');
+          appendWorkingMemoryDigest(memory, label, summary);
+
+          for (const chunk of current.chunks) coveredChunkIds.add(chunk.chunkId);
+          windowsExecuted += 1;
+          await persistCheckpoint(false);
+        } catch (error) {
+          if (isOutcomeUnknownError(error) || isAgentPauseError(error) || isAgentBudgetError(error)) throw error;
+          if (isSplittableOverflowError(error) && current.chunks.length > 1) {
+            const halves = splitReadingWindow(current, titleByChapter);
+            if (halves) {
+              splitsPerformed += 1;
+              queue.unshift(halves[0], halves[1]);
+              await persistCheckpoint(false);
+              input.onStepProgress?.({
+                stage: 'split',
+                windowsDone: windowsExecuted,
+                windowsTotal: windowsExecuted + queue.length,
+                message: `窗口 ${current.windowId} 触发上下文/截断保护，自动二分拆分为两个子窗口重试`,
+              });
+              continue;
+            }
+          }
+          throw error;
+        }
+      }
+
+      // Stage 4: Cross-window entity reconciliation.
+      if (windowsExecuted > 1 && input.reconcileWithLlm && memory.entities.size > 1) {
+        reconciled = await this.reconcileEntitiesWithLlm(memory, input, callModel);
+      }
+      await persistCheckpoint(true);
     }
 
     const finalEntities: EntityProposal[] = [...memory.entities.values()]
@@ -1064,6 +1325,7 @@ export class TxtDocumentAgent {
       entities: finalEntities,
       facts,
       digests: [...memory.recentDigests],
+      lastUsage,
       metrics: {
         windowsPlanned: initialWindows.length,
         windowsExecuted,
@@ -1073,13 +1335,116 @@ export class TxtDocumentAgent {
         peakEstimatedInputTokens,
         reconciled,
         coverageComplete,
+        requestsUsed,
       },
+    };
+  }
+
+  /**
+   * Deterministic build-closure verification using the agent's own Stage 1
+   * structure index, Stage 2 window planning, Stage 4 entity consolidation and
+   * Stage 5 verbatim fact-span verification against local shards.
+   * Performs ZERO model/network requests.
+   */
+  async verifyBuildClosure(input: AgentBuildClosureInput): Promise<AgentBuildClosureReport> {
+    const budget = input.budget ?? DEFAULT_MODEL_BUDGET;
+    const [allChapters, allChunks] = await Promise.all([
+      input.sourceStore.getChapters(input.sourceId),
+      input.sourceStore.getChunks(input.sourceId),
+    ]);
+    const scope = input.scope ?? null;
+    const narrowedChunks: SourceChunk[] = [];
+    for (const chunk of orderChunksByChapter(allChapters, allChunks)) {
+      if (scope && (chunk.endOffset <= scope.startCp || chunk.startOffset >= scope.endCp)) continue;
+      const startOffset = Math.max(chunk.startOffset, scope?.startCp ?? chunk.startOffset);
+      const endOffset = Math.min(chunk.endOffset, scope?.endCp ?? chunk.endOffset);
+      if (endOffset <= startOffset) continue;
+      narrowedChunks.push({
+        ...chunk,
+        startOffset,
+        endOffset,
+        charCount: endOffset - startOffset,
+      });
+    }
+    const presentChapterIds = new Set(narrowedChunks.map(c => c.chapterId));
+    const narrowedChapters: SourceChapter[] = allChapters
+      .filter(ch => presentChapterIds.has(ch.chapterId))
+      .map(ch => {
+        const own = narrowedChunks.filter(c => c.chapterId === ch.chapterId);
+        return {
+          ...ch,
+          startOffset: own[0]?.startOffset ?? ch.startOffset,
+          endOffset: own[own.length - 1]?.endOffset ?? ch.endOffset,
+        };
+      });
+    const structure = buildDocumentStructureIndex(narrowedChapters, narrowedChunks);
+    const windows = planAgentReadingWindows(structure, budget, input.windowOptions);
+    const plannedIds = new Set(windows.flatMap(w => w.chunks.map(c => c.chunkId)));
+    const coverageComplete =
+      structure.orderedChunks.every(chunk => plannedIds.has(chunk.chunkId))
+      && plannedIds.size === structure.orderedChunks.length;
+    const windowCap = Math.max(256, input.windowOptions?.maxWindowInputTokens ?? DEFAULT_AGENT_MAX_WINDOW_TOKENS);
+    const windowsWithinBudget = windows.every(w => w.estimatedInputTokens <= windowCap + 64);
+
+    // Stage 4: cross-window entity consolidation with title/name safeguards.
+    const memory = createAgentWorkingMemory();
+    const seedEntities: Array<{ entityKey: string; type: EntityProposal['type']; name: string; aliases: string[] }> = [];
+    for (const entity of input.entities) {
+      if (!ALLOWED_ENTITY_TYPES.has(entity.type) || !entity.name.trim()) continue;
+      seedEntities.push({
+        entityKey: entity.name.trim(),
+        name: entity.name.trim(),
+        type: entity.type,
+        aliases: (entity.aliases ?? []).filter(a => typeof a === 'string' && a.trim().length > 0),
+      });
+    }
+    updateWorkingMemoryFromEntities(memory, seedEntities);
+    const glossary = [...memory.entities.values()]
+      .slice(0, REGISTRY_GLOSSARY_CAP)
+      .map(e => `${e.entityKey}:${e.type}`)
+      .join('，');
+
+    // Stage 5: verbatim fact-span verification against local shards + extraction coverage.
+    const extractedSet = new Set(input.extractedChunkIds);
+    const uncoveredChunkIds = structure.orderedChunks
+      .map(c => c.chunkId)
+      .filter(id => !extractedSet.has(id));
+    const extractionCoverageComplete = uncoveredChunkIds.length === 0;
+    const extractedInScope = structure.orderedChunks.length - uncoveredChunkIds.length;
+
+    let verifiedFactSpans = 0;
+    let rejectedFactSpans = 0;
+    for (const span of (input.factSpans ?? []).slice(0, 200)) {
+      if (input.signal?.aborted) break;
+      try {
+        const text = await input.sourceStore.readRange(input.sourceId, span.startOffset, span.endOffset);
+        if (text === span.quote || (text.length > 0 && text.includes(span.quote))) verifiedFactSpans += 1;
+        else rejectedFactSpans += 1;
+      } catch {
+        rejectedFactSpans += 1;
+      }
+    }
+
+    return {
+      version: TXT_DOCUMENT_AGENT_VERSION,
+      totalChunks: structure.orderedChunks.length,
+      plannedChunkCount: plannedIds.size,
+      coverageComplete,
+      extractedChunkCount: extractedInScope,
+      extractionCoverageComplete,
+      uncoveredChunkIds,
+      consolidatedEntityCount: memory.entities.size,
+      glossary,
+      verifiedFactSpans,
+      rejectedFactSpans,
+      windowsWithinBudget,
     };
   }
 
   private async reconcileEntitiesWithLlm(
     memory: AgentWorkingMemory,
     input: AgentDocumentAnalysisInput,
+    callModel: (request: LlmRequest) => Promise<LlmResponse>,
   ): Promise<boolean> {
     const compactTable = [...memory.entities.values()].map(item => ({
       key: item.entityKey,
@@ -1104,7 +1469,7 @@ export class TxtDocumentAgent {
       })
       : baseRequest;
     try {
-      const response = await input.complete(request);
+      const response = await callModel(request);
       const parsed = parseStructuredOutput<RawReconcileResponse>(response.text, {
         label: 'TxtDocumentAgent reconcile',
       }).value;
@@ -1132,8 +1497,9 @@ export class TxtDocumentAgent {
       }
       return mergedAny;
     } catch (error) {
-      if (isOutcomeUnknownError(error)) throw error;
-      // Reconciliation is an enhancement, never a blocker.
+      if (isOutcomeUnknownError(error) || isAgentPauseError(error)) throw error;
+      // Reconciliation is an enhancement, never a blocker (including when the
+      // optional reconcile call would exceed maxRequests: no HTTP is sent).
       return false;
     }
   }

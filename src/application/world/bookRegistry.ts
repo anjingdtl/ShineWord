@@ -17,17 +17,20 @@ import type { WorldStore } from '../ports/worldStore';
 import type { StoredEntity } from '../ports/worldStore';
 import { entityIdFor } from './extraction';
 import type { ReasoningEffort } from '../worldBuild/groupPlanner';
-import { estimateTokens } from '../worldBuild/groupPlanner';
+import { DEFAULT_MODEL_BUDGET, estimateTokens } from '../worldBuild/groupPlanner';
 import { governWorldBuildRequest, type WorldBuildRequestGovernance } from '../worldBuild/llmRequest';
 import { resolveProfileCapabilitiesWithDefaults } from '../llm/modelCapabilityDefaults';
+import type { SourceStore } from '../ports/sourceStore';
+import type { SourceChunk, SourceChapter } from '../../domain/world/types';
 import {
+  TxtDocumentAgent,
   createAgentWorkingMemory,
   serializeWorkingMemory,
   splitSegmentBodyIntoWindows,
   updateWorkingMemoryFromEntities,
 } from '../worldBuild/txtDocumentAgent';
 
-export const BOOK_REGISTRY_VERSION = 'book-registry-1';
+export const BOOK_REGISTRY_VERSION = 'book-registry-2';
 /** Pass 0 output stays a bounded inventory (plan §4.3: "输出 ≤8K"). */
 export const REGISTRY_MAX_OUTPUT_TOKENS = 8_192;
 /** Registry thinking task (plan §4.3: GLM high / DeepSeek thinking). */
@@ -135,6 +138,7 @@ export async function buildBookRegistry(input: BuildBookRegistryInput): Promise<
     // Legacy checkpoints serialized the field as `key` (registry-1 bug): map
     // both spellings so reuse never yields entities with undefined keys.
     const entities: RegistryEntity[] = [];
+    const seen = new Set<string>();
     for (const candidate of stored.entities ?? []) {
       const key = typeof candidate.entityKey === 'string' && candidate.entityKey.trim().length > 0
         ? candidate.entityKey.trim()
@@ -142,6 +146,9 @@ export async function buildBookRegistry(input: BuildBookRegistryInput): Promise<
       const type = typeof candidate.type === 'string' ? candidate.type : null;
       const name = typeof candidate.name === 'string' ? candidate.name : null;
       if (!key || !type || !name) continue;
+      const dedupe = `${type}:${key}`;
+      if (seen.has(dedupe)) continue;
+      seen.add(dedupe);
       entities.push({
         entityKey: key,
         type: type as RegistryEntity['type'],
@@ -166,24 +173,20 @@ export async function buildBookRegistry(input: BuildBookRegistryInput): Promise<
     ? splitSegmentBodyIntoWindows(input.segmentBody, singleWindowLimit)
     : [{ ord: 0, body: input.segmentBody, segmentCount: 1, estimatedTokens: bodyTokens }];
 
-  const memory = createAgentWorkingMemory();
   let lastUsage: LlmResponse['usage'] | undefined;
-  for (const window of windows) {
-    const rollingMemory = windows.length > 1 ? serializeWorkingMemory(memory, 1_500) : '';
-    const userBody = rollingMemory
-      ? `【前序窗口已登记实体（请优先复用 key 并补充新别名，不要重复造新 key）】\n${rollingMemory}\n\n${window.body}`
-      : window.body;
+  let entities: RegistryEntity[];
+
+  if (windows.length === 1) {
+    const window = windows[0]!;
     const baseRequest: LlmRequest = {
       role: 'WorldMapper',
       system: REGISTRY_SYSTEM,
-      user: userBody,
+      user: window.body,
       maxOutputTokens: input.maxOutputTokens ?? REGISTRY_MAX_OUTPUT_TOKENS,
       jsonMode: true,
       reasoningEffort: input.reasoningEffort ?? REGISTRY_REASONING_EFFORT,
     };
-    const logicalId = windows.length > 1
-      ? `world-registry:${input.governance?.runId ?? 'direct'}:${input.worldId}:${input.contentHash}:w${window.ord + 1}`
-      : `world-registry:${input.governance?.runId ?? 'direct'}:${input.worldId}:${input.contentHash}`;
+    const logicalId = `world-registry:${input.governance?.runId ?? 'direct'}:${input.worldId}:${input.contentHash}`;
     const request = input.governance
       ? governWorldBuildRequest({
         request: baseRequest,
@@ -193,7 +196,7 @@ export async function buildBookRegistry(input: BuildBookRegistryInput): Promise<
       })
       : baseRequest;
     const response = await input.complete(request);
-    lastUsage = response.usage ?? lastUsage;
+    lastUsage = response.usage;
     const raw = parseStructuredOutput<RawRegistry>(response.text, { label: 'BookRegistrar output' }).value;
     const windowEntities: RegistryEntity[] = [];
     const seenKeys = new Set<string>();
@@ -215,14 +218,75 @@ export async function buildBookRegistry(input: BuildBookRegistryInput): Promise<
           : [],
       });
     }
-    updateWorkingMemoryFromEntities(memory, windowEntities);
+    entities = windowEntities;
+  } else {
+    // Multi-window registration runs through TxtDocumentAgent (bounded windows,
+    // rolling compacted memory, cross-window entity rules and closure coverage)
+    // with 1 request per planned window (no extra tool rounds in registry mode).
+    const fullChars: string[] = [];
+    const chapters: SourceChapter[] = [];
+    const chunks: SourceChunk[] = [];
+    let offset = 0;
+    for (const w of windows) {
+      const cpLen = Array.from(w.body).length;
+      fullChars.push(...Array.from(w.body));
+      chapters.push({
+        chapterId: `reg-ch-${w.ord}`, index: w.ord, title: `登记窗口 ${w.ord + 1}`,
+        startOffset: offset, endOffset: offset + cpLen, charCount: cpLen, contentHash: `reg-h-${w.ord}`,
+      });
+      chunks.push({
+        chunkId: `reg-chunk-${w.ord}`, chapterId: `reg-ch-${w.ord}`, chunkIndex: 0,
+        startOffset: offset, endOffset: offset + cpLen, charCount: cpLen,
+        contentHash: `reg-${w.ord}-${w.estimatedTokens}`,
+      });
+      offset += cpLen;
+    }
+    const windowStore = {
+      async getChapters() { return chapters; },
+      async getChunks() { return chunks; },
+      async readRange(_id: string, start: number, end: number) { return fullChars.slice(start, end).join(''); },
+    } as unknown as SourceStore;
+    const budget = {
+      ...DEFAULT_MODEL_BUDGET,
+      contextWindowTokens: Math.max(resolvedContext, singleWindowLimit * 4),
+      maxContentOutputTokens: input.maxOutputTokens ?? REGISTRY_MAX_OUTPUT_TOKENS,
+      reasoningReserveTokens: 0,
+      reserveTokens: 0,
+    };
+    const agentResult = await new TxtDocumentAgent().analyzeDocument({
+      sourceStore: windowStore,
+      sourceId: `registry-${input.worldId}`,
+      worldId: input.worldId,
+      complete: input.complete,
+      governance: input.governance,
+      budget,
+      windowOptions: {
+        maxWindowInputTokens: singleWindowLimit,
+        respectArtifactLimit: false,
+        promptOverheadTokens: 500,
+        workingMemoryTokens: 1_500,
+        tocHeaderTokens: 800,
+      },
+      maxToolRoundsPerWindow: 0,
+      windowSystemPrompt: REGISTRY_SYSTEM,
+      maxOutputTokensPerWindow: input.maxOutputTokens ?? REGISTRY_MAX_OUTPUT_TOKENS,
+      reasoningEffortPerWindow: input.reasoningEffort ?? REGISTRY_REASONING_EFFORT,
+      requestRole: 'WorldMapper',
+      governanceRequestKind: 'registry',
+      logicalRequestPrefix: `world-registry:${input.governance?.runId ?? 'direct'}:${input.worldId}:${input.contentHash}`,
+      maxRequests: windows.length * 2 + 4,
+    });
+    if (!agentResult.metrics.coverageComplete) {
+      throw new Error('BookRegistrar window coverage incomplete; checkpoint not marked done.');
+    }
+    lastUsage = agentResult.lastUsage;
+    entities = agentResult.entities.map(item => ({
+      entityKey: item.entityKey,
+      type: item.type,
+      name: item.name,
+      aliases: item.aliases ?? [],
+    }));
   }
-  const entities: RegistryEntity[] = [...memory.entities.values()].map(item => ({
-    entityKey: item.entityKey,
-    type: item.type,
-    name: item.name,
-    aliases: item.aliases,
-  }));
 
   // Entity seeds through the existing upsert - entityMerge logic unchanged.
   for (const entity of entities) {

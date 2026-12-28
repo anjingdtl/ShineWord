@@ -1,0 +1,893 @@
+{
+ "nodes": [
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "action_bar_root",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "content",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    226
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "harbor-home",
+   "t": "",
+   "d": "返回。票柜",
+   "b": [
+    42,
+    87,
+    219,
+    213
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    121,
+    100,
+    179
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    63,
+    135,
+    78,
+    164
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    63,
+    135,
+    78,
+    164
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "票柜",
+   "d": "",
+   "b": [
+    110,
+    121,
+    198,
+    179
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-journal",
+   "t": "",
+   "d": "手记",
+   "b": [
+    776,
+    84,
+    902,
+    216
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    813,
+    95,
+    866,
+    147
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    817,
+    101,
+    861,
+    140
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    817,
+    101,
+    861,
+    140
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "手记",
+   "d": "",
+   "b": [
+    804,
+    152,
+    874,
+    205
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "story-more",
+   "t": "",
+   "d": "更多",
+   "b": [
+    913,
+    84,
+    1039,
+    216
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    950,
+    95,
+    1002,
+    147
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    958,
+    118,
+    993,
+    123
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    958,
+    118,
+    963,
+    123
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    973,
+    118,
+    978,
+    123
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    989,
+    118,
+    994,
+    123
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "更多",
+   "d": "",
+   "b": [
+    941,
+    152,
+    1011,
+    205
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    226,
+    1080,
+    2337
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    226,
+    1080,
+    1532
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "你在担保人那栏签了名。账页翻开，两行十七号盖着同一枚章。",
+   "d": "",
+   "b": [
+    36,
+    262,
+    1044,
+    416
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "柜员已经开始收拾印章。",
+   "d": "",
+   "b": [
+    36,
+    448,
+    1044,
+    525
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "最后一个号，交给谁？",
+   "d": "",
+   "b": [
+    36,
+    556,
+    1044,
+    640
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "decision-column",
+   "t": "",
+   "d": "",
+   "b": [
+    37,
+    672,
+    1043,
+    1494
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    69,
+    704,
+    1013,
+    1204
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    69,
+    704,
+    1013,
+    1204
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "move-testify",
+   "t": "",
+   "d": "取阿苇的具名证词。只取证，不公开。交到检票口才能补票，阿苇会停工候审。那样会违背你的承诺。。已展开，点按收起，尚未执行",
+   "b": [
+    72,
+    707,
+    1010,
+    941
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    106,
+    728,
+    114,
+    920
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "取阿苇的具名证词",
+   "d": "",
+   "b": [
+    146,
+    729,
+    482,
+    792
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "最后一号",
+   "d": "",
+   "b": [
+    503,
+    728,
+    687,
+    795
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "稳拿",
+   "d": "",
+   "b": [
+    708,
+    728,
+    822,
+    795
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "誓约",
+   "d": "",
+   "b": [
+    843,
+    728,
+    957,
+    795
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "只取证，不公开。交到检票口才能补票，阿苇会停工候审。那样会违背你的承诺。",
+   "d": "",
+   "b": [
+    146,
+    804,
+    977,
+    920
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "这是最后一个号，用掉就没有了。",
+   "d": "",
+   "b": [
+    103,
+    941,
+    979,
+    1004
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "harbor-cancel",
+   "t": "",
+   "d": "收起",
+   "b": [
+    104,
+    1036,
+    335,
+    1170
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    104,
+    1036,
+    335,
+    1170
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "收起",
+   "d": "",
+   "b": [
+    182,
+    1070,
+    256,
+    1136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "harbor-confirm",
+   "t": "",
+   "d": "用最后一个号",
+   "b": [
+    367,
+    1039,
+    980,
+    1168
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    367,
+    1039,
+    980,
+    1168
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "用最后一个号",
+   "d": "",
+   "b": [
+    409,
+    1070,
+    939,
+    1136
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    69,
+    1224,
+    1013,
+    1463
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    69,
+    1224,
+    1013,
+    1463
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "move-petition",
+   "t": "",
+   "d": "请排队的人联署。占一个号。要让阿苇去印房递状，才能让全渡口的票都重查。。用最后一号。点按展开，尚未执行",
+   "b": [
+    72,
+    1227,
+    1010,
+    1461
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    101,
+    1264,
+    135,
+    1297
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "请排队的人联署",
+   "d": "",
+   "b": [
+    161,
+    1249,
+    455,
+    1312
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "最后一号",
+   "d": "",
+   "b": [
+    476,
+    1248,
+    660,
+    1315
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "稳拿",
+   "d": "",
+   "b": [
+    681,
+    1248,
+    795,
+    1315
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "占一个号。要让阿苇去印房递状，才能让全渡口的票都重查。",
+   "d": "",
+   "b": [
+    161,
+    1324,
+    976,
+    1440
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  }
+ ],
+ "texts": [
+  "返回。票柜",
+  "票柜",
+  "手记",
+  "更多",
+  "你在担保人那栏签了名。账页翻开，两行十七号盖着同一枚章。",
+  "柜员已经开始收拾印章。",
+  "最后一个号，交给谁？",
+  "取阿苇的具名证词。只取证，不公开。交到检票口才能补票，阿苇会停工候审。那样会违背你的承诺。。已展开，点按收起，尚未执行",
+  "取阿苇的具名证词",
+  "最后一号",
+  "稳拿",
+  "誓约",
+  "只取证，不公开。交到检票口才能补票，阿苇会停工候审。那样会违背你的承诺。",
+  "这是最后一个号，用掉就没有了。",
+  "收起",
+  "用最后一个号",
+  "请排队的人联署。占一个号。要让阿苇去印房递状，才能让全渡口的票都重查。。用最后一号。点按展开，尚未执行",
+  "请排队的人联署",
+  "占一个号。要让阿苇去印房递状，才能让全渡口的票都重查。"
+ ]
+}

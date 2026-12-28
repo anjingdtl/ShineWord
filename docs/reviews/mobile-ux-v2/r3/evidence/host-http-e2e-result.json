@@ -1,0 +1,41 @@
+{
+  "imported": {
+    "worldId": "world-src-a0013e040fe91186-my6lwqq7",
+    "runIds": [
+      "run-world-src-a0013e040fe91186-my6lwqq7-s1-20261228013646-8tiy",
+      "run-world-src-a0013e040fe91186-my6lwqq7-s2-20261228013646-1icw"
+    ]
+  },
+  "lastResult": {
+    "runId": "run-world-src-a0013e040fe91186-my6lwqq7-s2-20261228013646-1icw",
+    "completed": true,
+    "unitsDone": 1,
+    "unitsTotal": 1,
+    "unitsFailed": 0,
+    "lostLease": false
+  },
+  "finalRun": {
+    "status": "completed",
+    "phase": "publishing",
+    "error": null,
+    "done": 1,
+    "total": 1
+  },
+  "world": {
+    "status": "ready",
+    "pkgRev": 2
+  },
+  "factCount": 4,
+  "verifyJobs": [
+    {
+      "job_id": "job-txt-agent-verify-run-world-src-a0013e040fe91186-my6lwqq7-s1-20261228013646-8tiy",
+      "status": "done",
+      "result_json": "{\"version\":\"txt-document-agent-1\",\"totalChunks\":1,\"plannedChunkCount\":1,\"coverageComplete\":true,\"extractedChunkCount\":1,\"extractionCoverageComplete\":true,\"uncoveredChunkIds\":[],\"consolidatedEntityCount\":4,\"glossary\":\"青石巷:location，铜钥:item，林凡:character，听风术:ability\",\"verifiedFactSpans\":4,\"rejectedFactSpans\":0,\"windowsWithinBudget\":true,\"entitySeedCount\":4,\"verifiedFactCount\":4,\"verifiedAt\":\"2026-12-28T01:36:46.265Z\"}"
+    },
+    {
+      "job_id": "job-txt-agent-verify-run-world-src-a0013e040fe91186-my6lwqq7-s2-20261228013646-1icw",
+      "status": "done",
+      "result_json": "{\"version\":\"txt-document-agent-1\",\"totalChunks\":1,\"plannedChunkCount\":1,\"coverageComplete\":true,\"extractedChunkCount\":1,\"extractionCoverageComplete\":true,\"uncoveredChunkIds\":[],\"consolidatedEntityCount\":4,\"glossary\":\"青石巷:location，铜钥:item，林凡:character，听风术:ability\",\"verifiedFactSpans\":4,\"rejectedFactSpans\":0,\"windowsWithinBudget\":true,\"entitySeedCount\":4,\"verifiedFactCount\":4,\"verifiedAt\":\"2026-12-28T01:36:46.304Z\"}"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "serial": "emulator-5556",
+  "avd": "ShineQA",
+  "android": "17",
+  "sdk": "37",
+  "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988",
+  "readback": {
+    "wmSize": "Physical size: 1080x2400",
+    "wmDensity": "Physical density: 420",
+    "fontScale": "1.0",
+    "animatorDurationScale": "1.0",
+    "transitionAnimationScale": "1.0",
+    "windowAnimationScale": "1.0"
+  },
+  "themeNode": {
+    "id": "theme-skin-ink",
+    "d": "主题 中国古典 · 墨（当前）",
+    "b": [
+      87,
+      654,
+      530,
+      871
+    ]
+  },
+  "activeProfile": {
+    "name": "LocalMock",
+    "endpoint": "http://127.0.0.1:18591/v1",
+    "model": "mock-qa"
+  },
+  "originalOverride": {
+    "world-import-my10zn6t": "manga"
+  },
+  "mock": {
+    "ok": true,
+    "mode": "normal"
+  }
+}

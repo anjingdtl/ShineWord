@@ -1,0 +1,293 @@
+{
+  "base": {
+    "sha256": "5f12cafe6b4d85e109876ebb9745c19d414ab17a5c79c930b333efd72ab1ddd4",
+    "file": 110621747,
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "unpacked": 117187442,
+    "so": 85195688,
+    "soPacked": 85195688,
+    "normSo": 22151775,
+    "normCombinedCompressed": 40635668,
+    "assets": 6532916,
+    "res": 1991175,
+    "ogg": 0,
+    "stage": 0
+  },
+  "R2": {
+    "sha256": "338b24b8c97c5204ffc4063d0f29d2b856263a33ef456db83240348a7abfdd41",
+    "file": 58470383,
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "unpacked": 145492443,
+    "so": 110482712,
+    "soPacked": 30644491,
+    "normSo": 27338262,
+    "normCombinedCompressed": 48652772,
+    "assets": 7574136,
+    "res": 3636844,
+    "ogg": 0,
+    "stage": 27
+  },
+  "delta": {
+    "file": -52151364,
+    "unpacked": 28305001,
+    "so": 25287024,
+    "soPacked": -54551197,
+    "normSo": 5186487,
+    "normCombinedCompressed": 8017104,
+    "assets": 1041220,
+    "res": 1645669,
+    "ogg": 0,
+    "stage": 27
+  },
+  "art": [
+    [
+      "counter.webp",
+      [
+        780,
+        520
+      ],
+      62356,
+      95
+    ],
+    [
+      "depart.webp",
+      [
+        780,
+        520
+      ],
+      47458,
+      95
+    ],
+    [
+      "ending-alone.webp",
+      [
+        780,
+        520
+      ],
+      50346,
+      95
+    ],
+    [
+      "ending-stay.webp",
+      [
+        780,
+        520
+      ],
+      51790,
+      95
+    ],
+    [
+      "ending-two.webp",
+      [
+        780,
+        520
+      ],
+      57914,
+      95
+    ],
+    [
+      "errand.webp",
+      [
+        780,
+        520
+      ],
+      71412,
+      95
+    ],
+    [
+      "fantasy-danger.webp",
+      [
+        780,
+        520
+      ],
+      65916,
+      85
+    ],
+    [
+      "fantasy-dawn.webp",
+      [
+        780,
+        520
+      ],
+      73520,
+      85
+    ],
+    [
+      "fantasy-market.webp",
+      [
+        720,
+        480
+      ],
+      80830,
+      85
+    ],
+    [
+      "fantasy-night.webp",
+      [
+        780,
+        520
+      ],
+      83944,
+      85
+    ],
+    [
+      "ink-danger.webp",
+      [
+        780,
+        520
+      ],
+      77264,
+      85
+    ],
+    [
+      "ink-dawn.webp",
+      [
+        780,
+        520
+      ],
+      63418,
+      85
+    ],
+    [
+      "ink-market.webp",
+      [
+        720,
+        480
+      ],
+      75592,
+      85
+    ],
+    [
+      "ink-night.webp",
+      [
+        780,
+        520
+      ],
+      63818,
+      85
+    ],
+    [
+      "manga-danger.webp",
+      [
+        660,
+        440
+      ],
+      82432,
+      85
+    ],
+    [
+      "manga-dawn.webp",
+      [
+        600,
+        400
+      ],
+      81066,
+      85
+    ],
+    [
+      "manga-market.webp",
+      [
+        600,
+        400
+      ],
+      77784,
+      85
+    ],
+    [
+      "manga-night.webp",
+      [
+        660,
+        440
+      ],
+      82874,
+      85
+    ],
+    [
+      "portrait-awei.webp",
+      [
+        256,
+        256
+      ],
+      15454,
+      28
+    ],
+    [
+      "portrait-clerk.webp",
+      [
+        256,
+        256
+      ],
+      17288,
+      28
+    ],
+    [
+      "portrait-hero.webp",
+      [
+        256,
+        256
+      ],
+      16694,
+      28
+    ],
+    [
+      "portrait-xiaoman.webp",
+      [
+        256,
+        256
+      ],
+      16166,
+      28
+    ],
+    [
+      "scifi-danger.webp",
+      [
+        780,
+        520
+      ],
+      56220,
+      85
+    ],
+    [
+      "scifi-dawn.webp",
+      [
+        780,
+        520
+      ],
+      70848,
+      85
+    ],
+    [
+      "scifi-market.webp",
+      [
+        780,
+        520
+      ],
+      80832,
+      85
+    ],
+    [
+      "scifi-night.webp",
+      [
+        780,
+        520
+      ],
+      67116,
+      85
+    ],
+    [
+      "ticket.webp",
+      [
+        780,
+        520
+      ],
+      54290,
+      95
+    ]
+  ]
+}

@@ -536,7 +536,11 @@ test('U07 the first screen gives the picture up on short windows and enlarged te
     heights[`${height}/${fontScale}`] = h.render().find(node => node.props.testID === 'story-art').props.height;
   }
   dims = { width: 360, height: 720, fontScale: 1 };
-  assert.deepEqual(heights, { '720/1': 151, '640/1': 118, '720/1.3': 144, '720/2': 68 });
+  // §3.1 authoritative normal stage ranges (replaces R2's implementation-locked 0.21xH cap).
+  assert.ok(heights['720/1'] >= 188 && heights['720/1'] <= 205, `720/1 stage ${heights['720/1']}`);
+  assert.ok(heights['640/1'] >= 140 && heights['640/1'] <= 156, `640/1 stage ${heights['640/1']}`);
+  assert.ok(heights['720/1.3'] >= 132 && heights['720/1.3'] <= 150, `720/1.3 stage ${heights['720/1.3']}`);
+  assert.equal(heights['720/2'], 68);
 });
 
 test('U07 an opened risk scrolls its own confirm button into reach without slicing the header', async () => {

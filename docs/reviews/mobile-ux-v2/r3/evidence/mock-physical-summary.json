@@ -1,0 +1,309 @@
+{
+  "endpoint": "127.0.0.1:18591",
+  "source": "test-logs/v2-r3/mock-requests-18591.jsonl",
+  "sourceSha256": "d968c7636705685fa637aaaa86a534ecb71ebb63f37d8c16609d4c2a51b229c0",
+  "scope": "本会话全部尝试，含脚本复跑。各路径按自身前后差值计数。",
+  "total": 46,
+  "model": [
+    "mock-qa"
+  ],
+  "sequence": [
+    {
+      "n": 1,
+      "role": "planner",
+      "status": 200,
+      "at": 1798427960368
+    },
+    {
+      "n": 2,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798427968465
+    },
+    {
+      "n": 3,
+      "role": "planner",
+      "status": 200,
+      "at": 1798428013225
+    },
+    {
+      "n": 4,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798428019071
+    },
+    {
+      "n": 5,
+      "role": "planner",
+      "status": 200,
+      "at": 1798428052108
+    },
+    {
+      "n": 6,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798428061194
+    },
+    {
+      "n": 7,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798428348571
+    },
+    {
+      "n": 8,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798434132811
+    },
+    {
+      "n": 9,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798434157437
+    },
+    {
+      "n": 10,
+      "role": "planner",
+      "status": 200,
+      "at": 1798434244905
+    },
+    {
+      "n": 11,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798434248251
+    },
+    {
+      "n": 12,
+      "role": "planner",
+      "status": 200,
+      "at": 1798434325878
+    },
+    {
+      "n": 13,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798434330441
+    },
+    {
+      "n": 14,
+      "role": "planner",
+      "status": 200,
+      "at": 1798434399428
+    },
+    {
+      "n": 15,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798434402632
+    },
+    {
+      "n": 16,
+      "role": "summarizer",
+      "status": 200,
+      "at": 1798434416459
+    },
+    {
+      "n": 17,
+      "role": "summarizer",
+      "status": 200,
+      "at": 1798434419034
+    },
+    {
+      "n": 18,
+      "role": "summarizer",
+      "status": 200,
+      "at": 1798434492090
+    },
+    {
+      "n": 19,
+      "role": "planner",
+      "status": 200,
+      "at": 1798434514416
+    },
+    {
+      "n": 20,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798434518606
+    },
+    {
+      "n": 21,
+      "role": "planner",
+      "status": 200,
+      "at": 1798434606219
+    },
+    {
+      "n": 22,
+      "role": "narrator",
+      "status": "drop",
+      "at": 1798434609642
+    },
+    {
+      "n": 23,
+      "role": "narrator",
+      "status": "drop",
+      "at": 1798434610834
+    },
+    {
+      "n": 24,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798435076649
+    },
+    {
+      "n": 25,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798435234499
+    },
+    {
+      "n": 26,
+      "role": "campaign_plan",
+      "status": 200,
+      "at": 1798435412826
+    },
+    {
+      "n": 27,
+      "role": "campaign_plan",
+      "status": 200,
+      "at": 1798435417909
+    },
+    {
+      "n": 28,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798435437517
+    },
+    {
+      "n": 29,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798435510352
+    },
+    {
+      "n": 30,
+      "role": "summarizer",
+      "status": 200,
+      "at": 1798435532657
+    },
+    {
+      "n": 31,
+      "role": "summarizer",
+      "status": 200,
+      "at": 1798435534955
+    },
+    {
+      "n": 32,
+      "role": "extractor",
+      "status": 200,
+      "at": 1798435745453
+    },
+    {
+      "n": 33,
+      "role": "extractor",
+      "status": 200,
+      "at": 1798436582565
+    },
+    {
+      "n": 34,
+      "role": "summarizer",
+      "status": 200,
+      "at": 1798436599697
+    },
+    {
+      "n": 35,
+      "role": "campaign_plan",
+      "status": 200,
+      "at": 1798436639837
+    },
+    {
+      "n": 36,
+      "role": "campaign_plan",
+      "status": 200,
+      "at": 1798436655167
+    },
+    {
+      "n": 37,
+      "role": "planner",
+      "status": 200,
+      "at": 1798436670852
+    },
+    {
+      "n": 38,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798436675734
+    },
+    {
+      "n": 39,
+      "role": "extractor",
+      "status": 200,
+      "at": 1798436805770
+    },
+    {
+      "n": 40,
+      "role": "summarizer",
+      "status": 200,
+      "at": 1798436820772
+    },
+    {
+      "n": 41,
+      "role": "campaign_plan",
+      "status": 200,
+      "at": 1798436864607
+    },
+    {
+      "n": 42,
+      "role": "campaign_plan",
+      "status": 200,
+      "at": 1798436875139
+    },
+    {
+      "n": 43,
+      "role": "planner",
+      "status": 200,
+      "at": 1798436889200
+    },
+    {
+      "n": 44,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798436894943
+    },
+    {
+      "n": 45,
+      "role": "planner",
+      "status": 200,
+      "at": 1798436947478
+    },
+    {
+      "n": 46,
+      "role": "narrator",
+      "status": 200,
+      "at": 1798436952840
+    }
+  ],
+  "byRole": {
+    "planner": 11,
+    "narrator": 19,
+    "summarizer": 7,
+    "campaign_plan": 6,
+    "extractor": 3
+  },
+  "non200": [
+    {
+      "n": 22,
+      "at": 1798434609642,
+      "role": "narrator",
+      "status": "drop"
+    },
+    {
+      "n": 23,
+      "at": 1798434610834,
+      "role": "narrator",
+      "status": "drop"
+    }
+  ]
+}

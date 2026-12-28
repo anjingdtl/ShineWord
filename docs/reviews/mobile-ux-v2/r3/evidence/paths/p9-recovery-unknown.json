@@ -1,0 +1,47 @@
+{
+  "pass": false,
+  "steps": [
+    {
+      "name": "进入用于恢复测试的联网非战斗游玩页",
+      "ok": true,
+      "detail": "branch=camp-my18ovpf-main texts=['返回。Phase 9.5 synthetic QA world', 'Phase 9.5 synthetic QA world', 'LuXing · 丑时一刻', '手记', '更多', 'LuXing', '状态，查看目标与状态', '状态']"
+    },
+    {
+      "name": "第一回合落骰并完整提交（RollRecord 先持久化，行数随新回合增加）",
+      "ok": true,
+      "detail": "committedTurns=9->10 rollRecords=7->8 rollTurnIds=[('turn-0007', 0, '[6,4,5]', 6, 'success'), ('turn-0008', 0, '[2,1,4]', 4, 'success'), ('turn-0009', 0, '[6,4,3]', 6, 'success')]"
+    },
+    {
+      "name": "强杀重启后回到同一分支且已落库骰点/回合保持不变、不重掷、不触发新叙事请求",
+      "ok": true,
+      "detail": "turns 10->10 rollIdsEqual=True coldNarratorDelta=0"
+    },
+    {
+      "name": "Narrator 发送后断连：本地已落库原骰点（RollRecord +1）且 narrator 物理请求只发出 1 次未自动重发",
+      "ok": false,
+      "detail": "mockNarratorDelta=2 rollRecords 8->9 ledgerStatuses=[('outcome_unknown', 'network_unknown', 1), ('succeeded', None, 21)]"
+    },
+    {
+      "name": "未知计费结果在应用内观察 10s 期间零自动重放请求（mock 物理请求数不变）",
+      "ok": false,
+      "detail": "naTotalDelta=2"
+    },
+    {
+      "name": "强杀重启后展示直白计费未知恢复提示与逐项授权勾选，且冷启动/续玩后 8s 内零自动重发",
+      "ok": true,
+      "detail": "banner=True approveBtns=1 autoNarratorDelta=0"
+    },
+    {
+      "name": "未勾选授权时恢复按钮保持禁用且点按不派发任何重发请求",
+      "ok": true,
+      "detail": "disabledBefore=True disabledAfterTap=False narratorDelta=0"
+    },
+    {
+      "name": "人工授权后仅补发 1 次叙事请求、恢复原回合提交完成且复用原骰点绝不重掷",
+      "ok": false,
+      "detail": "recBtn enabled state=False"
+    }
+  ],
+  "branchId": "camp-my18ovpf-main",
+  "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988"
+}

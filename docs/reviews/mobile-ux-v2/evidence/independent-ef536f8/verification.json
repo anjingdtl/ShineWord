@@ -1,0 +1,142 @@
+{
+  "source": "ef536f887a969f4cc65c4dbe8691e8980f03be80",
+  "apk": "338b24b8c97c5204ffc4063d0f29d2b856263a33ef456db83240348a7abfdd41",
+  "device": "ShineQA / emulator-5556 / API 37",
+  "gates": {
+    "core": [
+      "ink min text 4.604 button 4.769",
+      "fantasy min text 6.899 button 8.561",
+      "manga min text 4.574 button 5.657",
+      "scifi min text 5.505 button 12.715",
+      "ℹ tests 1540",
+      "ℹ suites 0",
+      "ℹ pass 1540",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 69300.6029"
+    ],
+    "targeted": [
+      "ink min text 4.604 button 4.769",
+      "fantasy min text 6.899 button 8.561",
+      "manga min text 4.574 button 5.657",
+      "scifi min text 5.505 button 12.715",
+      "ℹ tests 54",
+      "ℹ suites 0",
+      "ℹ pass 54",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 3580.8654"
+    ],
+    "build-txt": [
+      "ℹ tests 36",
+      "ℹ suites 0",
+      "ℹ pass 36",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 938.6101"
+    ],
+    "version": [
+      "[verify:version] OK version=1.3.1 versionCode=1030100 (build 0)"
+    ],
+    "mobile-types": [
+      "> tsc --noEmit -p tsconfig.json"
+    ],
+    "build": [
+      "> Task :app:createBundleDebugJsAndAssets UP-TO-DATE",
+      "BUILD SUCCESSFUL in 21s"
+    ],
+    "signature": [
+      "Verified using v2 scheme (APK Signature Scheme v2): true",
+      "Number of signers: 1"
+    ]
+  },
+  "trace": [
+    {
+      "role": "clerk",
+      "count": 345,
+      "reached": [
+        1,
+        2,
+        12,
+        40,
+        80,
+        210
+      ],
+      "endings": {
+        "private": 10,
+        "public": 40,
+        "give": 80,
+        "alone": 80
+      },
+      "terminal": 210,
+      "undiced": 68,
+      "calls": 344,
+      "forks": 209,
+      "rolls": 36,
+      "choices": {
+        "prefixes": 135,
+        "byConsequentialCount": {
+          "5": 210
+        }
+      },
+      "routeHash": "c09c9b9058b0f628710a6507afacdc90992b811af30146822e80a9df1710c507"
+    },
+    {
+      "role": "pilot",
+      "count": 412,
+      "reached": [
+        1,
+        2,
+        12,
+        50,
+        100,
+        247
+      ],
+      "endings": {
+        "private": 7,
+        "public": 40,
+        "give": 100,
+        "alone": 100
+      },
+      "terminal": 247,
+      "undiced": 64,
+      "calls": 411,
+      "forks": 246,
+      "rolls": 48,
+      "choices": {
+        "prefixes": 165,
+        "byConsequentialCount": {
+          "5": 247
+        }
+      },
+      "routeHash": "2b9dc466c30fa823a895ac1dd8de53ca3b6ef2fd9c46a1e1a0abfa30d3c2ff8a"
+    },
+    {
+      "PASS": true,
+      "undecided": 180,
+      "terminal": 457,
+      "undiced": 132,
+      "totals": {
+        "private": 17,
+        "public": 80,
+        "give": 180,
+        "alone": 180
+      }
+    }
+  ],
+  "frameSample": [
+    "Total frames rendered: 126",
+    "Janky frames: 14 (11.11%)",
+    "Janky frames (legacy): 123 (97.62%)",
+    "50th percentile: 32ms",
+    "90th percentile: 46ms",
+    "95th percentile: 48ms",
+    "99th percentile: 200ms"
+  ]
+}

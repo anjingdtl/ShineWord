@@ -182,6 +182,8 @@ export interface LlmProviderCapabilities {
    * (budget kernel, profileModelBudget) fail closed when it is missing.
    */
   contextWindow?: number;
+  /** Provenance of `contextWindow` (user/preset declaration, verified probe, or model-family fallback). */
+  contextWindowSource?: 'declared' | 'probed' | 'fallback';
   /** Unknown until user/provider evidence supplies a positive integer. */
   maxOutputTokens?: number;
   /** Probe-determined prefix-cache support (resident-mode gate, probe v2). */

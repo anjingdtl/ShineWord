@@ -1,0 +1,85 @@
+{
+  "pass": true,
+  "steps": [
+    {
+      "name": "联网合成世界冒险页打开",
+      "ok": true,
+      "detail": "branch=camp-my18ovpf-main sv=1 texts=['返回。Phase 9.5 synthetic QA world', 'Phase 9.5 synthetic QA world', 'LuXing · 子时五刻', '手记', '更多', '状态，查看目标与状态', '状态', '查看行囊 ']"
+    },
+    {
+      "name": "连续完成至少2个联网回合（本地 Mock planner+narrator 正常服务且 state_version 推进）",
+      "ok": true,
+      "detail": "turnsVerified=3/3 v0=1 vNow=4 plannerCalls=3 narratorCalls=3"
+    },
+    {
+      "name": "向上翻阅长篇历史时底部操作台折叠为「回到当前抉择」浮条且不抢滚动位置",
+      "ok": true,
+      "detail": "fold=True"
+    },
+    {
+      "name": "点「回到当前抉择」恢复底部操作台",
+      "ok": true,
+      "detail": "dock=True"
+    },
+    {
+      "name": "联网手记「回看」页签显示因果节点与真实骰点徽章，浏览不提交",
+      "ok": true,
+      "detail": "forkVersions=[2, 3] diceBadges=1 sampleBadge=['◆ 3 点'] verUnchanged=True"
+    },
+    {
+      "name": "从历史节点另开分支：创建新分支并完整保留原分支回合与已落库骰点",
+      "ok": true,
+      "detail": "targetStateVersion=1 oldBranch=camp-my18ovpf-main turns=5->5 rolls=3->3 new=('camp-my18ovpf-bmy6po4hp', 1, 'camp-my18ovpf-main')"
+    },
+    {
+      "name": "切换进入新分支界面且分支界面可用",
+      "ok": true,
+      "detail": [
+        "返回。故事",
+        "故事",
+        "手记",
+        "更多",
+        "状态，查看目标与状态",
+        "状态",
+        "查看行囊 ",
+        "行囊",
+        "战役主线",
+        "展开"
+      ]
+    }
+  ],
+  "branchId": "camp-my18ovpf-main",
+  "turnMetrics": [
+    {
+      "turn": 1,
+      "settledWithSvAdvance": true,
+      "plannerDelta": 1,
+      "narratorDelta": 1,
+      "sv": [
+        1,
+        2
+      ]
+    },
+    {
+      "turn": 2,
+      "settledWithSvAdvance": true,
+      "plannerDelta": 1,
+      "narratorDelta": 1,
+      "sv": [
+        2,
+        3
+      ]
+    },
+    {
+      "turn": 3,
+      "settledWithSvAdvance": true,
+      "plannerDelta": 1,
+      "narratorDelta": 1,
+      "sv": [
+        3,
+        4
+      ]
+    }
+  ],
+  "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988"
+}

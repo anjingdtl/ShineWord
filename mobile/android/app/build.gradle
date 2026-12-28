@@ -8,6 +8,10 @@ project.ext.REACT_NATIVE_NODE_MODULES_DIR = file("../../node_modules/react-nativ
 // The distributable debug APK must boot without Metro. Ordinary run-android
 // keeps dev-server support; apk:debug explicitly selects the bundled mode.
 def standaloneDebug = project.findProperty("shinewordStandaloneDebug") == "true"
+def shineV2UiMode = (project.findProperty("shineV2Ui") ?: System.getenv("SHINE_V2_UI") ?: "v2").toString()
+if (!['v2', 'classic'].contains(shineV2UiMode)) {
+    throw new GradleException("Invalid shineV2Ui mode '${shineV2UiMode}' (expected v2 or classic)")
+}
 
 react {
     debuggableVariants = standaloneDebug ? [] : ["debug"]
@@ -64,9 +68,10 @@ android {
         applicationId "com.shineword.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1030100
-        versionName "1.3.1"
+        versionCode 1040000
+        versionName "1.4.0"
         buildConfigField "boolean", "STANDALONE_DEBUG", standaloneDebug.toString()
+        buildConfigField "String", "SHINE_V2_UI_MODE", "\"${shineV2UiMode}\""
 
         ndk {
             abiFilters "arm64-v8a", "x86_64"

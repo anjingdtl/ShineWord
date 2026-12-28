@@ -1,0 +1,202 @@
+[
+  {
+    "name": "preview -> observe requires separate confirmation",
+    "status": "FAIL",
+    "actual": {
+      "controllerCalls": [
+        [
+          "submit",
+          "观察周围环境"
+        ]
+      ],
+      "guidanceStillExpanded": true,
+      "matchedByFreeformConfirmation": false
+    }
+  },
+  {
+    "name": "preview -> enter-scene-conflict requires separate confirmation",
+    "status": "FAIL",
+    "actual": {
+      "controllerCalls": [
+        [
+          "beginSceneEncounter",
+          "demo-zone"
+        ]
+      ],
+      "guidanceStillExpanded": true
+    }
+  },
+  {
+    "name": "ink TextField normal outline on raised surface",
+    "status": "FAIL",
+    "actual": {
+      "borderColor": "#3A3226",
+      "backgroundColor": "#2A241B",
+      "ratios": {
+        "fill": 1.218,
+        "raised": 1.386,
+        "base": 1.506
+      }
+    }
+  },
+  {
+    "name": "ink TextField focused outline on raised surface",
+    "status": "PASS",
+    "actual": {
+      "borderColor": "#C8442F",
+      "backgroundColor": "#2A241B",
+      "ratios": {
+        "fill": 3.164,
+        "raised": 3.601,
+        "base": 3.912
+      }
+    }
+  },
+  {
+    "name": "fantasy TextField normal outline on raised surface",
+    "status": "FAIL",
+    "actual": {
+      "borderColor": "#263A4D",
+      "backgroundColor": "#1A2438",
+      "ratios": {
+        "fill": 1.326,
+        "raised": 1.517,
+        "base": 1.646
+      }
+    }
+  },
+  {
+    "name": "fantasy TextField focused outline on raised surface",
+    "status": "PASS",
+    "actual": {
+      "borderColor": "#D9A441",
+      "backgroundColor": "#1A2438",
+      "ratios": {
+        "fill": 6.899,
+        "raised": 7.89,
+        "base": 8.561
+      }
+    }
+  },
+  {
+    "name": "manga TextField normal outline on raised surface",
+    "status": "PASS",
+    "actual": {
+      "borderColor": "#000000",
+      "backgroundColor": "#FFFDF5",
+      "ratios": {
+        "fill": 20.621,
+        "raised": 21,
+        "base": 1.168
+      }
+    }
+  },
+  {
+    "name": "manga TextField focused outline on raised surface",
+    "status": "PASS",
+    "actual": {
+      "borderColor": "#FF4757",
+      "backgroundColor": "#FFFDF5",
+      "ratios": {
+        "fill": 3.278,
+        "raised": 3.338,
+        "base": 5.388
+      }
+    }
+  },
+  {
+    "name": "scifi TextField normal outline on raised surface",
+    "status": "FAIL",
+    "actual": {
+      "borderColor": "rgba(53,224,255,0.22)",
+      "backgroundColor": "#111A2B",
+      "ratios": {
+        "fill": 1.701,
+        "raised": 1.859,
+        "base": 1.969
+      }
+    }
+  },
+  {
+    "name": "scifi TextField focused outline on raised surface",
+    "status": "PASS",
+    "actual": {
+      "borderColor": "#35E0FF",
+      "backgroundColor": "#111A2B",
+      "ratios": {
+        "fill": 10.989,
+        "raised": 12.007,
+        "base": 12.715
+      }
+    }
+  },
+  {
+    "name": "missing context is marked fallback",
+    "status": "FAIL",
+    "actual": {
+      "defaulted": true,
+      "context": 1048576,
+      "source": "declared"
+    }
+  },
+  {
+    "name": "window budget includes segment header",
+    "status": "FAIL",
+    "actual": {
+      "budget": 1024,
+      "estimated": [
+        1033
+      ]
+    }
+  },
+  {
+    "name": "R1 registry preserves distinct people sharing a title",
+    "status": "PASS",
+    "actual": {
+      "stored": [
+        "陈青",
+        "周白"
+      ],
+      "seeds": [
+        {
+          "entityKey": "陈青",
+          "type": "character",
+          "name": "陈青",
+          "aliases": [
+            "掌柜"
+          ]
+        },
+        {
+          "entityKey": "周白",
+          "type": "character",
+          "name": "周白",
+          "aliases": [
+            "掌柜"
+          ]
+        }
+      ],
+      "status": "done"
+    }
+  },
+  {
+    "name": "current registry preserves distinct people sharing a title",
+    "status": "FAIL",
+    "actual": {
+      "stored": [
+        "陈青"
+      ],
+      "seeds": [
+        {
+          "entityKey": "陈青",
+          "type": "character",
+          "name": "陈青",
+          "aliases": [
+            "掌柜",
+            "周白"
+          ]
+        }
+      ],
+      "status": "done"
+    }
+  }
+]

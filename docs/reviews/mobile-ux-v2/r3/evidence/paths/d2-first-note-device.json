@@ -1,0 +1,21 @@
+{
+  "pass": true,
+  "steps": [
+    {
+      "name": "仅删除单键 riskGuideSeen 标记（其余设置/存档键行数原样保留）",
+      "ok": true,
+      "detail": "beforeVal=('1',) afterOnDevice=None rows 12->11 jm=delete tarMembers=['AsyncStorage', 'AsyncStorage-wal', 'AsyncStorage-shm']"
+    },
+    {
+      "name": "第 1 次展开风险预览显示一次通用安心提示，且具体代价/概率完整",
+      "ok": true,
+      "detail": "guideShown=True concreteCostShown=True confirmVisible=True"
+    },
+    {
+      "name": "收起后第 2 次展开同一预览不再重复通用安心提示，具体代价仍在",
+      "ok": true,
+      "detail": "guideShown2=False concreteCostShown2=True confirmVisible2=True"
+    }
+  ],
+  "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988"
+}

@@ -52,7 +52,7 @@ export function TimelineReview({
             <Text accessibilityRole="header" style={[typeStyle(t, t.type.choice), { color: t.accentOnBase }]}>
               {entry.label ?? '第 ' + entry.version + ' 次决定'}
             </Text>
-            {entry.dice ? <Text style={{ color: t.accentOnBase }}>◆ {entry.dice.highest} 点</Text> : null}
+            {entry.dice ? <Text style={[typeStyle(t, t.type.note), { color: t.accentOnBase }]}>◆ {entry.dice.highest} 点</Text> : null}
             {forks ? (
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <GitBranch color={t.accentOnBase} size={20} />

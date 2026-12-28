@@ -1,0 +1,168 @@
+{
+  "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988",
+  "count": 32,
+  "totalBytes": 132869,
+  "limitBytes": 250000,
+  "files": [
+    {
+      "file": "res/raw/cue_fantasy_charge_tick.ogg",
+      "bytes": 3707,
+      "sha256": "92031ae319f9038431537c2f64171171c4d10e586d181e0a568631f10a7d3eb2"
+    },
+    {
+      "file": "res/raw/cue_fantasy_crit.ogg",
+      "bytes": 4502,
+      "sha256": "080247556a289aa3c3d59c6e2023b236eac9357e155a3ecdd1c39d6938e2400f"
+    },
+    {
+      "file": "res/raw/cue_fantasy_fail.ogg",
+      "bytes": 4619,
+      "sha256": "36b9522595eba5096574f93154b6c138775a0cc5630eead827109abadffa9786"
+    },
+    {
+      "file": "res/raw/cue_fantasy_gain.ogg",
+      "bytes": 4124,
+      "sha256": "29d9145156fc5f124ecba73c333a3e00616457063d49c8fa76b56d8803251d47"
+    },
+    {
+      "file": "res/raw/cue_fantasy_hit.ogg",
+      "bytes": 4160,
+      "sha256": "b0b06c00a87fb6d2c551f2aaff5b13a44f63a8004e918889fe3c080a82bc1f4b"
+    },
+    {
+      "file": "res/raw/cue_fantasy_roll_tick.ogg",
+      "bytes": 4019,
+      "sha256": "de0eabb97b03f06c95e52380bd10935221e759b1614b5af2f20da6c6ea0957bd"
+    },
+    {
+      "file": "res/raw/cue_fantasy_success.ogg",
+      "bytes": 4244,
+      "sha256": "b8979f574b810fad5f8280f666f1c9bae513db26fda20aed8a4548abdba49727"
+    },
+    {
+      "file": "res/raw/cue_fantasy_tap.ogg",
+      "bytes": 3886,
+      "sha256": "5c30d740d3fd03e3bbe126ef2b5b67037ffa2b701f42a3a43c5159e44a721801"
+    },
+    {
+      "file": "res/raw/cue_ink_charge_tick.ogg",
+      "bytes": 3717,
+      "sha256": "3827340d5cfdeaa52e70f1b96f6f2be8785cd5fa817fa1cc844aeb6151ddb012"
+    },
+    {
+      "file": "res/raw/cue_ink_crit.ogg",
+      "bytes": 4466,
+      "sha256": "99cebc5cfe70709bd978fd1acf7f1c9a98654a34ac472b54dd5d966568b58faa"
+    },
+    {
+      "file": "res/raw/cue_ink_fail.ogg",
+      "bytes": 4608,
+      "sha256": "90fbb019e498b3f3fe2408a544a7ca64ea36a96d4aeaadb703cf1b8e4b8e5887"
+    },
+    {
+      "file": "res/raw/cue_ink_gain.ogg",
+      "bytes": 4110,
+      "sha256": "875ab4377cb7c10506320318eb7dc58132462f100fec35bd59f3beb7c6be2cdd"
+    },
+    {
+      "file": "res/raw/cue_ink_hit.ogg",
+      "bytes": 4152,
+      "sha256": "67864108cea78ae14e7e4c37e9fe7f354f265deed4f34232f4adf0e823ca800e"
+    },
+    {
+      "file": "res/raw/cue_ink_roll_tick.ogg",
+      "bytes": 4014,
+      "sha256": "716f893b15b8ff57fbbe7499b7f28b6768c7d96b9390d2bdcc6d3adeae95b75e"
+    },
+    {
+      "file": "res/raw/cue_ink_success.ogg",
+      "bytes": 4258,
+      "sha256": "3a804cbeb1d50193ca0c1bb254a974fb69714a780584a5489e8a3ea1d024f433"
+    },
+    {
+      "file": "res/raw/cue_ink_tap.ogg",
+      "bytes": 3903,
+      "sha256": "83e969891bd7b8e14fca81ed3ddb2639259cceaf74fae3677005102468a0555e"
+    },
+    {
+      "file": "res/raw/cue_manga_charge_tick.ogg",
+      "bytes": 3710,
+      "sha256": "c992c493bf392cb641d7cc39c75ac25d6cec53fe2960134746788549861ef3b7"
+    },
+    {
+      "file": "res/raw/cue_manga_crit.ogg",
+      "bytes": 4440,
+      "sha256": "2fe7e783671f709de9b103edbb7053827b70814cd03b11d8379fe571a822c434"
+    },
+    {
+      "file": "res/raw/cue_manga_fail.ogg",
+      "bytes": 4589,
+      "sha256": "bbd3544f4ebd78277e4b733ef000a415b8e745d9c0e70b79d2ced364b3ae2a3c"
+    },
+    {
+      "file": "res/raw/cue_manga_gain.ogg",
+      "bytes": 4125,
+      "sha256": "f8dd0da17dab4358fb46adb5151fbb14c2374881c1a242ffa714eb14db94fdf2"
+    },
+    {
+      "file": "res/raw/cue_manga_hit.ogg",
+      "bytes": 4154,
+      "sha256": "d2c342eec46e5ebbf15e1939d4e55b599f1124d602acf489754d12696cccf78f"
+    },
+    {
+      "file": "res/raw/cue_manga_roll_tick.ogg",
+      "bytes": 4113,
+      "sha256": "e08431191187bb479d27381fa05469b91154367829e8014a659cd432a36ae48a"
+    },
+    {
+      "file": "res/raw/cue_manga_success.ogg",
+      "bytes": 4194,
+      "sha256": "9877198bc338e42fe4a4070d3ab61a2dff1160298e3ff5ddc37413ff66fb2be6"
+    },
+    {
+      "file": "res/raw/cue_manga_tap.ogg",
+      "bytes": 3887,
+      "sha256": "706dff14def2a11226f6c8cebbd379b7a1a40659786d2c89045f418ce667953a"
+    },
+    {
+      "file": "res/raw/cue_scifi_charge_tick.ogg",
+      "bytes": 3714,
+      "sha256": "850abc6aaceb2e1f3af7e2b180ccacd98474564d0b824027d82e0a728765f9c4"
+    },
+    {
+      "file": "res/raw/cue_scifi_crit.ogg",
+      "bytes": 4483,
+      "sha256": "40b8a613b4dad2ac6af8901435bd5db3b50e80a502ed735b8b0b4562c30b6f88"
+    },
+    {
+      "file": "res/raw/cue_scifi_fail.ogg",
+      "bytes": 4614,
+      "sha256": "bcf06065e9d47f6050c66077b76aedc94de067f3ce384f6b8714f53fd2f6a04c"
+    },
+    {
+      "file": "res/raw/cue_scifi_gain.ogg",
+      "bytes": 4092,
+      "sha256": "4f78964cb566e40a2e35ad6552cac68e4d74d9574353dfb7be4ab1a0f583f784"
+    },
+    {
+      "file": "res/raw/cue_scifi_hit.ogg",
+      "bytes": 4169,
+      "sha256": "84907d148281fcce89727005b4acf792351142aa3622f21747cfedfff840ae1b"
+    },
+    {
+      "file": "res/raw/cue_scifi_roll_tick.ogg",
+      "bytes": 4027,
+      "sha256": "27cdef8ad14c06a63e581f83e1d2c145cb357ea6ee84c4df46f3392501fa3a02"
+    },
+    {
+      "file": "res/raw/cue_scifi_success.ogg",
+      "bytes": 4177,
+      "sha256": "b688fb3f616984ffb42b683b8892a4298ef00d0cde0dec935709ccca8cf20c34"
+    },
+    {
+      "file": "res/raw/cue_scifi_tap.ogg",
+      "bytes": 3892,
+      "sha256": "9183343398063ea76709de142332faac519d28642e7bd8f979783617fb3407d3"
+    }
+  ]
+}

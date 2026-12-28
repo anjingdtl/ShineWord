@@ -146,7 +146,9 @@ export function freezeRunConfig(
     tpm: profile.tpm,
     rpm: profile.rpm,
     bodyTargetRatio: options.bodyTargetRatio ?? 0.30,
-    contextWindowSource: options.contextWindowSource ?? 'declared',
+    contextWindowSource: options.contextWindowSource
+      ?? profile.capabilities.contextWindowSource
+      ?? (resolvedCaps.contextWindowDefaulted ? 'fallback' : 'declared'),
     profileId: profile.id,
     profileName: profile.name,
     ...(options.openingPolicyVersion ? { openingPolicyVersion: options.openingPolicyVersion } : {}),
@@ -243,6 +245,7 @@ export function providerProfileFromFrozen(config: FrozenRunConfig): ApiProfile {
       supportsStreaming: config.supportsStreaming === true,
       reportsUsage: true,
       contextWindow: config.contextWindowTokens,
+      contextWindowSource: config.contextWindowSource,
       maxOutputTokens: config.maxOutputTokens,
       supportsPromptCache: config.supportsPromptCache,
     },

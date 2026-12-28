@@ -2,7 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {DynamicStage} from '../features/story/DynamicStage';
 import {Echo,StoryTheater} from '../features/story/StoryTheater';
 import {ThumbActionDock} from '../features/story/ThumbActionDock';
+import * as spaceBudgetLib from '../features/story/spaceBudget';
+import * as v2ModeLib from '../v2UiMode';
 import {DiceResult} from '../features/story/DiceResult';
+import {ChoiceRow, InlinePreview} from '../features/story/ChoiceList';
+import type { OnlineItemBringBack } from '../../../../src/application/campaign/onlineItemIdeas';
 import {usePerformance} from '../features/harbor/QuayResponse';
 import {EncounterHud} from '../features/play/encounter/EncounterHud';
 import {CombatActions} from '../features/play/encounter/CombatActions';
@@ -17,7 +21,7 @@ import {BackHandler} from 'react-native';
  * conflict is running that list switches to the conflict's own legal moves.
  */
 import React, { useEffect, useState } from 'react';
-import { Keyboard, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -44,7 +48,7 @@ import type { RootStackParamList } from '../navigation/types';
 import { canSubmitCampaignAction } from '../../../../src/application/campaign/actionAvailability';
 import type { ActionChoice } from '../features/play/types';
 
-type InfoTab = 'character' | 'party' | 'quests' | 'items' | 'knowledge';
+type InfoTab = 'character' | 'party' | 'quests' | 'items' | 'knowledge' | 'review';
 
 export function PlayScreen(): React.JSX.Element {
   const { themeIdForWorld } = useTheme();
@@ -76,12 +80,19 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
   const [reviewing,setReviewing]=useState(false);
   const [jump,setJump]=useState(0);
   const [preview,setPreview]=useState(false);
+  const [brought,setBrought]=useState<OnlineItemBringBack|null>(null);
+  const broughtArmedAt=React.useRef(0);
+  const [contentBoxH,setContentBoxH]=useState<number>();
+  const [stageBoxH,setStageBoxH]=useState<number>();
   const [zone,setZone]=useState<string>();
   const [pawn,setPawn]=useState<string>();
   const [skipped,setSkipped]=useState(false);
   const [freshTurnId,setFreshTurnId]=useState<string|null>(null);
   const seenTurnId=React.useRef<string|null>(null);
   const hadBeat=React.useRef(false);
+  const beatActiveRef=React.useRef(false);
+  const beatSkippedRef=React.useRef(false);
+  const beatBaseTurnIdRef=React.useRef<string|null>(null);
   const {cue,scale}=usePerformance();
   const beat=controller.pendingBeat;
   const combat=encounter?.status==='active';
@@ -89,14 +100,27 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
   useEffect(()=>{if(controller.hits?.length)cue('hit');},[controller.hits]);
   useEffect(()=>{setZone(undefined);},[encounter?.stateVersion]);
   useEffect(()=>{
-    if(beat){hadBeat.current=true;return;}
+    beatActiveRef.current=false;beatSkippedRef.current=false;
+    setSkipped(false);setFreshTurnId(null);seenTurnId.current=null;
+  },[branchId]);
+  useEffect(()=>{
+    if(beat){
+      if(!beatActiveRef.current){
+        beatActiveRef.current=true;
+        beatSkippedRef.current=false;
+        beatBaseTurnIdRef.current=turns.at(-1)?.turnId??null;
+        setSkipped(false);
+        setFreshTurnId(null);
+      }
+      hadBeat.current=true;
+      return;
+    }
+    const wasActive=beatActiveRef.current;
+    beatActiveRef.current=false;
     const latestId=turns.at(-1)?.turnId??null;
-    if(hadBeat.current&&latestId&&latestId!==seenTurnId.current){
+    if(wasActive&&!beatSkippedRef.current&&latestId&&latestId!==seenTurnId.current){
       hadBeat.current=false;
       setFreshTurnId(latestId);
-      setSkipped(false);
-    }else if(!hadBeat.current){
-      setSkipped(false);
     }
     seenTurnId.current=latestId;
   },[beat,turns]);
@@ -113,7 +137,7 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreAction, setMoreAction] = useState<'short' | 'long' | 'export' | 'rewind' | null>(null);
   const [rewoundBranch, setRewoundBranch] = useState<{ branchId: string; stateVersion: number } | null>(null);
-  useEffect(() => { setRewoundBranch(null); }, [branchId]);
+  useEffect(() => { setRewoundBranch(null); setBrought(null); }, [branchId]);
   const [progressExpanded, setProgressExpanded] = useState(false);
   const [goalDraft, setGoalDraft] = useState<string | null>(null);
   /** An unknown-outcome replan needs its own explicit authorisation, in place. */
@@ -241,17 +265,98 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
 
   const hostiles = encounter?.actors.filter(actor => actor.side === 'hostile' && actor.hp > 0) ?? [];
   const recovery = controller.recovery;
+  const recoveryConsentKey = recovery
+    ? `${recovery.expectedStateVersion}:${recovery.unknownAttemptIds.join(',')}`
+    : '';
   const [consent,setConsent]=useState<string[]>([]);
-  useEffect(()=>{setConsent([]);},[recovery]);
+  useEffect(()=>{setConsent([]);},[recoveryConsentKey]);
   const recoveryLocked = !!recovery && (recovery.frozen || recovery.unknownAttemptIds.length > 0);
   const campaignActionDisabled = !view || !canSubmitCampaignAction(view.campaignStatus);
   const stale = !!latestGuidance && !!view && latestGuidance.decisionPoint.stateVersion !== view.stateVersion;
   const worldTheme = THEMES[themeIdForWorld(view?.worldId ?? null)];
   const control = { disabled: busy, wrapLabel: true, style: { minHeight: 48 } } as const;
 
+  const winDims = typeof useWindowDimensions === 'function' ? useWindowDimensions() : { height: 720, fontScale: 1 };
+  const winH = winDims.height, fontScale = winDims.fontScale;
+  const flowSpace = fontScale >= 1.6;
+  const insetsBottom = Math.max(insets.bottom, theme.space.sm) + (fontScale >= 1.6 ? theme.space.sm : 0);
+  const estContentH = Math.max(200, Math.round(winH - insets.top - insetsBottom));
+  const spaceBudget = spaceBudgetLib.computeSpaceBudget?.({
+    contentHeight: contentBoxH ?? estContentH,
+    windowHeight: winH,
+    fontScale,
+    battle: combat && !keyboardVisible && !recoveryLocked,
+    expanded: preview || Boolean(zone) || Boolean(brought),
+    editing,
+    keyboardVisible,
+    reviewing,
+    measuredStageHeight: stageBoxH,
+  }) ?? ({
+    flow: false, compactStage: false, stageNormalHeight: 147, stageCompactHeight: 56,
+    boardMaxHeight: Math.round(winH * 0.26), estimatedStageHeight: 230,
+    dockMaxHeight: Math.max(140, Math.round(winH * 0.44)), theaterMinHeight: 116,
+  });
+
+  const handleBringBack = (payload: OnlineItemBringBack): void => {
+    setInfoOpen(false);
+    setPawn(undefined);
+    setReviewing(false);
+    broughtArmedAt.current = Date.now();
+    setBrought(payload);
+    dock.current?.scrollTo({ y: 0, animated: false });
+  };
+
+  const handleForkVersion = (targetVersion: number): void => {
+    if (!controller.rewindTo) return;
+    void controller.rewindTo(targetVersion).then((created) => {
+      if (created) {
+        setInfoOpen(false);
+        navigation.replace('Play', { campaignId, branchId: created.branchId });
+      }
+    });
+  };
+
+  const broughtCard = brought && !recoveryLocked ? (
+    <View style={{ paddingHorizontal: 10, paddingTop: 10, flexShrink: 0 }}>
+      <ChoiceRow
+        testID="brought-preview"
+        title={brought.step ? brought.step.title : '带回的自写打算'}
+        cost={`关联物品：${brought.contextText}`}
+        mode="preview"
+        expanded
+        disabled={busy}
+        onPress={() => setBrought(null)}
+      >
+        <InlinePreview
+          lines={[
+            ...(brought.step
+              ? [
+                  { text: `将做的事：${brought.step.firstStepIntent}`, tone: 'accent' as const },
+                  ...(brought.step.tradeoffs ? [{ text: `代价：${brought.step.tradeoffs}` }] : []),
+                ]
+              : [{ text: `将提交的原话：${brought.intentText}`, tone: 'accent' as const }]),
+            { text: `使用物品：${brought.contextText}` },
+          ]}
+          confirmLabel={brought.step ? '确认按此办法执行' : '提交这条自写打算'}
+          confirmTestID="brought-confirm"
+          collapseTestID="brought-cancel"
+          busy={busy}
+          onCollapse={() => setBrought(null)}
+          onConfirm={() => {
+            const ok = Date.now() - broughtArmedAt.current >= 260 && !busy;
+            setBrought(null);
+            if (!ok) return;
+            if (brought.step && latestGuidance) controller.submitGuidanceStep(brought.step);
+            else void submit(brought.intentText);
+          }}
+        />
+      </ChoiceRow>
+    </View>
+  ) : null;
+
   const actionArea = (
     <PlayActionArea
-      dock={dock} onPreview={setPreview}
+      dock={dock} onPreview={setPreview} stateVersion={view?.stateVersion} flow={flowSpace}
       tactics={combat?<CombatActions controller={controller} zoneId={zone} onCancel={()=>setZone(undefined)} onAttack={attackTarget}/>:null}
       steps={latestGuidance?.steps ?? []}
       allSteps={controller.decision?.steps ?? latestGuidance?.steps ?? []}
@@ -283,42 +388,177 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
     <>
       {notice && !keyboardVisible ? <StatusBanner tone="info" message={notice} /> : null}
       {error ? <StatusBanner tone="error" title="操作未完成" message={error} /> : null}
-      {controller.hits?.map(hit=><Text key={hit.actorId} style={{color:theme.accentOnBase}}>{hit.name} · 气血 −{hit.lost}</Text>)}
-      {beat?<View style={{gap:8}}>
-        <Echo text={beat.intent}/>
-        {beat.roll?<DiceResult dice={beat.roll} animate={!skipped&&!beat.roll.reused}/>:null}
-        {beat.text?<Text style={[typeStyle(theme,theme.type.story),{color:theme.text.primary}]}>{beat.text}</Text>:null}
-      </View>:null}
+      {controller.hits?.map(hit=><Text key={hit.actorId} style={{color:theme.accentOnBase,fontSize:theme.type.note.fontSize,lineHeight:theme.type.note.lineHeight}}>{hit.name} · 气血 −{hit.lost}</Text>)}
+      {beat && turns.at(-1)?.turnId===beatBaseTurnIdRef.current && !skipped ? (
+        <View style={{gap:8}}>
+          <Echo text={beat.intent}/>
+          {beat.roll?<DiceResult dice={beat.roll} animate={!beat.roll.reused}/>:null}
+          {beat.text?<Text style={[typeStyle(theme,theme.type.story),{color:theme.text.primary}]}>{beat.text}</Text>:null}
+        </View>
+      ) : null}
+      {beat?.roll && skipped && turns.at(-1)?.turnId===beatBaseTurnIdRef.current
+        ? <DiceResult dice={beat.roll} animate={false}/> : null}
+      {view && view.campaignStatus !== 'active' ? (
+        <Button wrapLabel block variant="secondary" testID="online-ending-review"
+          label="回看因果轴与另开路线" onPress={() => openInfo('review')} />
+      ) : null}
     </>
   ) : null;
+
+  const stageBlock = (
+      <View
+        style={spaceBudget.flow ? undefined : { flexShrink: 0 }}
+        onLayout={(e) => setStageBoxH(e.nativeEvent.layout.height)}
+      >
+        <DynamicStage scene="neutral" portraitSlot={portraitSlot}
+          mood={combat?'danger':/集市|商街|人群|市集/.test(turns.at(-1)?.text??'')?'market':
+            /清晨|日出|晨曦|休整/.test(turns.at(-1)?.text??'')?'dawn':/危险|对峙|追杀/.test(turns.at(-1)?.text??'')?'danger':'night'} paused={infoOpen||moreOpen||progressExpanded||targetPickerOpen||scenePickerOpen}
+          compact={spaceBudget.compactStage || keyboardVisible} actor={view?.player?.name}
+          status="状态" onStatus={()=>openInfo('character')} onBag={()=>openInfo('items')}
+          battle={combat&&!keyboardVisible&&!recoveryLocked?<EncounterHud controller={controller}
+            playerSlot={portraitSlot}
+            maxHeight={spaceBudget.flow ? undefined : spaceBudget.boardMaxHeight}
+            flow={spaceBudget.flow}
+            onZone={id=>{setZone(id);if(!spaceBudget.flow)dock.current?.scrollTo({y:0,animated:false});}}
+            onSelectActor={id=>{setPawn(id);openInfo('character');}}/>:undefined}
+          header={<PlayHeader
+            title={view?.title ?? '故事'}
+            clockSeconds={view?.clockSeconds ?? null}
+            onBack={() => {
+              if (navigation.canGoBack()) navigation.goBack();
+              else navigation.popTo('Tabs', { screen: 'Campaigns' });
+            }}
+            onJournal={() => openInfo(infoTab)}
+            onMore={() => setMoreOpen(true)}
+            busy={busy}
+            compact={keyboardVisible}
+          />}/>
+      </View>
+      );
+      const skipCallback = (beat||(freshTurnId&&!skipped))&&!reviewing
+        ? ()=>{beatSkippedRef.current=true;setSkipped(true);setFreshTurnId(null);}
+        : undefined;
+
+      const feedElement = (
+        <NarrativeFeed onReview={spaceBudget.flow ? undefined : setReviewing} jump={jump}
+          flow={spaceBudget.flow}
+          turns={turns}
+          freshTurnId={freshTurnId}
+          skipReveal={skipped}
+          goal={view?.goal ?? ''}
+          busy={busy}
+          header={feedHeader}
+          footer={feedFooter}
+          pinEnd={!spaceBudget.flow && (editing || keyboardVisible || busy)}
+          keyboardVisible={keyboardVisible}
+        />
+      );
+
+      const dockElement = !recoveryLocked ? (
+        <ThumbActionDock flow={spaceBudget.flow} maxHeightOverride={spaceBudget.dockMaxHeight}
+          editing={keyboardVisible||editing} expanded={preview||Boolean(zone)||Boolean(brought)} reviewing={reviewing&&!editing}
+          onReturn={()=>{setReviewing(false);setJump(j=>j+1);}}>
+          {broughtCard ? (
+            <View style={{ flexShrink: 1, minHeight: 0 }}>{broughtCard}{actionArea}</View>
+          ) : actionArea}
+        </ThumbActionDock>
+      ) : null;
+
+      const recoveryElement = recoveryLocked ? (
+        <ScrollView style={{ maxHeight: spaceBudget.flow ? undefined : '58%', flexShrink: 1 }} contentContainerStyle={{ paddingHorizontal: theme.space.lg, paddingBottom: theme.space.lg, gap: theme.space.sm }}>
+          {recovery!.roll?<DiceResult dice={recovery!.roll}/>:null}
+          <StatusBanner tone="info" title="有一回合尚未完成" message={recovery!.unknownAttemptIds.length
+            ? '上次云端生成结果未知，可能已经计费。再发一次可能再次计费；原行动和已记录的骰点会保留。'
+            : '已保存原行动与检定结果，可继续完成这一回合。'} />
+          {recovery!.unknownAttemptIds.map((id,i)=><Button key={id} wrapLabel variant="secondary"
+            testID={'approve-attempt-'+i} selected={consent.includes(id)} disabled={busy}
+            label={(consent.includes(id)?'✓ ':'')+'允许重新发送第 '+(i+1)+' 项未知请求，可能再次计费'}
+            onPress={()=>setConsent(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id])}/>)}
+          <View style={{flexDirection:'row',gap:theme.space.md}}>
+            <Button label="稍后再说" variant="secondary" wrapLabel style={{ minHeight: 48, flex: 1 }}
+              testID="play-recover-later" onPress={() => navigation.popTo('Tabs', { screen: 'Campaigns' })} />
+            <Button label={recovery!.unknownAttemptIds.length ? '确认再发一次' : '继续这一回合'} wrapLabel
+              style={{ minHeight: 48, flex: 1 }} onPress={() => void controller.recoverTurn()}
+              disabled={busy || !recovery!.intent || !recovery!.unknownAttemptIds.every(id=>consent.includes(id))}
+              testID="play-recover-turn" />
+          </View>
+          {notice ? <StatusBanner tone="info" message={notice} /> : null}
+          {error ? <StatusBanner tone="error" title="操作未完成" message={error} /> : null}
+        </ScrollView>
+      ) : null;
+
+  const buildV2UiMode = typeof v2ModeLib.getBuildV2UiMode === 'function' ? v2ModeLib.getBuildV2UiMode() : 'v2';
+  if (buildV2UiMode === 'classic') {
+    return (
+      <ScreenShell bottom>
+        <View style={{ flex: 1, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
+          <PlayHeader
+            title={view?.title ?? '故事'}
+            clockSeconds={view?.clockSeconds ?? null}
+            onBack={() => { if (navigation.canGoBack()) navigation.goBack(); else navigation.popTo('Tabs', { screen: 'Campaigns' }); }}
+            onJournal={() => openInfo(infoTab)}
+            onMore={() => setMoreOpen(true)}
+            busy={busy}
+            compact={keyboardVisible}
+          />
+          {!recoveryLocked ? (
+            <NarrativeFeed
+              turns={turns} freshTurnId={null} skipReveal goal={view?.goal ?? ''} busy={busy}
+              header={feedHeader} footer={feedFooter} pinEnd={editing || keyboardVisible || busy}
+              keyboardVisible={keyboardVisible}
+            />
+          ) : null}
+          {!recoveryLocked ? actionArea : null}
+        </View>
+        {moreOpen ? (
+          <View style={[styles.overlay, { backgroundColor: theme.bg.base, top: insets.top }]}>
+            <StoryHeader location="更多" onBack={() => setMoreOpen(false)} onJournal={() => setMoreOpen(false)} onMore={() => setMoreOpen(false)} hideActions />
+            <ScrollView contentContainerStyle={{ padding: theme.space.lg, gap: theme.space.md }}>
+              <Button {...control} block variant="secondary" label="短休" wrapLabel onPress={() => { setMoreOpen(false); void controller.rest('short'); }} />
+              <Button {...control} block variant="secondary" label="回到冒险" wrapLabel testID="menu-exit" onPress={() => navigation.popTo('Tabs', { screen: 'Campaigns' })} />
+            </ScrollView>
+          </View>
+        ) : null}
+        <GameInfoPanel
+          actor={pawn} remember={setInfoTab} controller={controller}
+          onBringBack={handleBringBack} onForkVersion={handleForkVersion}
+          visible={infoOpen} initialTab={infoTab}
+          onClose={() => { setInfoOpen(false); setPawn(undefined); }}
+        />
+      </ScreenShell>
+    );
+  }
 
   return (
     <ScreenShell bottom>
       <View style={{flex:1,maxWidth:560,width:'100%',alignSelf:'center'}} pointerEvents={infoOpen?'none':'auto'}
         importantForAccessibility={infoOpen?'no-hide-descendants':'auto'}>
-      <DynamicStage scene="neutral" portraitSlot={portraitSlot}
-        mood={combat?'danger':/集市|商街|人群|市集/.test(turns.at(-1)?.text??'')?'market':
-          /清晨|日出|晨曦|休整/.test(turns.at(-1)?.text??'')?'dawn':/危险|对峙|追杀/.test(turns.at(-1)?.text??'')?'danger':'night'} paused={infoOpen||moreOpen||progressExpanded||targetPickerOpen||scenePickerOpen}
-        compact={editing||keyboardVisible||preview||reviewing||recoveryLocked} actor={view?.player?.name}
-        status="状态" onStatus={()=>openInfo('character')} onBag={()=>openInfo('items')}
-        battle={combat&&!keyboardVisible&&!recoveryLocked?<EncounterHud controller={controller}
-          playerSlot={portraitSlot}
-          onZone={id=>{setZone(id);dock.current?.scrollTo({y:0,animated:false});}}
-          onSelectActor={id=>{setPawn(id);openInfo('character');}}/>:undefined}
-        header={<PlayHeader
-        title={view?.title ?? '故事'}
-        clockSeconds={view?.clockSeconds ?? null}
-        onBack={() => {
-          // Back returns to wherever the player came from; only the explicit
-          // 「回到冒险」 in 更多 goes to the adventure home.
-          if (navigation.canGoBack()) navigation.goBack();
-          else navigation.popTo('Tabs', { screen: 'Campaigns' });
-        }}
-        onJournal={() => openInfo(infoTab)}
-        onMore={() => setMoreOpen(true)}
-        busy={busy}
-        compact={keyboardVisible}
-      />}/>
+        {spaceBudget.flow ? (
+          <ScrollView
+            testID="play-flow-scroll"
+            style={{ flex: 1, minHeight: 0 }}
+            contentContainerStyle={{ paddingBottom: insetsBottom + theme.space.lg, gap: theme.space.sm }}
+            keyboardShouldPersistTaps="handled"
+          >
+            {stageBlock}
+            <StoryTheater flow skip={skipCallback}>{feedElement}</StoryTheater>
+            {dockElement}
+            {recoveryElement}
+          </ScrollView>
+        ) : (
+          <View
+            style={{ flex: 1, minHeight: 0 }}
+            onLayout={(e) => setContentBoxH(e.nativeEvent.layout.height)}
+          >
+            {stageBlock}
+            {!recoveryLocked ? (
+              <StoryTheater skip={skipCallback}>{feedElement}</StoryTheater>
+            ) : null}
+            {dockElement}
+            {recoveryElement}
+          </View>
+        )}
+      </View>
 
       <PlayPanel visible={progressExpanded} title="战役主线" onClose={closeProgress}>
         <CampaignProgressCard progress={campaignProgress} expanded onToggle={closeProgress} busy={busy || recoveryLocked}
@@ -375,113 +615,10 @@ function PlayScreenBody(props: { controller: ReturnType<typeof usePlayController
         </View> : null}
       </PlayPanel>
 
-      <StoryTheater skip={(beat?.roll||freshTurnId)&&!skipped&&!reviewing?()=>{setSkipped(true);setFreshTurnId(null);}:undefined}>
-      <NarrativeFeed onReview={setReviewing} jump={jump}
-        turns={turns}
-        freshTurnId={freshTurnId}
-        skipReveal={skipped}
-        goal={view?.goal ?? ''}
-        busy={busy}
-        header={feedHeader}
-        footer={feedFooter}
-        pinEnd={editing || keyboardVisible || busy}
-        keyboardVisible={keyboardVisible}
-      />
-
-      </StoryTheater>
-      {!recoveryLocked?<ThumbActionDock editing={keyboardVisible||editing} expanded={preview||Boolean(zone)} reviewing={reviewing&&!editing}
-        onReturn={()=>{setReviewing(false);setJump(j=>j+1);}}>
-        {actionArea}
-      </ThumbActionDock>:null}
-      {recoveryLocked ? (
-        <ScrollView style={{maxHeight:"58%"}} contentContainerStyle={{ paddingHorizontal: theme.space.lg, gap: theme.space.sm }}>
-          {recovery.roll?<DiceResult dice={recovery.roll}/>:null}
-          <StatusBanner tone="info" title="有一回合尚未完成" message={recovery.unknownAttemptIds.length
-            ? '上次云端生成结果未知，可能已经计费。再发一次可能再次计费；原行动和已记录的骰点会保留。'
-            : '已保存原行动与检定结果，可继续完成这一回合。'} />
-          {recovery.unknownAttemptIds.map((id,i)=><Button key={id} wrapLabel variant="secondary"
-            testID={'approve-attempt-'+i} selected={consent.includes(id)} disabled={busy}
-            label={(consent.includes(id)?'✓ ':'')+'允许重新发送第 '+(i+1)+' 项未知请求，可能再次计费'}
-            onPress={()=>setConsent(prev=>prev.includes(id)?prev.filter(x=>x!==id):[...prev,id])}/>)}
-          <View style={{flexDirection:'row',gap:theme.space.md}}>
-            <Button
-              label="稍后再说"
-              variant="secondary"
-              wrapLabel
-              style={{ minHeight: 48, flex: 1 }}
-              testID="play-recover-later"
-              onPress={() => navigation.popTo('Tabs', { screen: 'Campaigns' })}
-            />
-            <Button
-              label={recovery.unknownAttemptIds.length ? '确认再发一次' : '继续这一回合'}
-              wrapLabel
-              style={{ minHeight: 48, flex: 1 }}
-              onPress={() => void controller.recoverTurn()}
-              disabled={busy || !recovery.intent || !recovery.unknownAttemptIds.every(id=>consent.includes(id))}
-              testID="play-recover-turn"
-            />
-          </View>
-          {notice ? <StatusBanner tone="info" message={notice} /> : null}
-          {error ? <StatusBanner tone="error" title="操作未完成" message={error} /> : null}
-        </ScrollView>
-      ) : null}
-
-      <PlayPanel
-        visible={targetPickerOpen}
-        title="选择攻击目标"
-        subtitle="选择目标后先检查射程与行动资格，再执行攻击。"
-        onClose={() => setTargetPickerOpen(false)}>
-        {hostiles.length > 0 ? (
-          <View style={{ gap: theme.space.sm }}>
-            {hostiles.map(actor => (
-              <Button
-                key={actor.actorId}
-                label={`攻击 ${actor.name}`}
-                block
-                disabled={busy}
-                onPress={() => attackTarget(actor.actorId)}
-                accessibilityLabel={`选择攻击目标：${actor.name}`}
-                testID={`target-choice-${actor.actorId}`}
-              />
-            ))}
-          </View>
-        ) : (
-          <Text style={[typeStyle(theme, theme.type.body), { color: theme.onRaised.secondary }]}>
-            当前没有可选择的敌对目标。
-          </Text>
-        )}
-      </PlayPanel>
-
-      <PlayPanel
-        visible={scenePickerOpen}
-        title="当前场景的冲突"
-        subtitle="只列出世界包明确标记的场景与角色资格。"
-        onClose={() => setScenePickerOpen(false)}>
-        {sceneEncounterOptions.length > 0 ? (
-          <View style={{ gap: theme.space.sm }}>
-            {sceneEncounterOptions.map(option => (
-              <Button
-                key={option.sceneEntryId}
-                label={`进入冲突：${option.sceneName}`}
-                block
-                disabled={busy}
-                onPress={() => {
-                  setScenePickerOpen(false);
-                  void controller.beginSceneEncounter(option.sceneEntryId);
-                }}
-              />
-            ))}
-          </View>
-        ) : (
-          <Text style={[typeStyle(theme, theme.type.body), { color: theme.onRaised.secondary }]}>
-            当前地点没有公开且明确标记的冲突资格，暂不提供遭遇入口。
-          </Text>
-        )}
-      </PlayPanel>
-
-      </View>
       <GameInfoPanel actor={pawn} remember={setInfoTab}
         controller={controller}
+        onBringBack={handleBringBack}
+        onForkVersion={handleForkVersion}
         visible={infoOpen}
         initialTab={infoTab}
         onClose={() => {setInfoOpen(false);setPawn(undefined);}}

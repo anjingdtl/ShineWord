@@ -73,7 +73,7 @@ export function PlayHeader(props: {
       meta={meta ? (
         <Text
           accessibilityLiveRegion="polite"
-          style={[typeStyle(theme, theme.type.caption), { color: theme.text.secondary, fontFamily: theme.font.numeric }]}>
+          style={[typeStyle(theme, theme.type.note), { color: theme.text.secondary, fontFamily: theme.font.numeric }]}>
           {meta}
         </Text>
       ) : null}

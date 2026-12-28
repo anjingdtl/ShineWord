@@ -45,6 +45,15 @@ export async function loadPlayRecovery(campaignId: string, branchId: string) {
 export async function savePlayIntentDraft(campaignId: string, branchId: string, intent: string) {
   return playRecovery.savePlayIntentDraft((await getDatabaseRuntime()).db, campaignId, branchId, intent);
 }
+export async function saveScopedPlayDraft(campaignId: string, branchId: string, version: number, intent: string) {
+  return playRecovery.saveScopedIntentDraft((await getDatabaseRuntime()).db, campaignId, branchId, version, intent);
+}
+export async function loadScopedPlayDraft(campaignId: string, branchId: string, version: number) {
+  return playRecovery.loadScopedIntentDraft((await getDatabaseRuntime()).db, campaignId, branchId, version);
+}
+export async function clearScopedPlayDraft(campaignId: string, branchId: string) {
+  return playRecovery.clearScopedIntentDraft((await getDatabaseRuntime()).db, campaignId, branchId);
+}
 export async function clearPlayIntentDraft(branchId: string, version: number) {
   return playRecovery.clearPlayIntentDraft((await getDatabaseRuntime()).db, branchId, version);
 }

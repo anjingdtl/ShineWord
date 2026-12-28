@@ -1,19 +1,87 @@
 package com.shineword.app
 
-import android.media.*
+import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.SoundPool
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.view.HapticFeedbackConstants
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
-import kotlin.math.*
 
-/** One-shot UI impacts, no service, permissions or system volume changes. */
+/** Preloaded per-theme short cues (SoundPool) and API 24+ haptic constants. */
 class ShineWordResponseModule(private val ctx: ReactApplicationContext) : ReactContextBaseJavaModule(ctx) {
     override fun getName() = "ShineWordResponse"
+
     private val audio get() = ctx.getSystemService(AudioManager::class.java)
+    private val soundPool: SoundPool by lazy {
+        SoundPool.Builder()
+            .setMaxStreams(8)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            .build()
+    }
+    private val sounds = HashMap<String, Int>()
+    private var loaded = false
+
+    override fun getConstants(): MutableMap<String, Any> =
+        hashMapOf("v2UiMode" to BuildConfig.SHINE_V2_UI_MODE)
+
+    override fun initialize() {
+        super.initialize()
+        preloadCues()
+    }
+
+    private fun preloadCues() {
+        if (loaded) return
+        loaded = true
+        val entries = mapOf(
+            "ink_tap" to R.raw.cue_ink_tap,
+            "ink_roll_tick" to R.raw.cue_ink_roll_tick,
+            "ink_success" to R.raw.cue_ink_success,
+            "ink_crit" to R.raw.cue_ink_crit,
+            "ink_fail" to R.raw.cue_ink_fail,
+            "ink_gain" to R.raw.cue_ink_gain,
+            "ink_hit" to R.raw.cue_ink_hit,
+            "ink_charge_tick" to R.raw.cue_ink_charge_tick,
+            "fantasy_tap" to R.raw.cue_fantasy_tap,
+            "fantasy_roll_tick" to R.raw.cue_fantasy_roll_tick,
+            "fantasy_success" to R.raw.cue_fantasy_success,
+            "fantasy_crit" to R.raw.cue_fantasy_crit,
+            "fantasy_fail" to R.raw.cue_fantasy_fail,
+            "fantasy_gain" to R.raw.cue_fantasy_gain,
+            "fantasy_hit" to R.raw.cue_fantasy_hit,
+            "fantasy_charge_tick" to R.raw.cue_fantasy_charge_tick,
+            "manga_tap" to R.raw.cue_manga_tap,
+            "manga_roll_tick" to R.raw.cue_manga_roll_tick,
+            "manga_success" to R.raw.cue_manga_success,
+            "manga_crit" to R.raw.cue_manga_crit,
+            "manga_fail" to R.raw.cue_manga_fail,
+            "manga_gain" to R.raw.cue_manga_gain,
+            "manga_hit" to R.raw.cue_manga_hit,
+            "manga_charge_tick" to R.raw.cue_manga_charge_tick,
+            "scifi_tap" to R.raw.cue_scifi_tap,
+            "scifi_roll_tick" to R.raw.cue_scifi_roll_tick,
+            "scifi_success" to R.raw.cue_scifi_success,
+            "scifi_crit" to R.raw.cue_scifi_crit,
+            "scifi_fail" to R.raw.cue_scifi_fail,
+            "scifi_gain" to R.raw.cue_scifi_gain,
+            "scifi_hit" to R.raw.cue_scifi_hit,
+            "scifi_charge_tick" to R.raw.cue_scifi_charge_tick,
+        )
+        for ((key, resId) in entries) {
+            try {
+                sounds[key] = soundPool.load(ctx, resId, 1)
+            } catch (_: RuntimeException) {
+                // A missing/failed clip never blocks UI interaction.
+            }
+        }
+    }
+
     private fun audible(): Boolean = audio?.let {
         it.ringerMode == AudioManager.RINGER_MODE_NORMAL &&
             it.getStreamVolume(AudioManager.STREAM_MUSIC) > 0
@@ -40,39 +108,25 @@ class ShineWordResponseModule(private val ctx: ReactApplicationContext) : ReactC
         }
     }
 
-    // Damped transients. The resonator, decay and noise floor define each material.
     @ReactMethod
     fun playCue(themeId: String, cueKind: String) {
         if (!audible() || ctx.currentActivity?.hasWindowFocus() != true) return
-        val pack = listOf("ink", "fantasy", "manga", "scifi").indexOf(themeId)
-        val kind = listOf("tap","roll_tick","success","crit","fail","gain","hit","charge_tick").indexOf(cueKind)
-        if (pack < 0 || kind < 0) return
-        val ms = intArrayOf(35,90,145,210,120,115,95,23)[kind]
-        val frequency = doubleArrayOf(630.0,410.0,1310.0,1630.0,245.0,1120.0,135.0,820.0)[kind] *
-            doubleArrayOf(1.0,0.79,1.28,1.58)[pack]
-        val samples = ShortArray(ms * 16) { i ->
-            val u = i / (ms * 16.0)
-            val phase = 2 * PI * frequency * i / 16000
-            val noise = sin(i * 117.31 + i * i * 0.037)
-            val impact = when (pack) {
-                0 -> sin(phase) + .32 * sin(phase * 2.71) + .15 * noise
-                1 -> sin(phase) + .48 * sin(phase * 4.13) + .26 * sin(phase * 1.47)
-                2 -> .67 * sign(sin(phase * (1 - .43 * u))) + .43 * noise
-                else -> sin(phase * (1 + .16 * u)) * cos(phase * .09)
-            }
-            (4800 * impact * exp(-u * 6) * min(1.0, i / 12.0)).toInt().toShort()
+        preloadCues()
+        val id = sounds["${themeId}_${cueKind}"] ?: return
+        val volume = when (cueKind) {
+            "hit", "crit" -> 0.95f
+            "charge_tick", "tap" -> 0.65f
+            else -> 0.85f
         }
-        var track: AudioTrack? = null
         try {
-            val player = AudioTrack.Builder().setAudioAttributes(AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                .setAudioFormat(AudioFormat.Builder().setSampleRate(16000).setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
-                .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(samples.size * 2).build()
-            track = player
-            player.write(samples, 0, samples.size)
-            player.play()
-            Handler(Looper.getMainLooper()).postDelayed({ player.release() }, ms + 120L)
-        } catch (_: RuntimeException) { track?.release() }
+            soundPool.play(id, volume, volume, 1, 0, 1f)
+        } catch (_: RuntimeException) {
+            // Sound is optional feedback.
+        }
+    }
+
+    override fun invalidate() {
+        try { soundPool.release() } catch (_: RuntimeException) {}
+        super.invalidate()
     }
 }

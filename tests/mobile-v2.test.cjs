@@ -190,14 +190,17 @@ test('V2 stageBudget leaves room for dice on 360x640 and collapses at 2.0x font 
       ? { StyleSheet: { create: (o) => o }, Text: 'Text', View: 'View' }
       : new Proxy(noop, { get: () => noop }),
   );
-  assert.ok(exports.stageBudget(640, 1.0, false) <= 120);
-  assert.ok(exports.stageBudget(640, 1.0, false) >= 114);
+  // V2_GAME_FEEL_PLAN §3.1 authoritative stage budget table:
+  // 360x640 normal 140-156 / compact 56; 360x720 normal 188-205 / compact 56;
+  // >=800 normal 225-255 / compact 58; 1.3x normal 132-150 / compact 60; 2.0x 68/64.
+  assert.ok(exports.stageBudget(640, 1.0, false) >= 140 && exports.stageBudget(640, 1.0, false) <= 156);
+  assert.ok(exports.stageBudget(720, 1.0, false) >= 188 && exports.stageBudget(720, 1.0, false) <= 205);
   assert.equal(exports.stageBudget(640, 1.0, true), 56);
+  assert.equal(exports.stageBudget(844, 1.0, true), 58);
   assert.equal(exports.stageBudget(640, 2.0, false), 68);
   assert.equal(exports.stageBudget(640, 2.0, true), 64);
-  // Tall modern screens leave generous narrative room above the dock.
-  assert.ok(exports.stageBudget(853, 1.0, false) <= 188);
-  assert.ok(exports.stageBudget(853, 1.0, false) >= 160);
+  assert.ok(exports.stageBudget(720, 1.3, false) >= 132 && exports.stageBudget(720, 1.3, false) <= 150);
+  assert.ok(exports.stageBudget(853, 1.0, false) >= 225 && exports.stageBudget(853, 1.0, false) <= 255);
 });
 
 test('V2 TurnCard sentence splitter handles single-paragraph buffered prose and manga GameInfoPanel uses base surface', () => {
@@ -294,9 +297,13 @@ test('V2 ThumbActionDock expanded ratio and computeFitScrollY prevent top-title 
       ? { Pressable: 'Pressable', Text: 'Text', View: 'View', useWindowDimensions: () => ({ height: 844, fontScale: 1 }) }
       : new Proxy(noop, { get: () => noop }),
   );
-  assert.equal(exports.dockRatio(844, 1.0, { expanded: false }), 0.34);
-  assert.ok(exports.dockRatio(844, 1.0, { expanded: true }) >= 0.55 && exports.dockRatio(844, 1.0, { expanded: true }) <= 0.6);
-  assert.equal(exports.dockRatio(640, 1.0, { expanded: true }), 0.52);
+  // §3.1 bottom dock max share: normal <=44% on >=800, <=46% on 720, <=48% on 640/1.3x.
+  assert.ok(exports.dockRatio(844, 1.0, { expanded: false }) > 0.3 && exports.dockRatio(844, 1.0, { expanded: false }) <= 0.44);
+  assert.ok(exports.dockRatio(720, 1.0, { expanded: false }) <= 0.46);
+  assert.ok(exports.dockRatio(640, 1.0, { expanded: false }) <= 0.48);
+  assert.ok(exports.dockRatio(844, 1.3, { expanded: false }) <= 0.48);
+  assert.ok(exports.dockRatio(844, 1.0, { expanded: true }) >= 0.45 && exports.dockRatio(844, 1.0, { expanded: true }) <= 0.58);
+  assert.ok(exports.dockRatio(640, 1.0, { expanded: true }) >= 0.5 && exports.dockRatio(640, 1.0, { expanded: true }) <= 0.58);
   // Real flow-step-2-risk scenario: card height 291 inside 311 viewport at top=12 must NOT scroll past top (12).
   const yFit = exports.computeFitScrollY(12, 291, 311, 0);
   assert.ok(yFit == null || yFit <= 12, `scroll ${yFit} must never clip top=12`);

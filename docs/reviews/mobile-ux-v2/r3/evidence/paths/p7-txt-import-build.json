@@ -1,0 +1,69 @@
+{
+  "pass": true,
+  "steps": [
+    {
+      "name": "SAF 文件选择器选中合成 TXT（HTTP /sys 读取系统窗口，不抢占 UiAutomation）",
+      "ok": true,
+      "detail": "probeTreeNodes=106"
+    },
+    {
+      "name": "选 TXT 后先展示用途与费用预览且未立即发送模型构建请求（开始前 mock 请求零增量）",
+      "ok": true,
+      "detail": "mockDuringPickDelta=0 previewTexts=['待重试', '6 章 · 更新于 2026-12-28', 'LLM：1 / 1 批 · 后台继续构建世界资料', '进入项目', 'r3-shop-synthetic-v2', '旅途中', 'LLM：1 / 1 批', '继续冒险', '冒险', '我的']"
+    },
+    {
+      "name": "合成 TXT 经本地 Mock Provider 完成资料构建并发布可玩资料",
+      "ok": true,
+      "detail": "newWorld=world-src-681e65292a138c11-my6uu6t7 pkgRev=1 mockBuildCalls=2 hubTexts=['返回', '‹ 返回', 'r3-shop-synthetic-v3', '项目 · 构建中', '这个世界已经可以开始冒险', '开始冒险', '追加下一部书籍', '已就绪资料：1 段 · 正在准备：0 段']"
+    },
+    {
+      "name": "从构建完成世界进入开局流程",
+      "ok": true,
+      "detail": [
+        "返回",
+        "‹ 返回",
+        "开局 · r3-shop-synthetic-v3",
+        "1 / 2 身份与姓名",
+        "第 1 步 身份与姓名（当前）",
+        "1",
+        "身份与姓名",
+        "第 2 步 确认开局",
+        "2",
+        "确认开局",
+        "身份卷宗",
+        "序1 · 青石巷夜巡 · 青石巷",
+        "原创旅人",
+        "原著人物",
+        "东方武侠 · 男 · 侠客",
+        "东方武侠 · 男 · 弓手"
+      ]
+    },
+    {
+      "name": "完成开局进入联网游玩页",
+      "ok": true,
+      "detail": [
+        "返回。r3-shop-synthetic-v3",
+        "r3-shop-synthetic-v3",
+        "ShineQA · 子时五刻",
+        "手记",
+        "更多",
+        "ShineQA",
+        "状态，查看目标与状态",
+        "状态",
+        "查看行囊 ",
+        "行囊",
+        "战役主线",
+        "展开",
+        "在青石巷弄清局面并站稳脚跟",
+        "最近进展：当前目标：在青石巷弄清局面并站稳脚跟"
+      ]
+    },
+    {
+      "name": "合成世界开局后连续游玩 2 回合（DB state_version 逐回合推进 + Mock planner/narrator 均服务）",
+      "ok": true,
+      "detail": "verifiedTurns=2/2 detail=[{'turn': 1, 'sv': [0, 1], 'plannerDelta': 1, 'narratorDelta': 1}, {'turn': 2, 'sv': [1, 2], 'plannerDelta': 1, 'narratorDelta': 1}]"
+    }
+  ],
+  "newWorldId": "world-src-681e65292a138c11-my6uu6t7",
+  "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988"
+}

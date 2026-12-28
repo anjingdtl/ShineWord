@@ -71,13 +71,14 @@ export function TextField(props: TextFieldProps): React.JSX.Element {
     border: theme.border.colorStrong,
     text: theme.text.secondary,
   };
+  const fieldBorder = theme.fieldBorder;
   const borderColor = hasError
-    ? theme.semantic.bad
+    ? fieldBorder?.error ?? theme.semanticText.bad
     : disabled
-      ? disabledPalette.border
+      ? fieldBorder?.disabled ?? disabledPalette.border
       : focused
-        ? theme.accent.primary
-        : theme.border.color;
+        ? fieldBorder?.focus ?? theme.accent.primary
+        : fieldBorder?.normal ?? theme.border.colorStrong;
 
   const fontFamily = props.monospace ? theme.font.numeric : theme.font.ui;
   const lines = props.minLines ?? 3;
@@ -92,12 +93,12 @@ export function TextField(props: TextFieldProps): React.JSX.Element {
   const fieldMuted = theme.onRaised.secondary;
   // Comic (light) skins cannot carry a red error line at 4.5:1, so the error
   // uses the readable ink plus a glyph instead of relying on hue (§30).
-  const errorColor = theme.scheme === 'light' ? theme.onRaised.primary : theme.semanticText.bad;
+  const errorColor = props.tone === 'base' ? theme.text.primary : theme.semanticText.bad;
 
   return (
     <View style={[styles.root, { gap: theme.space.xs }, props.style]}>
       {props.label ? (
-        <Text style={[typeStyle(theme, theme.type.label), { color: hostSecondary }]}>
+        <Text style={[typeStyle(theme, theme.type.note), { color: hostSecondary }]}>
           {props.label}
         </Text>
       ) : null}
@@ -107,7 +108,7 @@ export function TextField(props: TextFieldProps): React.JSX.Element {
           {
             backgroundColor: disabled ? disabledPalette.bg : theme.bg.overlay,
             borderColor,
-            borderWidth: focused || hasError ? theme.border.hairline + 1 : theme.border.hairline,
+            borderWidth: focused || hasError ? 2 : Math.max(1.5, theme.border.hairline),
             borderRadius: theme.radius.md,
             paddingHorizontal: theme.space.md,
             paddingVertical: theme.space.sm,
@@ -170,11 +171,11 @@ export function TextField(props: TextFieldProps): React.JSX.Element {
         ) : null}
       </View>
       {hasError ? (
-        <Text style={[typeStyle(theme, theme.type.caption), { color: errorColor }]}>
+        <Text style={[typeStyle(theme, theme.type.note), { color: errorColor }]}>
           {'⚠ '}{props.error}
         </Text>
       ) : props.hint ? (
-        <Text style={[typeStyle(theme, theme.type.caption), { color: hostMuted }]}>
+        <Text style={[typeStyle(theme, theme.type.note), { color: hostSecondary }]}>
           {props.hint}
         </Text>
       ) : null}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { InitiativeStrip } from './InitiativeStrip';
 import { ZoneTrack } from './ZoneTrack';
 import type { PlayController } from '../hooks/usePlayController';
@@ -9,24 +9,38 @@ export function EncounterHud({
   onZone,
   onSelectActor,
   playerSlot,
+  maxHeight,
+  flow,
 }: {
   controller: PlayController;
   onZone: (id: string) => void;
   onSelectActor: (id: string) => void;
   playerSlot?: number;
+  maxHeight?: number;
+  flow?: boolean;
 }) {
-  const { height } = useWindowDimensions();
   if (!controller.encounter) return null;
+  const content = (
+    <>
+      <InitiativeStrip encounter={controller.encounter} playerSlot={playerSlot} />
+      <ZoneTrack controller={controller} onInfo={onSelectActor} onZone={onZone} playerSlot={playerSlot} />
+    </>
+  );
+  if (flow) {
+    return (
+      <View testID="battle-board" style={{ gap: 4, paddingBottom: 6 }}>
+        {content}
+      </View>
+    );
+  }
   return (
     <ScrollView
       testID="battle-board"
-      style={{ maxHeight: Math.max(196, Math.round(height * 0.36 - 44)), overflow: 'hidden' }}
+      style={{ ...(maxHeight !== undefined ? { maxHeight } : {}), flexShrink: 1, minHeight: 0 }}
+      contentContainerStyle={{ gap: 4, paddingBottom: 6 }}
       nestedScrollEnabled
     >
-      <View style={{ gap: 4, paddingBottom: 6 }}>
-        <InitiativeStrip encounter={controller.encounter} playerSlot={playerSlot} />
-        <ZoneTrack controller={controller} onInfo={onSelectActor} onZone={onZone} playerSlot={playerSlot} />
-      </View>
+      {content}
     </ScrollView>
   );
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useTheme } from '../../../theme';
+import { typeStyle } from '../../../components/typography';
 import type { EncounterView } from '../../../../runtime';
 import { Portrait } from '../../story/StoryTheater';
 import { actorPortraitSlots } from './board';
@@ -10,7 +11,7 @@ export function InitiativeStrip({ encounter: v, playerSlot }: { encounter: Encou
   const slots = actorPortraitSlots(v.actors, playerSlot);
   return (
     <ScrollView horizontal contentContainerStyle={{ alignItems: 'center', gap: 8, paddingHorizontal: 8 }}>
-      <Text style={{ color: t.accentOnBase, fontFamily: t.font.numeric }}>第 {v.round} 轮</Text>
+      <Text style={[typeStyle(t, t.type.note), { color: t.accentOnBase, fontFamily: t.font.numeric }]}>第 {v.round} 轮</Text>
       {v.initiative.map((id) => {
         const actor = v.actors.find((a) => a.actorId === id);
         const active = id === v.currentActorId;

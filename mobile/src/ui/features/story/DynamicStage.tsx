@@ -12,8 +12,10 @@ import { Portrait } from './StoryTheater';
 export function stageBudget(height: number, font: number, compact: boolean) {
   if (font >= 1.6) return compact ? 64 : 68;
   if (compact) return font >= 1.3 ? 60 : height >= 800 ? 58 : 56;
-  if (font >= 1.3) return Math.round(Math.min(150, Math.max(132, height * 0.2)));
-  return Math.round(height < 700 ? Math.max(114, height * 0.185) : Math.min(188, height * 0.21));
+  if (font >= 1.3) return Math.round(Math.min(150, Math.max(132, height * 0.19)));
+  if (height < 700) return Math.round(Math.min(156, Math.max(140, height * 0.23)));
+  if (height < 800) return Math.round(Math.min(205, Math.max(188, height * 0.27)));
+  return Math.round(Math.min(255, Math.max(225, height * 0.27)));
 }
 export function DynamicStage(p: {
   scene: SceneId;
@@ -73,7 +75,7 @@ export function DynamicStage(p: {
         <SceneArt
           mood={p.mood}
           scene={p.scene}
-          height={full}
+          height={budget}
           testID={p.scene.startsWith('ending') ? 'ending-art' : 'story-art'}
         />
       </Animated.View>

@@ -34,6 +34,8 @@ export function NarrativeFeed(props: {
   pinEnd?: boolean;
   /** Re-runs scroll-to-end after Android IME resize finishes when keyboard toggles. */
   keyboardVisible?: boolean;
+  /** Render as plain flow content inside an outer ScrollView (2.0x large text). */
+  flow?: boolean;
 }): React.JSX.Element {
   const { theme } = useTheme();
   const listRef = useRef<FlatList<TurnView>>(null);
@@ -97,6 +99,34 @@ export function NarrativeFeed(props: {
     readerScrolling.current = false;
   }, [onScroll]);
 
+  if (props.flow) {
+    return (
+      <View style={{ gap: theme.space.md, paddingHorizontal: theme.space.md, paddingVertical: theme.space.sm }}>
+        {props.header ? <View style={{ gap: theme.space.md }}>{props.header}</View> : null}
+        {visibleTurns.length === 0 ? (
+          <EmptyState
+            title="故事还没开始"
+            description={
+              props.goal
+                ? `主目标：${props.goal}\n写下你的第一个行动，开始这段旅程。`
+                : '写下你的第一个行动，开始这段旅程。'
+            }
+          />
+        ) : (
+          visibleTurns.map(item => (
+            <TurnCard key={item.turnId} turn={item} fresh={item.turnId === props.freshTurnId} skip={props.skipReveal} />
+          ))
+        )}
+        {props.footer ? <View style={{ gap: theme.space.md }}>{props.footer}</View> : null}
+        {props.busy ? (
+          <Text style={[typeStyle(theme, theme.type.note), { color: theme.text.secondary, textAlign: 'center' }]}>
+            {theme.stage.waiting}
+          </Text>
+        ) : null}
+      </View>
+    );
+  }
+
   return (
     <View style={styles.list}>
       {/* The active skin's texture (竹简竖线 / 网点纸 / 六边形网格) sits behind
@@ -146,7 +176,7 @@ export function NarrativeFeed(props: {
             <View style={{ paddingVertical: theme.space.sm }}>
               <Text
                 style={[
-                  typeStyle(theme, theme.type.caption),
+                  typeStyle(theme, theme.type.note),
                   { color: theme.text.secondary, textAlign: 'center' },
                 ]}>
                 {theme.stage.waiting}
@@ -161,6 +191,6 @@ export function NarrativeFeed(props: {
 }
 
 const styles = StyleSheet.create({
-  list: { flex: 1 },
+  list: { flex: 1, minHeight: 0 },
   pattern: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
 });

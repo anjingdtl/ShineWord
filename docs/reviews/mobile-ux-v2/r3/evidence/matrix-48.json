@@ -1,0 +1,2161 @@
+{
+ "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988",
+ "cells": [
+  {
+   "theme": "ink",
+   "viewport": "360x640",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 147.0,
+    "dockHDp": 203.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 88.5,
+      "b": [
+       18,
+       725,
+       702,
+       902
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 89.0,
+      "b": [
+       18,
+       919,
+       702,
+       1097
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 49.0,
+   "riskConfirmOwnHeightHDp": 49.0,
+   "riskAfterScrollConfirmVisibleHDp": 49.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "ink",
+   "viewport": "360x640",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 147.0,
+    "dockHDp": 245.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 124.0,
+      "b": [
+       18,
+       638,
+       702,
+       886
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 104.0,
+      "b": [
+       18,
+       902,
+       702,
+       1110
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 51.0,
+   "riskConfirmOwnHeightHDp": 51.0,
+   "riskAfterScrollConfirmVisibleHDp": 51.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "ink",
+   "viewport": "360x640",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 500.0,
+    "choices": [],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 60.5,
+   "riskConfirmOwnHeightHDp": 60.5,
+   "riskAfterScrollConfirmVisibleHDp": 60.5,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 2,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "ink",
+   "viewport": "360x720",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 194.0,
+    "dockHDp": 213.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 88.5,
+      "b": [
+       26,
+       873,
+       694,
+       1050
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 89.0,
+      "b": [
+       26,
+       1071,
+       694,
+       1249
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 49.0,
+   "riskConfirmOwnHeightHDp": 49.0,
+   "riskAfterScrollConfirmVisibleHDp": 49.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "ink",
+   "viewport": "360x720",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 194.0,
+    "dockHDp": 269.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 124.0,
+      "b": [
+       26,
+       758,
+       694,
+       1006
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 122.0,
+      "b": [
+       26,
+       1026,
+       694,
+       1270
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 51.0,
+   "riskConfirmOwnHeightHDp": 51.0,
+   "riskAfterScrollConfirmVisibleHDp": 51.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "ink",
+   "viewport": "360x720",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 580.0,
+    "choices": [],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 97.0,
+   "riskConfirmOwnHeightHDp": 97.0,
+   "riskAfterScrollConfirmVisibleHDp": 97.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 3,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "ink",
+   "viewport": "390x844",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 228.0,
+    "dockHDp": 311.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 89.0,
+      "b": [
+       26,
+       926,
+       754,
+       1104
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 88.5,
+      "b": [
+       26,
+       1124,
+       754,
+       1301
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 89.0,
+      "b": [
+       26,
+       1321,
+       754,
+       1499
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 49.0,
+   "riskConfirmOwnHeightHDp": 49.0,
+   "riskAfterScrollConfirmVisibleHDp": 49.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "ink",
+   "viewport": "390x844",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 228.0,
+    "dockHDp": 309.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 99.0,
+      "b": [
+       26,
+       926,
+       754,
+       1124
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 123.5,
+      "b": [
+       26,
+       1144,
+       754,
+       1391
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 53.5,
+      "b": [
+       26,
+       1411,
+       754,
+       1518
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 51.0,
+   "riskConfirmOwnHeightHDp": 51.0,
+   "riskAfterScrollConfirmVisibleHDp": 51.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "ink",
+   "viewport": "390x844",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 704.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 144.0,
+      "b": [
+       26,
+       1336,
+       754,
+       1624
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 60.5,
+   "riskConfirmOwnHeightHDp": 60.5,
+   "riskAfterScrollConfirmVisibleHDp": 60.5,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 3,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "ink",
+   "viewport": "412x915",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 247.0,
+    "dockHDp": 312.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 89.0,
+      "b": [
+       26,
+       1065,
+       798,
+       1243
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 88.5,
+      "b": [
+       26,
+       1263,
+       798,
+       1440
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 89.0,
+      "b": [
+       26,
+       1460,
+       798,
+       1638
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 49.0,
+   "riskConfirmOwnHeightHDp": 49.0,
+   "riskAfterScrollConfirmVisibleHDp": 49.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "ink",
+   "viewport": "412x915",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 247.0,
+    "dockHDp": 340.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 99.0,
+      "b": [
+       26,
+       1006,
+       798,
+       1204
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 123.5,
+      "b": [
+       26,
+       1224,
+       798,
+       1471
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 84.5,
+      "b": [
+       26,
+       1491,
+       798,
+       1660
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 51.0,
+   "riskConfirmOwnHeightHDp": 51.0,
+   "riskAfterScrollConfirmVisibleHDp": 51.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "ink",
+   "viewport": "412x915",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 775.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 164.0,
+      "b": [
+       26,
+       1336,
+       798,
+       1664
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 41.0,
+      "b": [
+       26,
+       1684,
+       798,
+       1766
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 60.5,
+   "riskConfirmOwnHeightHDp": 60.5,
+   "riskAfterScrollConfirmVisibleHDp": 60.5,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 3,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "fantasy",
+   "viewport": "360x640",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 147.0,
+    "dockHDp": 203.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 88.5,
+      "b": [
+       18,
+       727,
+       702,
+       904
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 89.0,
+      "b": [
+       18,
+       921,
+       702,
+       1099
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 48.0,
+   "riskConfirmOwnHeightHDp": 48.0,
+   "riskAfterScrollConfirmVisibleHDp": 48.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "fantasy",
+   "viewport": "360x640",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 147.0,
+    "dockHDp": 245.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 124.0,
+      "b": [
+       18,
+       638,
+       702,
+       886
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 104.5,
+      "b": [
+       18,
+       902,
+       702,
+       1111
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 50.5,
+   "riskConfirmOwnHeightHDp": 50.5,
+   "riskAfterScrollConfirmVisibleHDp": 50.5,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "fantasy",
+   "viewport": "360x640",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 500.0,
+    "choices": [],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 60.0,
+   "riskConfirmOwnHeightHDp": 60.0,
+   "riskAfterScrollConfirmVisibleHDp": 60.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 2,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "fantasy",
+   "viewport": "360x720",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 194.0,
+    "dockHDp": 213.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 88.5,
+      "b": [
+       26,
+       875,
+       694,
+       1052
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 89.0,
+      "b": [
+       26,
+       1073,
+       694,
+       1251
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 48.0,
+   "riskConfirmOwnHeightHDp": 48.0,
+   "riskAfterScrollConfirmVisibleHDp": 48.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "fantasy",
+   "viewport": "360x720",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 194.0,
+    "dockHDp": 269.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 124.0,
+      "b": [
+       26,
+       758,
+       694,
+       1006
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 122.5,
+      "b": [
+       26,
+       1026,
+       694,
+       1271
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 50.5,
+   "riskConfirmOwnHeightHDp": 50.5,
+   "riskAfterScrollConfirmVisibleHDp": 50.5,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "fantasy",
+   "viewport": "360x720",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 580.0,
+    "choices": [],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 96.0,
+   "riskConfirmOwnHeightHDp": 96.0,
+   "riskAfterScrollConfirmVisibleHDp": 96.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 3,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "fantasy",
+   "viewport": "390x844",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 228.0,
+    "dockHDp": 312.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 89.0,
+      "b": [
+       26,
+       926,
+       754,
+       1104
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 88.5,
+      "b": [
+       26,
+       1124,
+       754,
+       1301
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 89.0,
+      "b": [
+       26,
+       1321,
+       754,
+       1499
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 48.0,
+   "riskConfirmOwnHeightHDp": 48.0,
+   "riskAfterScrollConfirmVisibleHDp": 48.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "fantasy",
+   "viewport": "390x844",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 228.0,
+    "dockHDp": 309.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 99.0,
+      "b": [
+       26,
+       926,
+       754,
+       1124
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 123.5,
+      "b": [
+       26,
+       1144,
+       754,
+       1391
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 54.0,
+      "b": [
+       26,
+       1411,
+       754,
+       1519
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 50.5,
+   "riskConfirmOwnHeightHDp": 50.5,
+   "riskAfterScrollConfirmVisibleHDp": 50.5,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "fantasy",
+   "viewport": "390x844",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 704.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 146.0,
+      "b": [
+       26,
+       1332,
+       754,
+       1624
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 60.0,
+   "riskConfirmOwnHeightHDp": 60.0,
+   "riskAfterScrollConfirmVisibleHDp": 60.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 3,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "fantasy",
+   "viewport": "412x915",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 247.0,
+    "dockHDp": 312.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 89.0,
+      "b": [
+       26,
+       1067,
+       798,
+       1245
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 88.5,
+      "b": [
+       26,
+       1265,
+       798,
+       1442
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 89.0,
+      "b": [
+       26,
+       1462,
+       798,
+       1640
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 48.0,
+   "riskConfirmOwnHeightHDp": 48.0,
+   "riskAfterScrollConfirmVisibleHDp": 48.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "fantasy",
+   "viewport": "412x915",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 247.0,
+    "dockHDp": 340.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 99.0,
+      "b": [
+       26,
+       1006,
+       798,
+       1204
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 123.5,
+      "b": [
+       26,
+       1224,
+       798,
+       1471
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 85.0,
+      "b": [
+       26,
+       1491,
+       798,
+       1661
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 50.5,
+   "riskConfirmOwnHeightHDp": 50.5,
+   "riskAfterScrollConfirmVisibleHDp": 50.5,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "fantasy",
+   "viewport": "412x915",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 775.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 164.0,
+      "b": [
+       26,
+       1332,
+       798,
+       1660
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 43.0,
+      "b": [
+       26,
+       1680,
+       798,
+       1766
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 60.0,
+   "riskConfirmOwnHeightHDp": 60.0,
+   "riskAfterScrollConfirmVisibleHDp": 60.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 3,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "manga",
+   "viewport": "360x640",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 147.0,
+    "dockHDp": 215.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 86.5,
+      "b": [
+       22,
+       695,
+       690,
+       868
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 87.0,
+      "b": [
+       22,
+       901,
+       690,
+       1075
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 56.0,
+   "riskConfirmOwnHeightHDp": 56.0,
+   "riskAfterScrollConfirmVisibleHDp": 56.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "manga",
+   "viewport": "360x640",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 147.0,
+    "dockHDp": 239.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 122.0,
+      "b": [
+       22,
+       642,
+       690,
+       886
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 90.5,
+      "b": [
+       22,
+       918,
+       690,
+       1099
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 58.5,
+   "riskConfirmOwnHeightHDp": 58.5,
+   "riskAfterScrollConfirmVisibleHDp": 58.5,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "manga",
+   "viewport": "360x640",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 500.0,
+    "choices": [],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 84.0,
+   "riskConfirmOwnHeightHDp": 84.0,
+   "riskAfterScrollConfirmVisibleHDp": 84.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 2,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "manga",
+   "viewport": "360x720",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 194.0,
+    "dockHDp": 225.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 86.5,
+      "b": [
+       30,
+       843,
+       682,
+       1016
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 87.0,
+      "b": [
+       30,
+       1053,
+       682,
+       1227
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 56.0,
+   "riskConfirmOwnHeightHDp": 56.0,
+   "riskAfterScrollConfirmVisibleHDp": 56.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "manga",
+   "viewport": "360x720",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 194.0,
+    "dockHDp": 263.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 122.0,
+      "b": [
+       30,
+       762,
+       682,
+       1006
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 108.5,
+      "b": [
+       30,
+       1042,
+       682,
+       1259
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 58.5,
+   "riskConfirmOwnHeightHDp": 58.5,
+   "riskAfterScrollConfirmVisibleHDp": 58.5,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "manga",
+   "viewport": "360x720",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 580.0,
+    "choices": [],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 104.0,
+   "riskConfirmOwnHeightHDp": 104.0,
+   "riskAfterScrollConfirmVisibleHDp": 104.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 2,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "manga",
+   "viewport": "390x844",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 228.0,
+    "dockHDp": 306.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 87.0,
+      "b": [
+       30,
+       930,
+       742,
+       1104
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 86.5,
+      "b": [
+       30,
+       1140,
+       742,
+       1313
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 81.5,
+      "b": [
+       30,
+       1349,
+       742,
+       1512
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 56.0,
+   "riskConfirmOwnHeightHDp": 56.0,
+   "riskAfterScrollConfirmVisibleHDp": 56.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "manga",
+   "viewport": "390x844",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 228.0,
+    "dockHDp": 303.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 97.0,
+      "b": [
+       30,
+       930,
+       742,
+       1124
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 121.5,
+      "b": [
+       30,
+       1160,
+       742,
+       1403
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 34.0,
+      "b": [
+       30,
+       1439,
+       742,
+       1507
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 58.5,
+   "riskConfirmOwnHeightHDp": 58.5,
+   "riskAfterScrollConfirmVisibleHDp": 58.5,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "manga",
+   "viewport": "390x844",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 704.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 140.0,
+      "b": [
+       30,
+       1344,
+       742,
+       1624
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 68.0,
+   "riskConfirmOwnHeightHDp": 68.0,
+   "riskAfterScrollConfirmVisibleHDp": 68.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 3,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "manga",
+   "viewport": "412x915",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 247.0,
+    "dockHDp": 330.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 87.0,
+      "b": [
+       30,
+       1023,
+       786,
+       1197
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 86.5,
+      "b": [
+       30,
+       1233,
+       786,
+       1406
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 87.0,
+      "b": [
+       30,
+       1442,
+       786,
+       1616
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 56.0,
+   "riskConfirmOwnHeightHDp": 56.0,
+   "riskAfterScrollConfirmVisibleHDp": 56.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "manga",
+   "viewport": "412x915",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 247.0,
+    "dockHDp": 334.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 97.0,
+      "b": [
+       30,
+       1010,
+       786,
+       1204
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 121.5,
+      "b": [
+       30,
+       1240,
+       786,
+       1483
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 65.0,
+      "b": [
+       30,
+       1519,
+       786,
+       1649
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 58.5,
+   "riskConfirmOwnHeightHDp": 58.5,
+   "riskAfterScrollConfirmVisibleHDp": 58.5,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "manga",
+   "viewport": "412x915",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 775.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 162.0,
+      "b": [
+       30,
+       1344,
+       786,
+       1668
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 31.0,
+      "b": [
+       30,
+       1704,
+       786,
+       1766
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 68.0,
+   "riskConfirmOwnHeightHDp": 68.0,
+   "riskAfterScrollConfirmVisibleHDp": 68.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 3,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "scifi",
+   "viewport": "360x640",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 147.0,
+    "dockHDp": 203.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 88.5,
+      "b": [
+       18,
+       731,
+       702,
+       908
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 89.0,
+      "b": [
+       18,
+       925,
+       702,
+       1103
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 48.0,
+   "riskConfirmOwnHeightHDp": 48.0,
+   "riskAfterScrollConfirmVisibleHDp": 48.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "scifi",
+   "viewport": "360x640",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 147.0,
+    "dockHDp": 247.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 124.0,
+      "b": [
+       18,
+       638,
+       702,
+       886
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 106.0,
+      "b": [
+       18,
+       902,
+       702,
+       1114
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 49.0,
+   "riskConfirmOwnHeightHDp": 49.0,
+   "riskAfterScrollConfirmVisibleHDp": 49.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "scifi",
+   "viewport": "360x640",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 500.0,
+    "choices": [],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 59.0,
+   "riskConfirmOwnHeightHDp": 59.0,
+   "riskAfterScrollConfirmVisibleHDp": 59.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 2,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "scifi",
+   "viewport": "360x720",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 194.0,
+    "dockHDp": 213.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 88.5,
+      "b": [
+       26,
+       879,
+       694,
+       1056
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 89.0,
+      "b": [
+       26,
+       1077,
+       694,
+       1255
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 48.0,
+   "riskConfirmOwnHeightHDp": 48.0,
+   "riskAfterScrollConfirmVisibleHDp": 48.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "scifi",
+   "viewport": "360x720",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 194.0,
+    "dockHDp": 271.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 124.0,
+      "b": [
+       26,
+       758,
+       694,
+       1006
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 123.5,
+      "b": [
+       26,
+       1026,
+       694,
+       1273
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 49.0,
+   "riskConfirmOwnHeightHDp": 49.0,
+   "riskAfterScrollConfirmVisibleHDp": 49.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "scifi",
+   "viewport": "360x720",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 580.0,
+    "choices": [],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 94.0,
+   "riskConfirmOwnHeightHDp": 94.0,
+   "riskAfterScrollConfirmVisibleHDp": 94.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 2,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "scifi",
+   "viewport": "390x844",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 228.0,
+    "dockHDp": 312.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 89.0,
+      "b": [
+       26,
+       929,
+       754,
+       1107
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 88.5,
+      "b": [
+       26,
+       1127,
+       754,
+       1304
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 89.0,
+      "b": [
+       26,
+       1324,
+       754,
+       1502
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 48.0,
+   "riskConfirmOwnHeightHDp": 48.0,
+   "riskAfterScrollConfirmVisibleHDp": 48.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "scifi",
+   "viewport": "390x844",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 228.0,
+    "dockHDp": 311.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 99.0,
+      "b": [
+       26,
+       926,
+       754,
+       1124
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 123.5,
+      "b": [
+       26,
+       1144,
+       754,
+       1391
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 55.5,
+      "b": [
+       26,
+       1411,
+       754,
+       1522
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 49.0,
+   "riskConfirmOwnHeightHDp": 49.0,
+   "riskAfterScrollConfirmVisibleHDp": 49.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "scifi",
+   "viewport": "390x844",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 704.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 146.0,
+      "b": [
+       26,
+       1332,
+       754,
+       1624
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 59.0,
+   "riskConfirmOwnHeightHDp": 59.0,
+   "riskAfterScrollConfirmVisibleHDp": 59.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 3,
+   "afterScrollPhraseVisible": true
+  },
+  {
+   "theme": "scifi",
+   "viewport": "412x915",
+   "fontScale": 1.0,
+   "normal": {
+    "artHDp": 247.0,
+    "dockHDp": 312.5,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 89.0,
+      "b": [
+       26,
+       1071,
+       798,
+       1249
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 88.5,
+      "b": [
+       26,
+       1269,
+       798,
+       1446
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 89.0,
+      "b": [
+       26,
+       1466,
+       798,
+       1644
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 48.0,
+   "riskConfirmOwnHeightHDp": 48.0,
+   "riskAfterScrollConfirmVisibleHDp": 48.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "scifi",
+   "viewport": "412x915",
+   "fontScale": 1.3,
+   "normal": {
+    "artHDp": 247.0,
+    "dockHDp": 342.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 99.0,
+      "b": [
+       26,
+       1006,
+       798,
+       1204
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 123.5,
+      "b": [
+       26,
+       1224,
+       798,
+       1471
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-testify",
+      "hDp": 86.5,
+      "b": [
+       26,
+       1491,
+       798,
+       1664
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": true,
+    "guideNoteShown": false,
+    "remainingLabel": "剩 2 号，查看目标与状态"
+   },
+   "riskBeforeConfirmVisibleHDp": 49.0,
+   "riskConfirmOwnHeightHDp": 49.0,
+   "riskAfterScrollConfirmVisibleHDp": 49.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": "剩 2 号，查看目标与状态",
+   "noConsumption": true,
+   "afterScrollNormalChoices": null,
+   "afterScrollPhraseVisible": null
+  },
+  {
+   "theme": "scifi",
+   "viewport": "412x915",
+   "fontScale": 2.0,
+   "normal": {
+    "artHDp": 68.0,
+    "dockHDp": 775.0,
+    "choices": [
+     {
+      "id": "move-profession",
+      "hDp": 164.0,
+      "b": [
+       26,
+       1332,
+       798,
+       1660
+      ],
+      "fullyInScrollViewport": true
+     },
+     {
+      "id": "move-inspect",
+      "hDp": 43.0,
+      "b": [
+       26,
+       1680,
+       798,
+       1766
+      ],
+      "fullyInScrollViewport": true
+     }
+    ],
+    "quayPhraseVisible48": false,
+    "guideNoteShown": false,
+    "remainingLabel": null
+   },
+   "riskBeforeConfirmVisibleHDp": 59.0,
+   "riskConfirmOwnHeightHDp": 59.0,
+   "riskAfterScrollConfirmVisibleHDp": 59.0,
+   "riskScrollTries": 0,
+   "concreteCostPresent": true,
+   "collapsedCleanly": true,
+   "remainingAfter": null,
+   "noConsumption": true,
+   "afterScrollNormalChoices": 3,
+   "afterScrollPhraseVisible": true
+  }
+ ]
+}

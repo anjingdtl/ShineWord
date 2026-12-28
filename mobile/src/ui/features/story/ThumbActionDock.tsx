@@ -36,18 +36,17 @@ export function dockRatio(
   fontScale: number,
   options: { editing?: boolean; expanded?: boolean } = {},
 ): number {
-  if (options.editing && height < 540) return 0.69;
+  if (options.editing) return height < 540 ? 0.62 : 0.48;
   if (options.expanded) {
-    if (fontScale >= 1.6) return 0.62;
-    if (fontScale >= 1.3) return 0.6;
-    if (height < 700) return 0.52;
-    return 0.58;
+    if (fontScale >= 1.3) return 0.56;
+    if (height < 700) return 0.58;
+    if (height < 800) return 0.54;
+    return 0.5;
   }
-  if (options.editing) return 0.44;
-  if (fontScale >= 1.6) return 0.54;
   if (fontScale >= 1.3) return 0.48;
-  if (height < 700) return 0.43;
-  return 0.34;
+  if (height < 700) return 0.48;
+  if (height < 800) return 0.46;
+  return 0.44;
 }
 
 export function ThumbActionDock({
@@ -59,6 +58,7 @@ export function ThumbActionDock({
   editing,
   expanded,
   flow,
+  maxHeightOverride,
 }: {
   children: React.ReactNode;
   rail?: React.ReactNode;
@@ -68,11 +68,12 @@ export function ThumbActionDock({
   editing?: boolean;
   expanded?: boolean;
   flow?: boolean;
+  maxHeightOverride?: number;
 }) {
   const { theme: t } = useTheme();
   const { height, fontScale } = useWindowDimensions();
   if (hidden) return null;
-  if (reviewing)
+  if (reviewing && !flow)
     return (
       <Pressable
         testID="return-to-choice"
@@ -87,14 +88,16 @@ export function ThumbActionDock({
   return (
     <View
       style={{
-        maxHeight: flow ? undefined : Math.floor(height * ratio),
+        maxHeight: flow ? undefined : (maxHeightOverride ?? Math.floor(height * ratio)),
+        flexShrink: flow ? 0 : 0,
         backgroundColor: t.bg.base,
         borderTopWidth: 1,
         borderColor: t.border.colorStrong,
+        ...(flow ? {} : { overflow: 'hidden' as const }),
       }}
     >
       {children}
-      {rail ? <View style={{ paddingHorizontal: 14, paddingVertical: 4 }}>{rail}</View> : null}
+      {rail ? <View style={{ paddingHorizontal: 14, paddingVertical: 4, flexShrink: 0 }}>{rail}</View> : null}
     </View>
   );
 }

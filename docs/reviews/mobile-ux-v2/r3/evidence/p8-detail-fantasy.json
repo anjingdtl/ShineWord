@@ -1,0 +1,1169 @@
+{
+ "nodes": [
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "action_bar_root",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "content",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    0,
+    1080,
+    2400
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    0,
+    63,
+    1080,
+    255
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "返回",
+   "b": [
+    42,
+    95,
+    213,
+    221
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    95,
+    213,
+    221
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "‹ 返回",
+   "d": "",
+   "b": [
+    86,
+    133,
+    168,
+    183
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "Phase 9.5 synthetic QA world",
+   "d": "Phase 9.5 synthetic QA world",
+   "b": [
+    245,
+    101,
+    1039,
+    170
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "三宝书 r1 · 规则 0.4.0",
+   "d": "三宝书 r1 · 规则 0.4.0",
+   "b": [
+    245,
+    170,
+    1039,
+    215
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    287,
+    1038,
+    374
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "world-tab.overview",
+   "t": "",
+   "d": "资料",
+   "b": [
+    55,
+    300,
+    276,
+    361
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "资料",
+   "d": "",
+   "b": [
+    137,
+    310,
+    193,
+    350
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    351,
+    244,
+    356
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "world-tab.books",
+   "t": "",
+   "d": "三宝书",
+   "b": [
+    286,
+    300,
+    535,
+    361
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "三宝书",
+   "d": "",
+   "b": [
+    368,
+    310,
+    452,
+    350
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    318,
+    351,
+    503,
+    356
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "world-tab.review",
+   "t": "",
+   "d": "审查",
+   "b": [
+    545,
+    300,
+    766,
+    361
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "审查",
+   "d": "",
+   "b": [
+    627,
+    310,
+    683,
+    350
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    577,
+    351,
+    734,
+    356
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "world-tab.package",
+   "t": "",
+   "d": "世界包",
+   "b": [
+    776,
+    300,
+    1025,
+    361
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "世界包",
+   "d": "",
+   "b": [
+    858,
+    310,
+    942,
+    350
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    808,
+    351,
+    993,
+    356
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    405,
+    1038,
+    2337
+   ],
+   "click": false,
+   "scroll": true,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    405,
+    1038,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    405,
+    1038,
+    1081
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    50,
+    413,
+    1030,
+    1073
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    450,
+    993,
+    576
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "Phase 9.5 synthetic QA world",
+   "d": "",
+   "b": [
+    87,
+    450,
+    995,
+    508
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "世界资料概览",
+   "d": "",
+   "b": [
+    87,
+    508,
+    995,
+    553
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "三宝书：已发布 r1",
+   "d": "",
+   "b": [
+    87,
+    598,
+    995,
+    648
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "规则版本：0.4.0",
+   "d": "",
+   "b": [
+    87,
+    658,
+    995,
+    708
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "构建状态：已发布 · r1",
+   "d": "",
+   "b": [
+    87,
+    719,
+    995,
+    769
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "关联战役 camp-my18ovpf · 分支 camp-my18ovpf-main：三宝书按该战役已发现内容过滤。",
+   "d": "",
+   "b": [
+    87,
+    779,
+    995,
+    869
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "world-create-campaign",
+   "t": "",
+   "d": "创建战役",
+   "b": [
+    87,
+    911,
+    993,
+    1037
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    911,
+    993,
+    1037
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "创建战役",
+   "d": "",
+   "b": [
+    466,
+    942,
+    614,
+    1005
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    1113,
+    1038,
+    1653
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    50,
+    1121,
+    1030,
+    1645
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    1158,
+    993,
+    1285
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "三宝书准备情况",
+   "d": "",
+   "b": [
+    87,
+    1158,
+    995,
+    1216
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "状态只表示当前可见资料范围",
+   "d": "",
+   "b": [
+    87,
+    1216,
+    995,
+    1261
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "玩家手册：当前玩家视角未发现；未整理原文仍未知",
+   "d": "",
+   "b": [
+    87,
+    1306,
+    995,
+    1356
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "城主指南：当前玩家视角未发现；未整理原文仍未知",
+   "d": "",
+   "b": [
+    87,
+    1377,
+    995,
+    1427
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "怪物图鉴：当前玩家视角未发现；未整理原文仍未知",
+   "d": "",
+   "b": [
+    87,
+    1448,
+    995,
+    1498
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "本机没有可继续读取的流式原文。 当前是有界开局范围，不能据此断言原著未提及。",
+   "d": "",
+   "b": [
+    87,
+    1519,
+    995,
+    1609
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    1684,
+    1038,
+    2169
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    50,
+    1692,
+    1030,
+    2161
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    1729,
+    993,
+    1855
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "世界主题",
+   "d": "",
+   "b": [
+    87,
+    1729,
+    995,
+    1787
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "当前生效：欧洲奇幻 · 烛（世界覆盖）",
+   "d": "",
+   "b": [
+    87,
+    1787,
+    995,
+    1832
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "world-theme-follow",
+   "t": "",
+   "d": "跟随全局",
+   "b": [
+    87,
+    1877,
+    304,
+    2003
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    1877,
+    304,
+    2003
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "跟随全局",
+   "d": "",
+   "b": [
+    131,
+    1915,
+    259,
+    1965
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "world-theme-ink",
+   "t": "",
+   "d": "墨",
+   "b": [
+    325,
+    1877,
+    451,
+    2003
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    325,
+    1877,
+    451,
+    2003
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "墨",
+   "d": "",
+   "b": [
+    369,
+    1915,
+    407,
+    1965
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "world-theme-fantasy",
+   "t": "",
+   "d": "烛",
+   "b": [
+    472,
+    1877,
+    598,
+    2003
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    472,
+    1877,
+    598,
+    2003
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "烛",
+   "d": "",
+   "b": [
+    516,
+    1915,
+    554,
+    1965
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "world-theme-manga",
+   "t": "",
+   "d": "漫",
+   "b": [
+    619,
+    1877,
+    745,
+    2003
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    619,
+    1877,
+    745,
+    2003
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "漫",
+   "d": "",
+   "b": [
+    663,
+    1915,
+    701,
+    1965
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "world-theme-scifi",
+   "t": "",
+   "d": "梭",
+   "b": [
+    766,
+    1877,
+    892,
+    2003
+   ],
+   "click": true,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    766,
+    1877,
+    892,
+    2003
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "梭",
+   "d": "",
+   "b": [
+    810,
+    1915,
+    848,
+    1965
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "世界主题只影响这个世界的页面（资料 / 三宝书 / 审查 / 世界包 / 游玩页）； 全局皮肤仍是「中国古典 · 墨」，其他页面不受影响。",
+   "d": "",
+   "b": [
+    87,
+    2034,
+    995,
+    2124
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    42,
+    2200,
+    1038,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    50,
+    2208,
+    1030,
+    2337
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "",
+   "d": "",
+   "b": [
+    87,
+    2245,
+    993,
+    2326
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  },
+  {
+   "id": "",
+   "t": "这个世界的四个视图",
+   "d": "",
+   "b": [
+    87,
+    2245,
+    995,
+    2303
+   ],
+   "click": false,
+   "scroll": false,
+   "enabled": true
+  }
+ ],
+ "texts": [
+  "返回",
+  "‹ 返回",
+  "Phase 9.5 synthetic QA world",
+  "三宝书 r1 · 规则 0.4.0",
+  "资料",
+  "三宝书",
+  "审查",
+  "世界包",
+  "世界资料概览",
+  "三宝书：已发布 r1",
+  "规则版本：0.4.0",
+  "构建状态：已发布 · r1",
+  "关联战役 camp-my18ovpf · 分支 camp-my18ovpf-main：三宝书按该战役已发现内容过滤。",
+  "创建战役",
+  "三宝书准备情况",
+  "状态只表示当前可见资料范围",
+  "玩家手册：当前玩家视角未发现；未整理原文仍未知",
+  "城主指南：当前玩家视角未发现；未整理原文仍未知",
+  "怪物图鉴：当前玩家视角未发现；未整理原文仍未知",
+  "本机没有可继续读取的流式原文。 当前是有界开局范围，不能据此断言原著未提及。",
+  "世界主题",
+  "当前生效：欧洲奇幻 · 烛（世界覆盖）",
+  "跟随全局",
+  "墨",
+  "烛",
+  "漫",
+  "梭",
+  "世界主题只影响这个世界的页面（资料 / 三宝书 / 审查 / 世界包 / 游玩页）； 全局皮肤仍是「中国古典 · 墨」，其他页面不受影响。",
+  "这个世界的四个视图"
+ ]
+}

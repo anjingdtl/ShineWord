@@ -62,7 +62,11 @@ export function DiceResult({ dice, animate = false }: { dice: Dice; animate?: bo
       () => cue(dice.grade === 'full_success' ? 'crit' : passed ? 'success' : 'fail'),
       duration * 0.74,
     );
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      cancelAnimation?.(roll);
+      cancelAnimation?.(stamp);
+    };
   }, [duration, dice.grade]);
   const faces = useAnimatedStyle(() => ({
     transform: [

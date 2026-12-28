@@ -29,6 +29,9 @@ import {
   loadPlayRecovery,
   savePlayIntentDraft,
   clearPlayIntentDraft,
+  saveScopedPlayDraft,
+  clearScopedPlayDraft,
+  loadScopedPlayDraft,
   acknowledgePlayReplay,
   acknowledgeMemoryReplay,
   type PlayRecovery,
@@ -112,6 +115,7 @@ export interface PlayController {
   submit: (intentOverride?: string) => Promise<void>;
   rest: (kind: 'short' | 'long') => Promise<void>;
   rewind: () => Promise<{ branchId: string; stateVersion: number } | null>;
+  rewindTo: (targetStateVersion: number) => Promise<{ branchId: string; stateVersion: number } | null>;
   exportSave: () => Promise<void>;
   trainSkill: (skillId: string) => Promise<void>;
   /** Party / recruitment actions that only need a session call. */
@@ -139,10 +143,29 @@ export function usePlayController(): PlayController {
   const clarifyIntent = clarify && clarify.branch === branchId && clarify.version === projection?.stateVersion
     && clarify.text === intent.trim() ? clarify.text : null;
   /** Rewriting the words unbinds whatever candidate the previous wording had matched. */
+  const draftWriteChain = useRef<Promise<unknown>>(Promise.resolve());
+  const draftRestoredKey = useRef('');
   const onChangeIntent = (value: string): void => {
     setIntent(value);
     setClarify(null);
+    if (projection && !actionInFlight.current) {
+      const ver = projection.stateVersion;
+      draftWriteChain.current = draftWriteChain.current
+        .then(() => saveScopedPlayDraft(campaignId, branchId, ver, value))
+        .catch(() => undefined);
+    }
   };
+  useEffect(() => {
+    if (!projection) return;
+    const key = `${campaignId}:${branchId}:${projection.stateVersion}`;
+    if (draftRestoredKey.current === key) return;
+    draftRestoredKey.current = key;
+    let alive = true;
+    void loadScopedPlayDraft(campaignId, branchId, projection.stateVersion).catch(() => null).then(text => {
+      if (alive && text) setIntent(prev => prev || text);
+    });
+    return () => { alive = false; };
+  }, [campaignId, branchId, projection?.stateVersion]);
   const [pendingBeat,setBeat]=useState<PendingBeat|null>(null);
   const [hits,setHits]=useState<ReturnType<typeof damageSince>>([]);
   const [lock,setLock]=useState<{id:string; encounter:string}>();
@@ -281,17 +304,33 @@ export function usePlayController(): PlayController {
   }, [projection?.worldId, projection?.stateVersion, projection?.player?.locationId, campaignId]);
 
   useEffect(() => {
-    if (!projection || !recovery?.intent || busy) return;
+    if (!projection || !recovery?.intent || recovery.unknownAttemptIds.length > 0 || busy) return;
     let active = true;
-    const timer = setInterval(() => {
-      if (!foreground.current || actionInFlight.current) return;
+    let timer: ReturnType<typeof setInterval> | null = null;
+    let sawPending = false;
+    const poll = () => {
+      if (!active || !foreground.current || actionInFlight.current) return;
       void maintainSegmentContent({ worldId: projection.worldId, campaignId, branchId, stateVersion: projection.stateVersion,
         locationId: projection.player?.locationId ?? null, intent: recovery.intent ?? undefined }).then(result => {
-        if (active && !result.pending) { setNotice('资料已就绪，可以继续已保留的原行动。'); void refresh(); }
+        if (!active) return;
+        if (result.pending) {
+          sawPending = true;
+          return;
+        }
+        if (timer) { clearInterval(timer); timer = null; }
+        if (sawPending) {
+          setNotice('资料已就绪，可以继续已保留的原行动。');
+          void refresh();
+        }
       }).catch(() => { /* persisted task diagnostics remain available in the project */ });
-    }, 5000);
-    return () => { active = false; clearInterval(timer); };
-  }, [projection?.worldId, projection?.stateVersion, recovery?.intent, busy, campaignId, branchId, refresh]);
+    };
+    void getSegmentReadiness(projection.worldId).then(readiness => {
+      if (!active || !readiness) return;
+      poll();
+      timer = setInterval(poll, 5000);
+    }).catch(() => undefined);
+    return () => { active = false; if (timer) clearInterval(timer); };
+  }, [projection?.worldId, projection?.stateVersion, recovery?.intent, recovery?.unknownAttemptIds.length, busy, campaignId, branchId, refresh]);
 
   useEffect(() => {
     if (!profile) return;
@@ -573,6 +612,7 @@ export function usePlayController(): PlayController {
         })),
       });
       if (draftVersion !== null) await clearPlayIntentDraft(branchId, draftVersion);
+      await clearScopedPlayDraft(campaignId, branchId).catch(() => undefined);
       setIntent(previous => previous === value || (!!guidanceChoice && previous.trim() === clarifyIntent) ? '' : previous);
       setClarify(null);
       setNotice(null);
@@ -724,6 +764,37 @@ export function usePlayController(): PlayController {
       await releaseRewoundSegmentDemands(projection.worldId, campaignId, branchId);
       setNotice(`已从版本 v${result.stateVersion} 创建新分支 ${result.branchId}（当前分支历史已完整保留）`);
       await refresh();
+      return { branchId: result.branchId, stateVersion: result.stateVersion };
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      return null;
+    } finally {
+      actionInFlight.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function rewindTo(targetStateVersion: number): Promise<{ branchId: string; stateVersion: number } | null> {
+    if (pendingTurnBlocksAction()) return null;
+    if (!projection || !profile) return null;
+    if (!Number.isInteger(targetStateVersion) || targetStateVersion < 0 || targetStateVersion >= projection.stateVersion) {
+      setError('只能另开当前进度之前的历史节点。');
+      return null;
+    }
+    actionInFlight.current = true;
+    setBusy(true);
+    setError(null);
+    try {
+      const session = await createSession(profile, await buildProvider(profile));
+      const newBranchId = `${campaignId}-b${Date.now().toString(36)}`;
+      const result = await session.rewind({
+        campaignId,
+        sourceBranchId: branchId,
+        atStateVersion: targetStateVersion,
+        newBranchId,
+      });
+      await releaseRewoundSegmentDemands(projection.worldId, campaignId, branchId);
+      setNotice(`已从版本 v${targetStateVersion} 另开新分支（原分支、旧结局与已落库骰点完整保留）`);
       return { branchId: result.branchId, stateVersion: result.stateVersion };
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -924,6 +995,7 @@ export function usePlayController(): PlayController {
     submit,
     rest,
     rewind,
+    rewindTo,
     exportSave,
     trainSkill,
     partyCall,

@@ -1,0 +1,45 @@
+{
+  "pass": true,
+  "steps": [
+    {
+      "name": "手记凭据页打开且显示两列实体凭据卡",
+      "ok": true,
+      "detail": [
+        "item-seal",
+        "item-receipt",
+        "item-proof"
+      ]
+    },
+    {
+      "name": "选择/组合凭据与查找关联办法期间零回合提交（DB 全库 sum_sv/回合行数/提交数不变）",
+      "ok": true,
+      "detail": "totalsBefore={'sumSv': 79, 'totalTurns': 109, 'committedTurns': 109, 'branchCount': 30} totalsAfter={'sumSv': 79, 'totalTurns': 109, 'committedTurns': 109, 'branchCount': 30}"
+    },
+    {
+      "name": "凭据关联按钮完整文案以「办法」结尾且文本边界完整在按钮内零裁切",
+      "ok": true,
+      "detail": "labels=['托她去印房递状 · 带回眼前看办法'] fit=[{'id': 'try-appeal', 'btnRight': 748, 'innerRights': [714], 'innerLefts': [66]}]"
+    },
+    {
+      "name": "「带回眼前看办法」收起手账并展开行内风险预览（未偷跑提交）",
+      "ok": true,
+      "detail": "sheetClosed=True preview=True dbUnchanged=True"
+    },
+    {
+      "name": "取消带回预览后原选择保留、局面不变（DB 零变化）",
+      "ok": true,
+      "detail": "confirmGone=True phraseBack=True dbUnchanged=True"
+    },
+    {
+      "name": "非首次预览不再反复出现通用安心提示且原选项文案保留",
+      "ok": true,
+      "detail": "guideNote=False costPresent=True"
+    },
+    {
+      "name": "再次带回后明确确认一次，恰好提交一个回合",
+      "ok": true,
+      "detail": "before={'sumSv': 79, 'totalTurns': 109, 'committedTurns': 109, 'branchCount': 30} after={'sumSv': 80, 'totalTurns': 110, 'committedTurns': 110, 'branchCount': 30}"
+    }
+  ],
+  "apkSha256": "87bdcd94dff840cb527117bd32091c54c31a355017a6a7cf54c1f763b31a7988"
+}
